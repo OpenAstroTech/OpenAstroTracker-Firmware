@@ -90,7 +90,7 @@ Dependencies point inward: `app → adapters → ports → types`, `app → hal`
 
 ### Entry Point
 
-`src/app/main.cpp` defines `setup()`; `loop()` lives in `src/app/MenuHost.hpp` (two definitions: the display build and the no-display fallback, behind one `#if`). `OpenAstroTracker-Firmware.ino` is an empty Arduino-IDE stub kept only as a sketch anchor. `app/BoardWiring.cpp` owns the object graph.
+`src/app/main.cpp` defines `setup()` and `loop()`; both are one-line calls into `src/board/BoardLifecycle.cpp` (`oat::board::system_init()` / `system_tick()`, the firmware's only two-function lifecycle) and the shim carries no conditional directive at all. The loop itself lives in `src/app/MenuHost.hpp` (two definitions: the display build and the no-display fallback, behind one `#if`). `OpenAstroTracker-Firmware.ino` is an empty Arduino-IDE stub kept only as a sketch anchor. `app/BoardWiring.cpp` owns the object graph, `app/BoardPresence.hpp` is the one header that turns the `Configuration*.hpp` macros into typed constants.
 
 ### Stepper Control
 

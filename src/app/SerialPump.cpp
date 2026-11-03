@@ -13,6 +13,7 @@
 #if SUPPORT_SERIAL_CONTROL == 1
     #include "adapters/MeadeCommandAdapter.hpp"
     #include "adapters/SerialTransport.hpp"
+    #include "hal/RingBufferedSerialPort.hpp"
     #include "hal/arduino/ArduinoSerialPort.hpp"
 
 ////////////////////////////////////////////////
@@ -134,7 +135,10 @@ namespace
 {
 oat::adapters::SerialTransport<> &serialTransport()
 {
-    static oat::hal::ArduinoSerialPort port(Serial);
+    static oat::hal::ArduinoSerialPort uart(Serial);
+    // The UART's own FIFO is a handful of bytes; the framing layer above wants a buffer whose size
+    // this firmware chooses, so the hardware is drained into one.
+    static oat::hal::RingBufferedSerialPort<256> port(uart);
     const oat::core::CommsConfig comms = oat::app::buildCommsConfig();
     static oat::adapters::SerialTransport<> transport(port, (comms.debugLevel == DEBUG_NONE) || comms.debugSeparateSerial);
     return transport;

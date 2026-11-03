@@ -9,6 +9,12 @@ namespace app
 
 /// What this board has, as compile-time facts.
 ///
+/// This is the build's configuration, normalised: `Configuration*.hpp` states the hardware in
+/// preprocessor macros, and this header is the one place that turns them into typed constants.
+/// Everything below the composition root reads these (or the runtime structs `ConfigBuilder.hpp`
+/// builds from them) instead of the macros, so a `#if` on a configuration switch has exactly one
+/// home and a call site can ask `if (kHasGuidedStartup)` instead of wrapping a block in `#if`.
+///
 /// The compile-time half of the `kHasX && ptr != nullptr` test every optional axis, switch and
 /// sensor uses: a board that cannot have the part still pays for the pointer (2 B on AVR) but not
 /// for the code behind it, because the constant lets the compiler drop the branch entirely.

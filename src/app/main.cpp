@@ -1,6 +1,6 @@
-// Entry point. Start the app, then run it: the object graph lives in `app/BoardWiring.cpp`, the
-// boot sequence in `app/AppBootstrap.cpp`, and the loop in `app/MenuHost.cpp`. This file is
-// deliberately nothing but the two Arduino hooks.
+// Entry point. Start the system, then tick it: the object graph, the boot sequence and the loop
+// all live behind `oat::board::system_init()`/`system_tick()`. This file is deliberately nothing
+// but the two Arduino hooks, and it carries no conditional directive at all.
 //
 // `<Arduino.h>` is not optional: it declares `setup`/`loop` with C linkage, so without it the
 // definitions below would be mangled as C++ and the framework's `main()` would never call them.
@@ -11,15 +11,14 @@ PUSH_NO_WARNINGS
 #include <Arduino.h>
 POP_NO_WARNINGS
 
-#include "AppBootstrap.hpp"
-#include "MenuHost.hpp"
+#include "board/BoardLifecycle.hpp"
 
 void setup()
 {
-    oat::app::bootstrap();
+    oat::board::system_init();
 }
 
 void loop()
 {
-    oat::app::menuLoop();
+    oat::board::system_tick();
 }

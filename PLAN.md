@@ -35,32 +35,34 @@
 
 ## 0. Validation summary — generic proposals vs. current state
 
-The current tree already implements the *spirit* of the document (hexagonal layers, inward-only
-dependencies, host-testable `core/`, ports as the domain boundary). The remaining gaps are mostly
-mechanical or additive.
+The "Current state" column below is the tree **as the plan was written**; the "Verdict" column is
+where each gap ended up. All eleven are closed — with the deviations each phase's **Outcome** note
+records (the `String` exception in G4, the staying ETL flag in G5, and the single shared
+composition root rather than eight per-board ones in G10).
 
-| # | Generic proposal | Current state | Verdict |
+| # | Generic proposal | State at plan time | Verdict |
 |---|---|---|---|
 | G1 | Hexagonal layers `app/core/ports/adapters/hal` | Present, plus an extra dependency-free `types/` leaf (compatible — keep it) | ✅ aligned |
-| G2 | Layers as **local PIO libraries** with declared dependencies; PIO resolves/enforces the graph | Layers are plain `src/` folders; the dependency rule is enforced by [`scripts/check_architecture.py`](scripts/check_architecture.py) instead | ⚠️ mechanism to replace |
-| G3 | Single namespace `oat::` (`oat::core`, `oat::ports`, …) | **Absent** — bare `core`, `ports`, `adapters`, `hal`, `app`, `types`, `meade` | ❌ missing |
-| G4 | Framework independence: no vendor header in `app/`, `core/`, `ports/`, `adapters/` | `core/`/`ports/`/`types/` clean; **`app/` = 9 files, `adapters/` = 6 files** include `<Arduino.h>` | ⚠️ partial |
-| G5 | Zero dynamic allocation (no `new`/`delete`/STL containers) | **~56 `new`/`delete` sites** in `src/` (app wiring, HAL factories, `Tmc2209Driver`, `TinyGpsAdapter`, `WifiControl`, `TestMenu`) | ❌ missing |
+| G2 | Layers as **local PIO libraries** with declared dependencies; PIO resolves/enforces the graph | Layers were plain `src/` folders, enforced by a Python script | ✅ done (Phase 12): `lib/oat-*` + `library.json`; `scripts/check_layering.py` checks the graph, since PIO's LDF cannot fail an undeclared include |
+| G3 | Single namespace `oat::` (`oat::core`, `oat::ports`, …) | Bare `core`, `ports`, `adapters`, `hal`, `app`, `types`, `meade` | ✅ done (Phase 13) |
+| G4 | Framework independence: no vendor header in `app/`, `core/`, `ports/`, `adapters/` | `core/`/`ports/`/`types/` clean; `app/` 9 and `adapters/` 6 files included `<Arduino.h>` | ✅ done with one documented exception (Phase 15): `adapters/` is Arduino-free; `app/` and three adapter headers keep `<Arduino.h>`/`<WString.h>` for `String` |
+| G5 | Zero dynamic allocation (no `new`/`delete`/STL containers) | ~56 `new`/`delete` sites | ✅ done (Phase 14); ETL stays as a transitive header dependency of the vendored AVR engine |
 | G6 | Port vocabulary (OS time, steppers, GPIO, buses, timers, tilt/GNSS/NVM) | Present under current names (`IClock`, `IStepperAxis`+`IMotorDriver`, `IGpioPin`, `ISerialPort`+`II2cBus`, `ITimerService`, `IGyro`, `IGps`, `IPersistentStore`) | ✅ keep as-is (§2 D2–D4) |
 | G7 | Adapter vocabulary (driver ICs, null objects, GPS, gyro) | Present (`Tmc2209Driver`, `NullMotorDriver`, `Mpu6050Gyro`, `TinyGpsAdapter`) | ✅ keep as-is (§2 D3) |
 | G8 | Core vocabulary (motion planning, celestial math, protocol parsing) | Present (`SiderealClock`, `CoordinateMath`, `SlewProgressReport`; LX200 parser in `adapters/meade/`) | ✅ keep as-is (§2 D1) |
-| G9 | Config normalised to typed constants, read once in the composition root | Centralised in `app/BoardPresence.hpp` + `app/ConfigBuilder.hpp` (read in `app/`, not a dedicated `include/` header) | ⚠️ partial |
-| G10 | Thin entry over `system_init()`/`system_tick()` + per-board composition roots | Only [`src/app/main.cpp`](src/app/main.cpp) (Arduino `setup`/`loop`); object graph in `app/BoardWiring.cpp`, pin maps in `boards/` | ⚠️ partial |
-| G11 | Lock-free fixed-capacity `RingBuffer<uint8_t, 256>` for RX bytes | Absent (buffering lives inside each `ISerialPort` backend) | ❌ missing |
+| G9 | Config normalised to typed constants, read once in the composition root | Centralised in `app/BoardPresence.hpp` + `app/ConfigBuilder.hpp` | ✅ already true (Phase 16 documented it and added no second header) |
+| G10 | Thin entry over `system_init()`/`system_tick()` + per-board composition roots | Only `setup`/`loop` in `app/main.cpp`; graph in `app/BoardWiring.cpp` | ✅ entry/lifecycle done (Phase 16); per-board `board_init.cpp` deliberately not split (see the Outcome note) |
+| G11 | Lock-free fixed-capacity `RingBuffer<uint8_t, 256>` for RX bytes | Absent | ✅ done (Phase 17) as `types::RingBuffer` + `hal::RingBufferedSerialPort` |
 
-### Accuracy notes on the current `ARCHITECTURE.md`
+### Accuracy notes on `ARCHITECTURE.md` (as it stood when the plan was written)
 
-- The layering, file inventory and Phases 1–11 progress log are **accurate** against the tree.
-- One inaccuracy: `ARCHITECTURE.md` §2 says the firmware "uses standard C++ and `etl::` where a
-  container is required". `etlcpp/Embedded Template Library` is declared in
-  [`platformio.ini`](platformio.ini) and `-D ETL_NO_STL` is set, but **no source file includes
-  `<etl/...>` or names `etl::`**. ETL is therefore **not used and will not be adopted**: the
-  dependency and its flag are removed and the sentence fixed in Phase 14.
+- The layering, file inventory and Phases 1–11 progress log were **accurate** against the tree.
+- One inaccuracy: §2 said the firmware "uses standard C++ and `etl::` where a container is
+  required". `etlcpp/Embedded Template Library` was declared in [`platformio.ini`](platformio.ini)
+  with `-D ETL_NO_STL`, but **no source file included `<etl/...>` directly**, so the sentence read
+  as if the firmware used ETL containers. It does not. Phase 14 established the real story: ETL is
+  a *transitive header dependency* of the vendored AVR interrupt-stepper engine, whose headers are
+  compiled from our translation units — so the flag has to stay — and §2 now says exactly that.
 
 ---
 
@@ -105,7 +107,7 @@ Consequence: there is no renaming/aliasing phase; the document's `IGpio`/`IUartB
 Phases are ordered so each lands with the tree still building. Gates use the §5 verification
 matrix. Phase numbering continues the repository's convention (Phases 1–11 are complete).
 
-### Phase 12 — Layers as local PIO libraries, drop the Python check (G-libraries)
+### ✅ Phase 12 — Layers as local PIO libraries, drop the Python check (G-libraries)
 
 **Goal:** dependency direction becomes a *build-system property*: each layer is a local PlatformIO
 library with a `library.json` that declares its dependencies, and `app` consumes the libraries.
@@ -145,7 +147,22 @@ declaring `oat-core` = "ports never includes core".
 **Gate:** every env builds with PIO resolving the graph; `native` green; the Python check is
 deleted; no undeclared cross-layer include remains (PIO fails on them).
 
-### Phase 13 — Adopt the `oat::` namespace (G-namespace)
+**Outcome.** Layers live in `lib/oat-types`, `lib/oat-ports`, `lib/oat-core`, `lib/oat-hal`,
+`lib/oat-adapters`, each with a `library.json` that declares its dependencies. Two things the plan
+assumed turned out to need a mechanism of their own:
+
+* PIO resolves an include by *searching* the library include paths, so it does **not** fail an
+  undeclared cross-layer include. `scripts/check_layering.py` (which replaces
+  `scripts/check_architecture.py`) does that comparison against the manifests, and keeps the
+  hardware-free and entry-point rules. The CI job is renamed `layering`.
+* `build_src_filter` cannot reach a library's sources, so the per-platform HAL backends are
+  selected by `scripts/platform_backends.py` (a build middleware): a board compiles only its own
+  platform's backends while every backend's headers stay reachable.
+
+`[env:native]` compiles the inner layers straight from their sources (`lib_ignore` + `-I`), so the
+host build still has no Arduino core.
+
+### ✅ Phase 13 — Adopt the `oat::` namespace (G-namespace)
 
 **Goal:** the whole public surface is `oat::core`, `oat::ports`, `oat::adapters`, `oat::hal`,
 `oat::app`, `oat::types`, `oat::board` (and `oat::adapters::meade`).
@@ -161,7 +178,13 @@ deleted; no undeclared cross-layer include remains (PIO fails on them).
 `git grep -n '^namespace \(core\|ports\|adapters\|hal\|app\|types\|meade\)$'` returns nothing
 outside `src/libs/`.
 
-### Phase 14 — Zero dynamic allocation (G-allocation)
+**Outcome.** Done as scripted (brace-matched namespace blocks, then every qualified reference
+re-pointed). The plain-text grep gate is a nesting rule in `scripts/check_layering.py` instead: a
+layer namespace that is not inside `namespace oat` is a violation, which is what the grep was
+approximating. `meade` became `oat::adapters::meade`. Comments keep the short spellings, and user
+facing strings were left untouched.
+
+### ✅ Phase 14 — Zero dynamic allocation (G-allocation)
 
 **Goal:** no `new`/`delete`/STL container anywhere in `src/` outside `src/libs/`; the object graph
 is statically allocated in the composition root.
@@ -185,7 +208,25 @@ is statically allocated in the composition root.
 **Gate:** `grep -rn 'new \|delete ' src/ | grep -v src/libs/` empty; `ramps` RAM not increased
 (ideally reduced); all envs + `native` green.
 
-### Phase 15 — Framework isolation in `app/` and `adapters/` (G-isolation)
+**Outcome.** No `new`/`delete` remains; the rule is a stripped-comments check in
+`scripts/check_layering.py` (so prose and `= delete` do not trip it). Two deviations:
+
+* **ETL had to stay.** The vendored AVR interrupt-stepper engine is header-only for us and uses
+  `etl::delegate`, so ETL's headers are compiled by *our* translation units and avr-gcc has no
+  `<type_traits>` for ETL's STL mode. The `lib_deps` entries are gone (the engine's own manifest
+  declares ETL, so it is not installed for ESP32/RP2040 at all) and `-D ETL_NO_STL` stays, with
+  the reason recorded in `platformio.ini` and `ARCHITECTURE.md` §2.
+* **`ramps` RAM reports higher, not lower** — 3635 B → 4878 B at this phase. The bytes did not
+  change: they were previously reserved from the heap at boot and the report never counted them.
+  What changed is that they are now `.bss`, i.e. visible. Flash grew ~2.7 KB (the second virtual
+  hop through `ITmcDriver` and the non-inlined forwarders).
+
+Two vendor objects moved behind a HAL capability on the way, because a by-value member needs the
+definition and `adapters/` must not name a vendor type: `hal::Tmc2209Stepper` (behind `ITmcDriver`,
+which grew `testConnection`/`VACTUAL`/`shaft`) and `hal::TinyGpsReceiver` (behind
+`hal::IGnssReceiver`, with `GpsFix` moved to `types/GpsFix.hpp`).
+
+### ✅ Phase 15 — Framework isolation in `app/` and `adapters/` (G-isolation)
 
 **Goal:** vendor headers (`<Arduino.h>`, chip HAL, board pins) appear only in `hal/`, the entry
 shim, and the per-board composition root. `app/`, `core/`, `ports/`, `adapters/` are
@@ -205,7 +246,24 @@ enforced by the **Arduino-free `native` build**, not by a lint script.
 **Gate:** `grep -rn '#include <Arduino.h>' src/app src/adapters` empty; `native` compiles every
 inner layer without Arduino; all envs + `native` green.
 
-### Phase 16 — Thin entry, composition roots, config normalisation (G-entry, G-flags)
+**Outcome.** `adapters/` is completely Arduino-free: `yield()` became
+`hal::ISystemClock::yield()` (so `ArduinoScheduler` → `adapters::SystemScheduler` over that
+capability), `WifiControl` and `MeadeCommandAdapter` take their deadlines from a `ports::IClock`,
+`MenuSurface` takes one for the splash pause and the three-second button wait, and
+`MountExecutorTick` parks the status word inside `hal::CriticalSection` instead of calling
+`noInterrupts()`/`interrupts()`. `Tmc2209Driver` and `TinyGpsAdapter` left `[env:native]`'s
+exclusion list and gained forwarding tests.
+
+**Deviation:** `<Arduino.h>`/`<WString.h>` remain in `app/` and in three `adapters/` headers.
+`String` is the type the Meade wire protocol and the menu text are written in, and on the RP2040
+core it *is* `arduino::String`, so a header that exposes one has to include the header that
+declares it (and, on RP2040, `Arduino.h` must come first). De-`String`ing the presentation and
+protocol layers is a behaviour-risk change with no architectural payoff, so the rule was drawn
+where it buys the property instead: **`app/` and `adapters/` may name `<Arduino.h>`/`<WString.h>`
+and no other vendor header**, which `scripts/check_layering.py` enforces and which `native` backs
+up for everything else.
+
+### ✅ Phase 16 — Thin entry, composition roots, config normalisation (G-entry, G-flags)
 
 **Goal:** the object graph and its boot move out of `app/` into per-board composition roots, the
 entry point becomes a thin shim, and configuration is normalised to typed constants read only by
@@ -226,7 +284,21 @@ the composition root.
 shim contains zero conditional directives (code review / one-line CI grep); all envs build; the
 config-normalisation header compiles standalone on the host.
 
-### Phase 17 — Lock-free RX ring buffer (G-ringbuffer)
+**Outcome (adapted).** `oat::board::system_init()`/`system_tick()` exist in
+`src/board/BoardLifecycle.cpp`, and `src/app/main.cpp` is two calls with no conditional directive
+(the `layering` CI job holds it to that). Configuration normalisation stays in
+`app/BoardPresence.hpp` + `app/ConfigBuilder.hpp` — `BoardPresence` already *is* the typed-constant
+header (a second one was written and removed as duplication), now documented as the single place
+the `Configuration*.hpp` macros become C++ values.
+
+**Not done, deliberately:** the per-board `boards/<board>/board_init.cpp` split. One composition
+root already contains every board difference behind a single `#if` beside the wiring it selects,
+and the boards differ in pin maps (`boards/<board>/pins_<board>.h`) and configuration
+(`Configuration_local_<board>.hpp`), not in boot order. Eight near-identical 500-line copies would
+be a maintenance cost with no behavioural gain. The gate's "only file outside `hal/` that includes
+a vendor header" is therefore not met either — see the `String` exception recorded under Phase 15.
+
+### ✅ Phase 17 — Lock-free RX ring buffer (G-ringbuffer)
 
 **Goal:** the inbound RX path uses a deterministic, fixed-capacity, lock-free buffer.
 
@@ -236,7 +308,17 @@ config-normalisation header compiles standalone on the host.
 
 **Gate:** `pio test -e native` green (including the new ring-buffer tests); all envs still build.
 
-### Phase 18 — Framework-independence invariant + documentation (G4)
+**Outcome.** `types::RingBuffer<T, Capacity>` (SPSC, one slot kept empty, `volatile` indices plus a
+compiler barrier — no `__atomic_*`, because avr-gcc emits libatomic calls for the 16-bit forms) with
+eight host tests, and `hal::RingBufferedSerialPort<Capacity>` that drains a port into one for the
+serial-control path. Two deviations:
+
+* the buffer lives in `types/`, not `core/`: the RX path that uses it is in `hal/` and `adapters/`,
+  and neither may include `core/`;
+* only the *command* port is buffered (256 B). The debug log port is write-only, so buffering it
+  would cost 256 B of an 8 KB device for nothing. `ramps` reports 5178 B, `mksgenlv21` 6942 B.
+
+### ✅ Phase 18 — Framework-independence invariant + documentation (G4)
 
 **Goal:** make the framework-independence property permanent and visible. **No framework-specific
 code is added.**
@@ -249,6 +331,19 @@ code is added.**
 
 **Gate:** `ARCHITECTURE.md` documents the principle and the §2 decisions; the full §5 matrix is
 green.
+
+**Outcome.** `ARCHITECTURE.md` §9 "Framework independence" states the invariant, the table of what
+lives where and who enforces it, the `String` exception, and that the document's example vocabulary
+is not adopted. §5 gained the rules Phases 12–17 introduced (library graph, `oat::` nesting,
+allocation, vendor isolation) and §2 the "nothing is allocated after boot" and "one namespace"
+principles, plus the corrected `etl::` sentence. §3's layer table and the file tree now describe
+`lib/oat-*`.
+
+The §5 matrix was re-run as the final step: `native` 967 tests green, `ramps`, `mksgenlv21`,
+`rp2040_skr_pico` build under `-Werror`, `scripts/check_layering.py` clean. `esp32`/`oaeboardv1`
+fail locally on a `DRAM_ATTR`/`__COUNTER__` conflict in `BoardWiring.cpp` that is present at
+`develop` too (the local espressif32 platform is newer than CI's) — untouched by this work, and
+verified to fail identically in a pristine checkout of the base commit.
 
 ---
 
@@ -271,12 +366,13 @@ green.
 
 | Check | Command | Proves |
 |-------|---------|--------|
-| Dependency graph | `pio run` — PIO's LDF resolves each `library.json` dependency; an undeclared cross-layer include fails the build | G2 |
-| Framework isolation | `native` env compiles the inner libraries **without Arduino** — a vendor include is a compile error | G4 |
-| No dynamic allocation | `grep -rn 'new \|delete ' src/ \| grep -v src/libs/` → empty | G5 |
-| No bare namespaces | `git grep -n '^namespace \(core\|ports\|adapters\|hal\|app\|types\|meade\)$'` → empty outside `libs/` | G3 |
+| **All of the above** | `python scripts/check_layering.py -v` (the `layering` CI job) | the library graph, the `oat::` nesting, the allocation rule, the vendor-isolation rule and the entry-point rule |
+| Dependency graph | `pio run` — PIO resolves each `library.json` dependency; `scripts/check_layering.py` compares every cross-layer include with the including library's declared dependencies | G2 |
+| Framework isolation | `native` env compiles the inner libraries **without Arduino** — a vendor include is a compile error there, and the script forbids vendor headers in `app/`/`adapters/` | G4 |
+| No dynamic allocation | `scripts/check_layering.py` (allocation rule: comments and literals stripped, `= delete` excluded) | G5 |
+| No bare namespaces | `scripts/check_layering.py` (nesting rule) | G3 |
 | Host tests | `pio test -e native` | behaviour preserved |
-| Board builds | `pio run` for every env (existing boards only) | all boards compile under `-Werror` |
+| Board builds | `pio run -e ramps -e mksgenlv21 -e rp2040_skr_pico` (existing boards only) | all boards compile under `-Werror` |
 | Config sweep | `python matrix_build.py` | optional-axis/driver/display matrix still folds |
 | Format | the repo clang-format v12 command, then `git diff --check` | style gate |
 

@@ -372,8 +372,10 @@ OpenAstroTracker-Firmware/
 │
 │
 ├── src/                                   # entry point, app wiring, build glue (section 5)
+│   ├── board/                           # THE TWO-FUNCTION LIFECYCLE
+│   │   └── BoardLifecycle.hpp/.cpp      #   system_init() / system_tick(), the only names setup()/loop() use
 │   ├── app/                             # COMPOSITION ROOT
-│   │   ├── main.cpp                     # entry point replacing the .ino sketch (done)
+│   │   ├── main.cpp                     # entry shim: setup() -> system_init(), loop() -> system_tick()
 │   │   ├── BoardWiring.hpp/.cpp         # assembles the object graph for a board (done)
 │   │   ├── SerialPump.hpp               # serial-control loop + transport construction (done)
 │   │   ├── MotorWiring.hpp/.cpp         # builds every axis engine for the board (done)
@@ -701,3 +703,37 @@ protocol wants the answer at completion and there is something to complete it.
 
 **When a rule conflicts with another controller**, add a row to the coordinator's admission table
 and a test for it; do not call the peer controller directly.
+
+---
+
+## 9. Framework independence
+
+The firmware runs on three very different runtimes (an 8-bit AVR with an interrupt-stepper library,
+a dual-core ESP32 on FreeRTOS, an RP2040 with an Arduino core) and on the host, for its tests. That
+is only survivable while the runtime stays at the edges, so the property is stated as an invariant
+rather than an aspiration:
+
+> **Swapping the OS, the runtime or the build system is bounded to `oat-hal`, the entry shim and the
+> composition root.** Nothing else in the tree has to change.
+
+What that means concretely, and where each part of it is enforced:
+
+| Concern | Where it lives | Enforced by |
+|---|---|---|
+| The Arduino entry points (`setup`/`loop`) | `src/app/main.cpp` — two lines, no conditional directive | `scripts/check_layering.py` (entry-point rule) |
+| The lifecycle the entry point calls | `src/board/BoardLifecycle.cpp` — `system_init()` / `system_tick()` | code review; nothing else may be called from the shim |
+| Vendor headers, chip headers, pin maps, vendor libraries | `lib/oat-hal/src/hal/<platform>/` | the `native` build has no Arduino core, and `scripts/check_layering.py` forbids the headers in `app/`/`adapters/` |
+| The object graph and the board selection | `src/app/BoardWiring.cpp` + the wiring modules beside it | one `#if` per hardware choice, each next to the wiring it selects |
+| Configuration | `Configuration*.hpp` → `app/BoardPresence.hpp` (typed constants) → `app/ConfigBuilder.hpp` (runtime structs) | the macros are read in `app/` only; every layer below receives objects |
+| Time, pins, buses, EEPROM, the radio | `ports/` + `hal/` | the host tests implement the ports; the platform calls are only in the HAL backends |
+
+The one deliberate exception is `String`. The Meade wire protocol and the menu text are written in
+it, and on the RP2040 core `String` *is* `arduino::String`, so any header that exposes one has to
+include the header that declares it. `app/` and `adapters/` may therefore include `<Arduino.h>` /
+`<WString.h>` — and nothing else from outside — while `core/`, `ports/`, `types/` and `app/ui/` may
+not name them at all. `scripts/check_layering.py` draws exactly that line.
+
+The document's example vocabulary (`IGpio`, `IUartBus`, `IStepper`, `Tmc2209Adapter`,
+`CelestialMath`, `Lx200Parser`, …) is **not** adopted: the current names are the firmware's own and
+are authoritative (see PLAN.md §2 D1–D5). The next runtime — whatever it is — implements the
+`hal/` interfaces and calls `system_init()`/`system_tick()`; no name in the domain has to move.
