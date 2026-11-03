@@ -2,6 +2,8 @@
 
 #include <string.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -96,3 +98,4 @@ const MenuEntry *MenuModel::at(uint8_t index) const
 }
 
 }  // namespace core
+}  // namespace oat

@@ -4,7 +4,7 @@
 
 TEST(MountRuntimeSettingsTest, ResetRestoresBuildTimeDefaults)
 {
-    core::MountRuntimeSettings settings;
+    oat::core::MountRuntimeSettings settings;
     settings.setStepsPerDegree(RA_STEPS, 100.0f);
     settings.setStepsPerDegree(DEC_STEPS, 200.0f);
     settings.setDecLowerLimitSteps(-50);
@@ -24,7 +24,7 @@ TEST(MountRuntimeSettingsTest, ResetRestoresBuildTimeDefaults)
 
 TEST(MountRuntimeSettingsTest, AxesAreIndependent)
 {
-    core::MountRuntimeSettings settings;
+    oat::core::MountRuntimeSettings settings;
     settings.reset(10.0f, 20.0f);
 
     EXPECT_FLOAT_EQ(10.0f, settings.stepsPerDegree(RA_STEPS));

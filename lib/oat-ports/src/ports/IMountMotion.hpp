@@ -6,6 +6,8 @@
 #include "types/DayTime.hpp"
 #include "types/Declination.hpp"
 
+namespace oat
+{
 namespace ports
 {
 /// What the command layer may ask the mount to move.
@@ -78,7 +80,7 @@ class IMountMotion
     /// of `setHome()`: one re-anchors the coordinates to where the axes are, the other the axes to
     /// where the coordinates are. Called by `:CM#` (sync to the target) and `:SY#` (sync to given
     /// coordinates).
-    virtual void syncPosition(const types::DayTime &ra, const types::Declination &dec) = 0;
+    virtual void syncPosition(const oat::types::DayTime &ra, const oat::types::Declination &dec) = 0;
 
     /// Moves the tracking engine's idea of its own position, for the `:XT#` calibration.
     virtual void setTrackingStepperPos(long stepPos) = 0;
@@ -111,3 +113,4 @@ class IMountMotion
 };
 
 }  // namespace ports
+}  // namespace oat

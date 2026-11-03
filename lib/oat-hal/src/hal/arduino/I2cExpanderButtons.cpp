@@ -8,6 +8,8 @@
 
     #include "hal/arduino/I2cCharLcd.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -53,5 +55,6 @@ uint16_t I2cExpanderButtons::rawValue()
 }
 
 }  // namespace hal
+}  // namespace oat
 
 #endif

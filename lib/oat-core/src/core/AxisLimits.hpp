@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -22,3 +24,4 @@ struct AxisLimits {
 };
 
 }  // namespace core
+}  // namespace oat

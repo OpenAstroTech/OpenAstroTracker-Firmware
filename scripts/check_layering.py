@@ -72,6 +72,11 @@ CROSS_LAYER_INCLUDE = re.compile(
     r'#\s*include\s*[<"](?:\.\./)*(%s)/[^">]*[">]' % "|".join(LAYERS)
 )
 
+# Every layer namespace lives inside `namespace oat`: the whole firmware surface is `oat::`.
+ROOT_NAMESPACE = "oat"
+NAMESPACE_BLOCK = re.compile(r'^namespace\s+([A-Za-z_]\w*)\s*$', re.M)
+NAMESPACE_DIRS = (ROOT / "lib", ROOT / "src", ROOT / "unit_tests")
+
 
 def _blank_block_comment(match: "re.Match[str]") -> str:
     """Replace a block comment with its own newlines, so line numbers stay meaningful."""
@@ -81,6 +86,48 @@ def _blank_block_comment(match: "re.Match[str]") -> str:
 def strip_comments(text: str) -> str:
     text = re.sub(r"/\*.*?\*/", _blank_block_comment, text, flags=re.S)
     return re.sub(r"//[^\n]*", "", text)
+
+
+def mask_literals(text: str) -> str:
+    """Blank the inside of string and character literals so braces in them do not count."""
+    out = []
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if char in '"\'':
+            end = index + 1
+            while end < len(text) and text[end] not in (char, "\n"):
+                end += 2 if text[end] == "\\" else 1
+            out.append(char + " " * max(0, min(end, len(text)) - index - 1) + (char if end < len(text) and text[end] == char else ""))
+            index = end + 1
+        else:
+            out.append(char)
+            index += 1
+    return "".join(out)
+
+
+def namespace_blocks(code: str):
+    """(open_line, close_line, name) for every brace-delimited namespace block, 1-based."""
+    masked = mask_literals(code)
+    blocks = []
+    for match in NAMESPACE_BLOCK.finditer(masked):
+        brace = masked.find("{", match.end())
+        if brace < 0:
+            continue
+        depth = 0
+        index = brace
+        while index < len(masked):
+            if masked[index] == "{":
+                depth += 1
+            elif masked[index] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            index += 1
+        if depth != 0:
+            continue
+        blocks.append((masked.count("\n", 0, match.start()) + 1, masked.count("\n", 0, index) + 1, match.group(1)))
+    return blocks
 
 
 def sources(directory: pathlib.Path):
@@ -141,6 +188,30 @@ def check_hardware_free(verbose: bool) -> int:
     return violations
 
 
+def check_namespace(verbose: bool) -> int:
+    """Every layer namespace must sit inside `namespace oat`."""
+    violations = 0
+    scanned = 0
+    for root in NAMESPACE_DIRS:
+        for path in sources(root):
+            if "src/libs" in path.as_posix():
+                continue
+            scanned += 1
+            code = strip_comments(path.read_text(encoding="utf-8", errors="ignore"))
+            blocks = namespace_blocks(code)
+            for open_line, close_line, name in blocks:
+                if name not in LAYERS and name != "meade":
+                    continue
+                if any(o < open_line and c > close_line and n == ROOT_NAMESPACE for o, c, n in blocks):
+                    continue
+                rel = path.relative_to(ROOT)
+                print(f"{rel}:{open_line}: bare layer namespace: `namespace {name}` is not inside `namespace {ROOT_NAMESPACE}`")
+                violations += 1
+    if verbose:
+        print(f"check-layering: scanned {scanned} files for namespace nesting")
+    return violations
+
+
 def check_entry_point(verbose: bool) -> int:
     violations = 0
     for path in CONDITIONAL_FREE_FILES:
@@ -163,7 +234,12 @@ def main() -> int:
     parser.add_argument("-v", "--verbose", action="store_true", help="report what was scanned")
     args = parser.parse_args()
 
-    violations = check_graph(args.verbose) + check_hardware_free(args.verbose) + check_entry_point(args.verbose)
+    violations = (
+        check_graph(args.verbose)
+        + check_namespace(args.verbose)
+        + check_hardware_free(args.verbose)
+        + check_entry_point(args.verbose)
+    )
     if violations:
         print(f"\ncheck-layering: {violations} violation(s)", file=sys.stderr)
         return 1

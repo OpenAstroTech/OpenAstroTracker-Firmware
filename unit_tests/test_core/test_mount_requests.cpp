@@ -2,10 +2,10 @@
 
 #include "core/MountRequests.hpp"
 
-using core::Admission;
-using core::MountActivityFacts;
-using core::MountRequest;
-using core::MountRequests;
+using oat::core::Admission;
+using oat::core::MountActivityFacts;
+using oat::core::MountRequest;
+using oat::core::MountRequests;
 
 namespace
 {

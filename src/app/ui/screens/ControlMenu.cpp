@@ -13,6 +13,8 @@ constexpr uint8_t kNoCloseMarkerColumn  = 8;
 
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 
@@ -20,33 +22,33 @@ void ControlMenu::enter()
 {
     _state        = State::HighlightManual;
     _setZeroPoint = true;
-    _commandedKey = types::Button::None;
+    _commandedKey = oat::types::Button::None;
 }
 
 void ControlMenu::startManual()
 {
     _state        = State::Manual;
-    _commandedKey = types::Button::None;
+    _commandedKey = oat::types::Button::None;
 }
 
-int ControlMenu::directionFor(types::Button key)
+int ControlMenu::directionFor(oat::types::Button key)
 {
     switch (key)
     {
-        case types::Button::Up:
+        case oat::types::Button::Up:
             return NORTH;
-        case types::Button::Down:
+        case oat::types::Button::Down:
             return SOUTH;
-        case types::Button::Left:
+        case oat::types::Button::Left:
             return WEST;
-        case types::Button::Right:
+        case oat::types::Button::Right:
             return EAST;
         default:
             return 0;
     }
 }
 
-void ControlMenu::updateManualSlew(types::Button held, ports::IMountMotion &motion)
+void ControlMenu::updateManualSlew(oat::types::Button held, oat::ports::IMountMotion &motion)
 {
     if (_commandedKey == held)
     {
@@ -64,7 +66,7 @@ void ControlMenu::updateManualSlew(types::Button held, ports::IMountMotion &moti
 }
 
 ControlMenuOutcome ControlMenu::handleKey(const MenuKeyInput &input,
-                                          ports::IMountMotion &motion,
+                                          oat::ports::IMountMotion &motion,
                                           bool serialActive,
                                           bool startupAwaitingPole)
 {
@@ -73,42 +75,42 @@ ControlMenuOutcome ControlMenu::handleKey(const MenuKeyInput &input,
     switch (_state)
     {
         case State::HighlightManual:
-            if (input.edge == types::Button::None)
+            if (input.edge == oat::types::Button::None)
             {
                 return outcome;
             }
             outcome.result = MenuKeyResult::WaitForRelease;
-            if (input.edge == types::Button::Select)
+            if (input.edge == oat::types::Button::Select)
             {
                 _state = State::Manual;
                 motion.stopSlewing(ALL_DIRECTIONS);
             }
-            else if ((input.edge == types::Button::Down) || (input.edge == types::Button::Up))
+            else if ((input.edge == oat::types::Button::Down) || (input.edge == oat::types::Button::Up))
             {
                 _state = State::HighlightSerial;
             }
-            else if (input.edge == types::Button::Right)
+            else if (input.edge == oat::types::Button::Right)
             {
                 outcome.result = MenuKeyResult::NextScreen;
             }
             return outcome;
 
         case State::HighlightSerial:
-            if (input.edge == types::Button::None)
+            if (input.edge == oat::types::Button::None)
             {
                 return outcome;
             }
             outcome.result = MenuKeyResult::WaitForRelease;
-            if (input.edge == types::Button::Select)
+            if (input.edge == oat::types::Button::Select)
             {
                 outcome.serialChanged = true;
                 outcome.serialActive  = !serialActive;
             }
-            else if ((input.edge == types::Button::Down) || (input.edge == types::Button::Up))
+            else if ((input.edge == oat::types::Button::Down) || (input.edge == oat::types::Button::Up))
             {
                 _state = State::HighlightManual;
             }
-            else if (input.edge == types::Button::Right)
+            else if (input.edge == oat::types::Button::Right)
             {
                 if (serialActive)
                 {
@@ -122,7 +124,7 @@ ControlMenuOutcome ControlMenu::handleKey(const MenuKeyInput &input,
         case State::Manual:
             updateManualSlew(input.held, motion);
 
-            if (input.edge == types::Button::Select)
+            if (input.edge == oat::types::Button::Select)
             {
                 outcome.result = MenuKeyResult::WaitForRelease;
                 if (startupAwaitingPole)
@@ -139,12 +141,12 @@ ControlMenuOutcome ControlMenu::handleKey(const MenuKeyInput &input,
             return outcome;
 
         case State::ConfirmHome:
-            if (input.edge == types::Button::None)
+            if (input.edge == oat::types::Button::None)
             {
                 return outcome;
             }
             outcome.result = MenuKeyResult::WaitForRelease;
-            if (input.edge == types::Button::Select)
+            if (input.edge == oat::types::Button::Select)
             {
                 if (_setZeroPoint)
                 {
@@ -167,7 +169,7 @@ ControlMenuOutcome ControlMenu::handleKey(const MenuKeyInput &input,
                 outcome.resumeMenuUpdate = true;
                 _setZeroPoint            = true;
             }
-            else if (input.edge == types::Button::Left)
+            else if (input.edge == oat::types::Button::Left)
             {
                 _setZeroPoint = !_setZeroPoint;
             }
@@ -178,7 +180,7 @@ ControlMenuOutcome ControlMenu::handleKey(const MenuKeyInput &input,
     }
 }
 
-void ControlMenu::render(ports::IMountReadModel &read, bool serialActive, unsigned long now, ports::IDisplay &display)
+void ControlMenu::render(oat::ports::IMountReadModel &read, bool serialActive, unsigned long now, oat::ports::IDisplay &display)
 {
     switch (_state)
     {
@@ -208,3 +210,4 @@ void ControlMenu::render(ports::IMountReadModel &read, bool serialActive, unsign
 }
 
 }  // namespace app
+}  // namespace oat

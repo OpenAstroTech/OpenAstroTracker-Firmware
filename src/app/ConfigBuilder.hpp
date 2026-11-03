@@ -18,6 +18,8 @@ POP_NO_WARNINGS
 #include "core/SensorConfig.hpp"
 #include "core/SiteConfig.hpp"
 
+namespace oat
+{
 namespace app
 {
 /// The one place `src/app/` reads the board's `Configuration*.hpp` values into structs.
@@ -37,9 +39,9 @@ namespace app
 /// * the `MEADE`/`GPS` pins and the driver UART addresses — `boards/*/pins_*.h`.
 
 /// Where the mount is and how it reads the sky.
-inline core::SiteConfig buildSiteConfig()
+inline oat::core::SiteConfig buildSiteConfig()
 {
-    core::SiteConfig config;
+    oat::core::SiteConfig config;
 
     config.siderealSecondsPerDay = SIDEREAL_SECONDS_PER_DAY;
     config.raZeroPointShiftHours = RA_ZERO_POINT_SHIFT_HOURS;
@@ -52,9 +54,9 @@ inline core::SiteConfig buildSiteConfig()
 }
 
 /// The travel limits the mount enforces.
-inline core::LimitConfig buildLimitConfig()
+inline oat::core::LimitConfig buildLimitConfig()
 {
-    core::LimitConfig config;
+    oat::core::LimitConfig config;
 
     config.raLimitLeftHours       = RA_LIMIT_LEFT;
     config.raLimitRightHours      = RA_LIMIT_RIGHT;
@@ -67,9 +69,9 @@ inline core::LimitConfig buildLimitConfig()
 }
 
 /// How much faster than tracking a guiding pulse moves each axis.
-inline core::GuideConfig buildGuideConfig()
+inline oat::core::GuideConfig buildGuideConfig()
 {
-    core::GuideConfig config;
+    oat::core::GuideConfig config;
 
     config.raPulseMultiplier  = RA_PULSE_MULTIPLIER;
     config.decPulseMultiplier = DEC_PULSE_MULTIPLIER;
@@ -78,9 +80,9 @@ inline core::GuideConfig buildGuideConfig()
 }
 
 /// The switch/sensor polarity and the end-switch back-off.
-inline core::SensorConfig buildSensorConfig()
+inline oat::core::SensorConfig buildSensorConfig()
 {
-    core::SensorConfig config;
+    oat::core::SensorConfig config;
 
     config.raEndSwitchActiveState      = RA_END_SWITCH_ACTIVE_STATE;
     config.decEndSwitchActiveState     = DEC_END_SWITCH_ACTIVE_STATE;
@@ -102,9 +104,9 @@ inline core::SensorConfig buildSensorConfig()
 /// A board without an optional axis reads the inert defaults `Configuration_adv.hpp` supplies for
 /// that axis' derived numbers, and the fields its own `#if` block never defines keep the struct's
 /// zero value — which no consumer reads, because `app::BoardPresence` says the axis is absent.
-inline core::AxisMechanicsConfig buildAxisMechanicsConfig()
+inline oat::core::AxisMechanicsConfig buildAxisMechanicsConfig()
 {
-    core::AxisMechanicsConfig config;
+    oat::core::AxisMechanicsConfig config;
 
     config.ra.speed            = RA_STEPPER_SPEED;
     config.ra.acceleration     = RA_STEPPER_ACCELERATION;
@@ -152,9 +154,9 @@ inline core::AxisMechanicsConfig buildAxisMechanicsConfig()
 }
 
 /// The driver power policy and the UART self-test sweep.
-inline core::DriverConfig buildDriverConfig()
+inline oat::core::DriverConfig buildDriverConfig()
 {
-    core::DriverConfig config;
+    oat::core::DriverConfig config;
 
     config.azAlwaysOn    = (AZ_ALWAYS_ON == 1);
     config.altAlwaysOn   = (ALT_ALWAYS_ON == 1);
@@ -168,9 +170,9 @@ inline core::DriverConfig buildDriverConfig()
 }
 
 /// Baud rates and the debug mask.
-inline core::CommsConfig buildCommsConfig()
+inline oat::core::CommsConfig buildCommsConfig()
 {
-    core::CommsConfig config;
+    oat::core::CommsConfig config;
 
     config.serialBaudrate      = SERIAL_BAUDRATE;
     config.debugLevel          = DEBUG_LEVEL;
@@ -182,3 +184,4 @@ inline core::CommsConfig buildCommsConfig()
 }
 
 }  // namespace app
+}  // namespace oat

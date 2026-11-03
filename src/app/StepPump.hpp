@@ -8,6 +8,8 @@
     #include "core/FocusController.hpp"
     #include "core/MountState.hpp"
 
+namespace oat
+{
 namespace app
 {
 /// The step-generation pump: advances every axis that is mid-move.
@@ -27,17 +29,18 @@ namespace app
 class StepPump
 {
   public:
-    StepPump(const core::MountState &state, const core::FocusController &focus, const AxisBank &axes);
+    StepPump(const oat::core::MountState &state, const oat::core::FocusController &focus, const AxisBank &axes);
 
     /// One service interval. Called from interrupt context on RP2040.
     void pump();
 
   private:
-    const core::MountState &_state;
-    const core::FocusController &_focusController;
+    const oat::core::MountState &_state;
+    const oat::core::FocusController &_focusController;
     const AxisBank &_axes;
 };
 
 }  // namespace app
+}  // namespace oat
 
 #endif

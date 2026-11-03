@@ -11,7 +11,7 @@ const size_t STORE_SIZE = 512;
 TEST(EepromPersistentStoreTest, ReservesTheConfiguredSize)
 {
     fakes::FakeEeprom eeprom(4096);
-    adapters::EepromPersistentStore store(eeprom, STORE_SIZE);
+    oat::adapters::EepromPersistentStore store(eeprom, STORE_SIZE);
 
     store.begin();
 
@@ -22,7 +22,7 @@ TEST(EepromPersistentStoreTest, ReservesTheConfiguredSize)
 TEST(EepromPersistentStoreTest, ReadsAndWritesThrough)
 {
     fakes::FakeEeprom eeprom(STORE_SIZE);
-    adapters::EepromPersistentStore store(eeprom, STORE_SIZE);
+    oat::adapters::EepromPersistentStore store(eeprom, STORE_SIZE);
 
     store.writeByte(7, 0xA5);
 
@@ -33,7 +33,7 @@ TEST(EepromPersistentStoreTest, ReadsAndWritesThrough)
 TEST(EepromPersistentStoreTest, ErasedCellsReadAsFF)
 {
     fakes::FakeEeprom eeprom(STORE_SIZE);
-    adapters::EepromPersistentStore store(eeprom, STORE_SIZE);
+    oat::adapters::EepromPersistentStore store(eeprom, STORE_SIZE);
 
     EXPECT_EQ(0xFF, store.readByte(0));
     EXPECT_EQ(0xFF, store.readByte(STORE_SIZE - 1));
@@ -42,7 +42,7 @@ TEST(EepromPersistentStoreTest, ErasedCellsReadAsFF)
 TEST(EepromPersistentStoreTest, CommitReachesTheBackend)
 {
     fakes::FakeEeprom eeprom(STORE_SIZE);
-    adapters::EepromPersistentStore store(eeprom, STORE_SIZE);
+    oat::adapters::EepromPersistentStore store(eeprom, STORE_SIZE);
 
     EXPECT_TRUE(store.commit());
     eeprom.setFailCommit(true);

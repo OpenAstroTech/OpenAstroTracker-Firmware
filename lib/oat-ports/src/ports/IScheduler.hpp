@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace ports
 {
 
@@ -21,3 +23,4 @@ class IScheduler
 };
 
 }  // namespace ports
+}  // namespace oat

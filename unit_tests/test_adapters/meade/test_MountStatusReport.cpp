@@ -7,19 +7,19 @@
 namespace
 {
 
-adapters::meade::MountStatusFacts idleFacts()
+oat::adapters::meade::MountStatusFacts idleFacts()
 {
-    adapters::meade::MountStatusFacts facts {};
+    oat::adapters::meade::MountStatusFacts facts {};
     facts.activity = "Idle";
     facts.raText   = "120000";
     facts.decText  = "-051500";
     return facts;
 }
 
-std::string render(const adapters::meade::MountStatusFacts &facts)
+std::string render(const oat::adapters::meade::MountStatusFacts &facts)
 {
     char buffer[160] = {0};
-    const bool ok    = adapters::meade::formatMountStatus(buffer, sizeof(buffer), facts);
+    const bool ok    = oat::adapters::meade::formatMountStatus(buffer, sizeof(buffer), facts);
     EXPECT_TRUE(ok);
     return std::string(buffer);
 }
@@ -90,5 +90,5 @@ TEST(MountStatusReportTest, AnEmptyActivityWordStartsWithTheSeparator)
 TEST(MountStatusReportTest, ASmallBufferIsReportedRatherThanTruncatedSilently)
 {
     char buffer[8] = {0};
-    EXPECT_FALSE(adapters::meade::formatMountStatus(buffer, sizeof(buffer), idleFacts()));
+    EXPECT_FALSE(oat::adapters::meade::formatMountStatus(buffer, sizeof(buffer), idleFacts()));
 }

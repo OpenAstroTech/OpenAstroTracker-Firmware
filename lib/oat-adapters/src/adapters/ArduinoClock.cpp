@@ -1,9 +1,11 @@
 #include "adapters/ArduinoClock.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
-ArduinoClock::ArduinoClock(const hal::ISystemClock &systemClock) : _systemClock(systemClock)
+ArduinoClock::ArduinoClock(const oat::hal::ISystemClock &systemClock) : _systemClock(systemClock)
 {
 }
 
@@ -18,3 +20,4 @@ void ArduinoClock::delay(uint32_t milliseconds)
 }
 
 }  // namespace adapters
+}  // namespace oat

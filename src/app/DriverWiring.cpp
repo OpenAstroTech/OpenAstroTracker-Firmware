@@ -28,7 +28,7 @@ namespace
 /// bring-up screen reaches the driver through `connectToDriver()`, so a board that enables the
 /// test screen without the UART self-test would otherwise define this helper and never call it,
 /// which `-Werror` rejects.
-bool testDriverConnection(ports::IMotorDriver *driver, const char *driverKind, uint16_t *rmsCurrent = nullptr)
+bool testDriverConnection(oat::ports::IMotorDriver *driver, const char *driverKind, uint16_t *rmsCurrent = nullptr)
 {
     if (driver == nullptr)
     {
@@ -121,13 +121,13 @@ struct Tmc2209Axis {
 
 /// Opens the transport and applies its two preamble registers. The software-serial driver needs
 /// them before the first UART write can be understood; the hardware-serial one needs nothing.
-ports::IMotorDriver *openTmc2209(const Tmc2209Port &port, float rsense, byte address)
+oat::ports::IMotorDriver *openTmc2209(const Tmc2209Port &port, float rsense, byte address)
 {
     #if SW_SERIAL_UART == 0
-    auto *driver = new adapters::Tmc2209Driver(port.serial, rsense, address);
+    auto *driver = new oat::adapters::Tmc2209Driver(port.serial, rsense, address);
     driver->begin();
     #else
-    auto *driver = new adapters::Tmc2209Driver(port.rx, port.tx, rsense, address);
+    auto *driver = new oat::adapters::Tmc2209Driver(port.rx, port.tx, rsense, address);
     driver->beginSerial(19200);
     driver->mstep_reg_select(true);
     driver->pdn_disable(true);
@@ -140,9 +140,9 @@ ports::IMotorDriver *openTmc2209(const Tmc2209Port &port, float rsense, byte add
 /// The order is the hardware-serial one. The software-serial builders used to write `semin` before
 /// `microsteps`; `semin` (CoolStep minimum) and `microsteps` are different registers, so the swap
 /// changed nothing, and one order for both transports is the point of this function.
-ports::IMotorDriver *buildTmc2209Axis(const Tmc2209Port &port, float rsense, byte address, const Tmc2209Axis &axis)
+oat::ports::IMotorDriver *buildTmc2209Axis(const Tmc2209Port &port, float rsense, byte address, const Tmc2209Axis &axis)
 {
-    ports::IMotorDriver *driver = openTmc2209(port, rsense, address);
+    oat::ports::IMotorDriver *driver = openTmc2209(port, rsense, address);
 
     bool uartRxConnected = false;
     #if UART_CONNECTION_TEST_TXRX == 1
@@ -151,7 +151,7 @@ ports::IMotorDriver *buildTmc2209Axis(const Tmc2209Port &port, float rsense, byt
     {
         // Disable the motor for safety if the UART connection fails, so it cannot run at whatever
         // rms_current the driver happens to be sitting at.
-        hal::ArduinoGpioPin(axis.enablePin).write(hal::PinLevel::High);
+        oat::hal::ArduinoGpioPin(axis.enablePin).write(oat::hal::PinLevel::High);
     }
     #endif
 
@@ -170,7 +170,7 @@ ports::IMotorDriver *buildTmc2209Axis(const Tmc2209Port &port, float rsense, byt
         driver->iholddelay(15);
         driver->TPOWERDOWN(255);
     }
-    driver->toff(adapters::kTmc2209Toff);
+    driver->toff(oat::adapters::kTmc2209Toff);
     driver->en_spreadCycle(axis.spreadCycle);
     driver->blank_time(24);
     driver->microsteps(axis.microsteps);
@@ -201,8 +201,8 @@ ports::IMotorDriver *buildTmc2209Axis(const Tmc2209Port &port, float rsense, byt
 /////////////////////////////////
 
 #if RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART
-ports::IMotorDriver *buildRADriver(
-    const core::MountConfig &config, const Tmc2209Port &port, float rsense, byte address, int rmsCurrent, int stallValue)
+oat::ports::IMotorDriver *buildRADriver(
+    const oat::core::MountConfig &config, const Tmc2209Port &port, float rsense, byte address, int rmsCurrent, int stallValue)
 {
     const Tmc2209Axis axis = {"RA",
                               "RA",
@@ -212,7 +212,7 @@ ports::IMotorDriver *buildRADriver(
                               1.0f,  // holdMultiplier = 1 so ihold == irun
                               stallValue,
                               RA_UART_STEALTH_MODE == 0,
-                              static_cast<uint16_t>(core::microstepRegisterValue(config.raTrackingMicrosteps())),  // starts in tracking
+                              static_cast<uint16_t>(oat::core::microstepRegisterValue(config.raTrackingMicrosteps())),  // starts in tracking
                               RA_EN_PIN,
                               {/*pdnDisable=*/true, /*standstillPowerDown=*/false, /*trimClock=*/true}};
     return buildTmc2209Axis(port, rsense, address, axis);
@@ -227,8 +227,8 @@ ports::IMotorDriver *buildRADriver(
 /// the intended one.
 constexpr bool kDecStandstillPowerDown = (SW_SERIAL_UART == 0);
 
-ports::IMotorDriver *buildDECDriver(
-    const core::MountConfig &config, const Tmc2209Port &port, float rsense, byte address, int rmsCurrent, int stallValue)
+oat::ports::IMotorDriver *buildDECDriver(
+    const oat::core::MountConfig &config, const Tmc2209Port &port, float rsense, byte address, int rmsCurrent, int stallValue)
 {
     const Tmc2209Axis axis = {"DEC",
                               "DEC",
@@ -238,7 +238,7 @@ ports::IMotorDriver *buildDECDriver(
                               1.0f,
                               stallValue,
                               DEC_UART_STEALTH_MODE == 0,
-                              static_cast<uint16_t>(core::microstepRegisterValue(config.decGuidingMicrosteps())),  // starts in guiding
+                              static_cast<uint16_t>(oat::core::microstepRegisterValue(config.decGuidingMicrosteps())),  // starts in guiding
                               DEC_EN_PIN,
                               {/*pdnDisable=*/true, /*standstillPowerDown=*/kDecStandstillPowerDown, /*trimClock=*/false}};
     return buildTmc2209Axis(port, rsense, address, axis);
@@ -246,7 +246,7 @@ ports::IMotorDriver *buildDECDriver(
 #endif
 
 #if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE) && (AZ_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
-ports::IMotorDriver *buildAZDriver(const Tmc2209Port &port, float rsense, byte address, int rmsCurrent, int stallValue)
+oat::ports::IMotorDriver *buildAZDriver(const Tmc2209Port &port, float rsense, byte address, int rmsCurrent, int stallValue)
 {
     const Tmc2209Axis axis = {"AZ",
                               "AZ",
@@ -256,7 +256,7 @@ ports::IMotorDriver *buildAZDriver(const Tmc2209Port &port, float rsense, byte a
                               AZ_MOTOR_HOLD_SETTING / 100.0,
                               stallValue,
                               false,
-                              static_cast<uint16_t>(core::microstepRegisterValue(AZ_MICROSTEPPING)),
+                              static_cast<uint16_t>(oat::core::microstepRegisterValue(AZ_MICROSTEPPING)),
                               AZ_EN_PIN,
                               {/*pdnDisable=*/false, /*standstillPowerDown=*/false, /*trimClock=*/false}};
     return buildTmc2209Axis(port, rsense, address, axis);
@@ -264,7 +264,7 @@ ports::IMotorDriver *buildAZDriver(const Tmc2209Port &port, float rsense, byte a
 #endif
 
 #if (ALT_STEPPER_TYPE != STEPPER_TYPE_NONE) && (ALT_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
-ports::IMotorDriver *buildALTDriver(const Tmc2209Port &port, float rsense, byte address, int rmsCurrent, int stallValue)
+oat::ports::IMotorDriver *buildALTDriver(const Tmc2209Port &port, float rsense, byte address, int rmsCurrent, int stallValue)
 {
     const Tmc2209Axis axis = {"ALT",
                               "ALT",
@@ -274,7 +274,7 @@ ports::IMotorDriver *buildALTDriver(const Tmc2209Port &port, float rsense, byte 
                               ALT_MOTOR_HOLD_SETTING / 100.0,
                               stallValue,
                               false,
-                              static_cast<uint16_t>(core::microstepRegisterValue(ALT_MICROSTEPPING)),
+                              static_cast<uint16_t>(oat::core::microstepRegisterValue(ALT_MICROSTEPPING)),
                               ALT_EN_PIN,
                               {/*pdnDisable=*/false, /*standstillPowerDown=*/false, /*trimClock=*/false}};
     return buildTmc2209Axis(port, rsense, address, axis);
@@ -282,7 +282,7 @@ ports::IMotorDriver *buildALTDriver(const Tmc2209Port &port, float rsense, byte 
 #endif
 
 #if (FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE) && (FOCUS_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
-ports::IMotorDriver *buildFocusDriver(const Tmc2209Port &port, float rsense, byte address, int rmsCurrent, int stallValue)
+oat::ports::IMotorDriver *buildFocusDriver(const Tmc2209Port &port, float rsense, byte address, int rmsCurrent, int stallValue)
 {
     const Tmc2209Axis axis      = {"Focus",
                                    "FOC",
@@ -292,14 +292,14 @@ ports::IMotorDriver *buildFocusDriver(const Tmc2209Port &port, float rsense, byt
                                    FOCUSER_MOTOR_HOLD_SETTING / 100.f,
                                    stallValue,
                                    FOCUS_UART_STEALTH_MODE == 0,
-                                   static_cast<uint16_t>(core::microstepRegisterValue(FOCUS_MICROSTEPPING)),
+                                   static_cast<uint16_t>(oat::core::microstepRegisterValue(FOCUS_MICROSTEPPING)),
                                    FOCUS_EN_PIN,
                                    {/*pdnDisable=*/false, /*standstillPowerDown=*/false, /*trimClock=*/false}};
-    ports::IMotorDriver *driver = buildTmc2209Axis(port, rsense, address, axis);
+    oat::ports::IMotorDriver *driver = buildTmc2209Axis(port, rsense, address, axis);
 
     #if FOCUSER_ALWAYS_ON == 1
     OAT_LOG(logSink, DEBUG_FOCUS, "[FOCUS]: Always on -> TMC2209U enabling driver pin.");
-    hal::ArduinoGpioPin(FOCUS_EN_PIN).write(hal::PinLevel::Low);  // Logic LOW to enable driver
+    oat::hal::ArduinoGpioPin(FOCUS_EN_PIN).write(oat::hal::PinLevel::Low);  // Logic LOW to enable driver
     #endif
     return driver;
 }
@@ -307,13 +307,15 @@ ports::IMotorDriver *buildFocusDriver(const Tmc2209Port &port, float rsense, byt
 
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 
-void attachDrivers(app::MountExecutor &mount)
+void attachDrivers(oat::app::MountExecutor &mount)
 {
-    const core::MountConfig config = buildMountConfig();
-    app::AxisBank::Drivers drivers;
+    const oat::core::MountConfig config = buildMountConfig();
+    oat::app::AxisBank::Drivers drivers;
 
     (void) config;  // only the RA and DEC UART builders read it
 
@@ -338,6 +340,7 @@ void attachDrivers(app::MountExecutor &mount)
 }
 
 }  // namespace app
+}  // namespace oat
 
 namespace
 {
@@ -373,7 +376,7 @@ template <typename SerialType> void beginDriverUart(SerialType &uart, int rxPin,
 #endif
 }
 
-AxisPinPlan axisPlan(app::DriverAxis axis)
+AxisPinPlan axisPlan(oat::app::DriverAxis axis)
 {
     AxisPinPlan plan = {};
     plan.ms0 = plan.ms1 = plan.ms2 = kNoPin;
@@ -382,7 +385,7 @@ AxisPinPlan axisPlan(app::DriverAxis axis)
 
     switch (axis)
     {
-        case app::DriverAxis::RightAscension:
+        case oat::app::DriverAxis::RightAscension:
             plan.startupLog  = "[SYSTEM]: Initializing RA microstepping/driver pins...";
             plan.uartLog     = "[SYSTEM]: Initializing TMC2209 UART pins and Serial port for RA...";
             plan.enablePin   = RA_EN_PIN;
@@ -412,7 +415,7 @@ AxisPinPlan axisPlan(app::DriverAxis axis)
 #endif
             break;
 
-        case app::DriverAxis::Declination:
+        case oat::app::DriverAxis::Declination:
             // The DEC startup line carries its pin number, so `setup()` logs it at the call site.
             plan.startupLog  = nullptr;
             plan.uartLog     = "[SYSTEM]: Initializing TMC2209 UART pins and Serial port for DEC...";
@@ -443,7 +446,7 @@ AxisPinPlan axisPlan(app::DriverAxis axis)
 #endif
             break;
 
-        case app::DriverAxis::Azimuth:
+        case oat::app::DriverAxis::Azimuth:
 #if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE)
             plan.startupLog  = "[SYSTEM]: Initializing AZ microstepping/driver pins...";
             plan.enablePin   = AZ_EN_PIN;
@@ -459,7 +462,7 @@ AxisPinPlan axisPlan(app::DriverAxis axis)
 #endif
             break;
 
-        case app::DriverAxis::Altitude:
+        case oat::app::DriverAxis::Altitude:
 #if (ALT_STEPPER_TYPE != STEPPER_TYPE_NONE)
             plan.startupLog  = "[SYSTEM]: Initializing ALT microstepping/driver pins...";
             plan.enablePin   = ALT_EN_PIN;
@@ -475,7 +478,7 @@ AxisPinPlan axisPlan(app::DriverAxis axis)
 #endif
             break;
 
-        case app::DriverAxis::Focuser:
+        case oat::app::DriverAxis::Focuser:
 #if (FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE)
             plan.startupLog       = "[FOCUS]: setup(): focus disabling enable pin";
             plan.uartLog          = "[FOCUS]: setup(): focus TMC2209U starting comms";
@@ -496,6 +499,8 @@ AxisPinPlan axisPlan(app::DriverAxis axis)
 
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 
@@ -556,3 +561,4 @@ void initDriverPins(DriverAxis axis)
 }
 
 }  // namespace app
+}  // namespace oat

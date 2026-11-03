@@ -4,6 +4,8 @@
 
 #include "DayTime.hpp"
 
+namespace oat
+{
 namespace types
 {
 
@@ -51,3 +53,4 @@ class Declination : public DayTime
 };
 
 }  // namespace types
+}  // namespace oat

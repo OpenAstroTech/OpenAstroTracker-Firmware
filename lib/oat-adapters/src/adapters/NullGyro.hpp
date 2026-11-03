@@ -2,6 +2,8 @@
 
 #include "ports/IGyro.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -9,7 +11,7 @@ namespace adapters
 ///
 /// The null object makes "no gyro" a runtime answer rather than a compile-time absence, so the
 /// menus and the command layer carry no `#if` around the calls they make.
-class NullGyro final : public ports::IGyro
+class NullGyro final : public oat::ports::IGyro
 {
   public:
     bool begin() override
@@ -26,9 +28,9 @@ class NullGyro final : public ports::IGyro
         return false;
     }
 
-    ports::GyroAngles angles() override
+    oat::ports::GyroAngles angles() override
     {
-        return ports::GyroAngles {0.0f, 0.0f};
+        return oat::ports::GyroAngles {0.0f, 0.0f};
     }
 
     float temperature() override
@@ -38,3 +40,4 @@ class NullGyro final : public ports::IGyro
 };
 
 }  // namespace adapters
+}  // namespace oat

@@ -2,6 +2,8 @@
 
 #include "DayTime.hpp"
 
+namespace oat
+{
 namespace types
 {
 
@@ -21,3 +23,4 @@ class Latitude : public DayTime
 };
 
 }  // namespace types
+}  // namespace oat

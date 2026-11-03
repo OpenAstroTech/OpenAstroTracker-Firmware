@@ -7,6 +7,8 @@
 #include "ports/IMountMotion.hpp"
 #include "ports/IMountReadModel.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -18,10 +20,10 @@ namespace app
 class PoiMenu
 {
   public:
-    MenuKeyResult handleKey(const MenuKeyInput &input, ports::IMountReadModel &read, ports::IMountMotion &motion, bool northernHemisphere);
+    MenuKeyResult handleKey(const MenuKeyInput &input, oat::ports::IMountReadModel &read, oat::ports::IMountMotion &motion, bool northernHemisphere);
 
     /// Draws the selected row, or nothing at all while an axis is still moving.
-    void render(ports::IMountReadModel &read, ports::IDisplay &display) const;
+    void render(oat::ports::IMountReadModel &read, oat::ports::IDisplay &display) const;
 
     /// The selected row, which is the index into `kPointsOfInterest[]`.
     uint16_t selected() const
@@ -34,3 +36,4 @@ class PoiMenu
 };
 
 }  // namespace app
+}  // namespace oat

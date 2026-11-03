@@ -2,6 +2,8 @@
 
 #include <math.h>
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -36,3 +38,4 @@ float markerDecDegrees(long decSteps, float decStepsPerDegree)
 }
 
 }  // namespace adapters
+}  // namespace oat

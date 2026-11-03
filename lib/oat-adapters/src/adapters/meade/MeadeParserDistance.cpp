@@ -6,6 +6,8 @@
 #include "MeadeParser.hpp"
 #include "MeadeParserHelpers.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 namespace meade
@@ -19,3 +21,4 @@ void handleMeadeDistance(MeadeResponse &r, const char *, IMeadeDistanceHandlers 
 
 }  // namespace meade
 }  // namespace adapters
+}  // namespace oat

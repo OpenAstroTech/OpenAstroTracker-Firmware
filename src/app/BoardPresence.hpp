@@ -2,6 +2,8 @@
 
 #include "Configuration.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -42,3 +44,4 @@ constexpr bool kHasGyro          = (USE_GYRO_LEVEL == 1);
 constexpr bool kHasGps           = (USE_GPS == 1);
 
 }  // namespace app
+}  // namespace oat

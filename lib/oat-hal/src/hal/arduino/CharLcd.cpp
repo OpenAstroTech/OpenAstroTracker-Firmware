@@ -9,6 +9,8 @@
     #include <Arduino.h>
     #include <string.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -97,5 +99,6 @@ bool backlightPinIsShorted(uint8_t pin)
 }
 
 }  // namespace hal
+}  // namespace oat
 
 #endif

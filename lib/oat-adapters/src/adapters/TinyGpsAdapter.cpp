@@ -7,6 +7,8 @@ POP_NO_WARNINGS
 
 #include "adapters/TinyGpsAdapter.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -45,9 +47,9 @@ bool TinyGpsAdapter::hasLocation()
     return _gps != nullptr && _gps->location.isValid();
 }
 
-ports::GpsFix TinyGpsAdapter::fix()
+oat::ports::GpsFix TinyGpsAdapter::fix()
 {
-    ports::GpsFix result = {};
+    oat::ports::GpsFix result = {};
 
     if (_gps == nullptr)
     {
@@ -71,3 +73,4 @@ ports::GpsFix TinyGpsAdapter::fix()
 }
 
 }  // namespace adapters
+}  // namespace oat

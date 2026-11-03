@@ -3,6 +3,8 @@
 #include <math.h>
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 /// How far along a slew is, as a display shows it.
@@ -56,3 +58,4 @@ class SlewProgressReport
 };
 
 }  // namespace core
+}  // namespace oat

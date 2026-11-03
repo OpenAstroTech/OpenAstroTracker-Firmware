@@ -6,7 +6,7 @@
 TEST(FocusControllerTest, DefaultsToTheFastestRateWithoutTouchingTheAxis)
 {
     fakes::FakeStepperAxis axis;
-    core::FocusController focus;
+    oat::core::FocusController focus;
     focus.attach(&axis);
     axis.setMaxSpeed(111.0f);
 
@@ -21,7 +21,7 @@ TEST(FocusControllerTest, DefaultsToTheFastestRateWithoutTouchingTheAxis)
 TEST(FocusControllerTest, RateSelectsAFractionOfTheMaximumSpeed)
 {
     fakes::FakeStepperAxis axis;
-    core::FocusController focus;
+    oat::core::FocusController focus;
     focus.attach(&axis);
 
     focus.setRate(1, 1000.0f);
@@ -43,7 +43,7 @@ TEST(FocusControllerTest, RateSelectsAFractionOfTheMaximumSpeed)
 TEST(FocusControllerTest, RatesOutsideOneToFourAreClamped)
 {
     fakes::FakeStepperAxis axis;
-    core::FocusController focus;
+    oat::core::FocusController focus;
     focus.attach(&axis);
 
     focus.setRate(-5, 1000.0f);
@@ -58,93 +58,93 @@ TEST(FocusControllerTest, RatesOutsideOneToFourAreClamped)
 TEST(FocusControllerTest, MovingByStepsTargetsTheRelativePosition)
 {
     fakes::FakeStepperAxis axis;
-    core::FocusController focus;
+    oat::core::FocusController focus;
     focus.attach(&axis);
     axis.setPosition(50000);
 
     focus.moveBy(-250);
 
     EXPECT_EQ(49750, axis.targetPosition());
-    EXPECT_EQ(core::FocusMode::ToTarget, focus.mode());
+    EXPECT_EQ(oat::core::FocusMode::ToTarget, focus.mode());
 }
 
 TEST(FocusControllerTest, ContinuousMotionRunsToAFarTargetInTheGivenDirection)
 {
     fakes::FakeStepperAxis axis;
-    core::FocusController focus;
+    oat::core::FocusController focus;
     focus.attach(&axis);
     focus.initialize(1000.0f);
 
-    focus.startContinuous(types::FOCUS_FORWARD);
+    focus.startContinuous(oat::types::FOCUS_FORWARD);
     EXPECT_EQ(300000, axis.targetPosition());
     EXPECT_FLOAT_EQ(1000.0f, axis.maxSpeed());
-    EXPECT_EQ(core::FocusMode::ToTarget, focus.mode());
+    EXPECT_EQ(oat::core::FocusMode::ToTarget, focus.mode());
 
-    focus.startContinuous(types::FOCUS_BACKWARD);
+    focus.startContinuous(oat::types::FOCUS_BACKWARD);
     EXPECT_EQ(-300000, axis.targetPosition());
 }
 
 TEST(FocusControllerTest, RunAtSpeedUsesTheSignAsDirection)
 {
     fakes::FakeStepperAxis axis;
-    core::FocusController focus;
+    oat::core::FocusController focus;
     focus.attach(&axis);
 
     focus.runAtSpeed(-400.0f);
 
     EXPECT_EQ(-300000, axis.targetPosition());
-    EXPECT_EQ(core::FocusMode::ToTarget, focus.mode());
+    EXPECT_EQ(oat::core::FocusMode::ToTarget, focus.mode());
 }
 
 TEST(FocusControllerTest, RunAtZeroSpeedStopsTheAxisAndLeavesTheModeAlone)
 {
     fakes::FakeStepperAxis axis;
-    core::FocusController focus;
+    oat::core::FocusController focus;
     focus.attach(&axis);
     focus.initialize(1000.0f);
-    focus.startContinuous(types::FOCUS_FORWARD);
+    focus.startContinuous(oat::types::FOCUS_FORWARD);
 
     focus.runAtSpeed(0.0f);
 
     EXPECT_FALSE(axis.isRunning());
     EXPECT_EQ(1u, axis.stopCalls());
-    EXPECT_EQ(core::FocusMode::ToTarget, focus.mode());
+    EXPECT_EQ(oat::core::FocusMode::ToTarget, focus.mode());
 }
 
 TEST(FocusControllerTest, UpdateReportsTheStopExactlyOnce)
 {
     fakes::FakeStepperAxis axis;
-    core::FocusController focus;
+    oat::core::FocusController focus;
     focus.attach(&axis);
     axis.setPosition(10);
     focus.moveBy(100);
 
-    EXPECT_EQ(core::FocusUpdate::None, focus.update());  // still running
-    EXPECT_EQ(core::FocusMode::ToTarget, focus.mode());
+    EXPECT_EQ(oat::core::FocusUpdate::None, focus.update());  // still running
+    EXPECT_EQ(oat::core::FocusMode::ToTarget, focus.mode());
 
     axis.setPosition(110);  // arrived
-    EXPECT_EQ(core::FocusUpdate::Stopped, focus.update());
-    EXPECT_EQ(core::FocusMode::Idle, focus.mode());
+    EXPECT_EQ(oat::core::FocusUpdate::Stopped, focus.update());
+    EXPECT_EQ(oat::core::FocusMode::Idle, focus.mode());
 
-    EXPECT_EQ(core::FocusUpdate::None, focus.update());
+    EXPECT_EQ(oat::core::FocusUpdate::None, focus.update());
 }
 
 TEST(FocusControllerTest, AMoveCancelledBeforeItRanDoesNotReportAStop)
 {
     fakes::FakeStepperAxis axis;
-    core::FocusController focus;
+    oat::core::FocusController focus;
     focus.attach(&axis);
     axis.setPosition(10);
     focus.moveBy(100);
     focus.stop();  // never observed running
 
-    EXPECT_EQ(core::FocusUpdate::None, focus.update());
+    EXPECT_EQ(oat::core::FocusUpdate::None, focus.update());
 }
 
 TEST(FocusControllerTest, StopReachesTheAxis)
 {
     fakes::FakeStepperAxis axis;
-    core::FocusController focus;
+    oat::core::FocusController focus;
     focus.attach(&axis);
     axis.setPosition(10);
     focus.moveBy(100);
@@ -158,7 +158,7 @@ TEST(FocusControllerTest, StopReachesTheAxis)
 TEST(FocusControllerTest, PositionAndSpeedComeFromTheAxis)
 {
     fakes::FakeStepperAxis axis;
-    core::FocusController focus;
+    oat::core::FocusController focus;
     focus.attach(&axis);
 
     focus.setPosition(1234);
@@ -171,13 +171,13 @@ TEST(FocusControllerTest, PositionAndSpeedComeFromTheAxis)
 TEST(FocusControllerTest, DetachForgetsTheAxisAndTheMode)
 {
     fakes::FakeStepperAxis axis;
-    core::FocusController focus;
+    oat::core::FocusController focus;
     focus.attach(&axis);
     focus.moveBy(10);
 
     focus.detach();
 
-    EXPECT_EQ(core::FocusMode::Idle, focus.mode());
+    EXPECT_EQ(oat::core::FocusMode::Idle, focus.mode());
 }
 
 // A board without a focuser keeps the controller detached and still ticks it every pass, so
@@ -185,13 +185,13 @@ TEST(FocusControllerTest, DetachForgetsTheAxisAndTheMode)
 // shape `MountCoordinator::tick()` relies on for every board.
 TEST(FocusControllerTest, DetachedControllerReadsAsIdle)
 {
-    core::FocusController focus;
+    oat::core::FocusController focus;
 
     EXPECT_FALSE(focus.attached());
     EXPECT_FALSE(focus.isRunning());
     EXPECT_EQ(0, focus.position());
     EXPECT_FLOAT_EQ(0.0f, focus.speed());
-    EXPECT_EQ(core::FocusUpdate::None, focus.update());
+    EXPECT_EQ(oat::core::FocusUpdate::None, focus.update());
 
     // Commands are accepted and dropped, so a caller needs no presence check of its own.
     focus.setPosition(100);
@@ -202,7 +202,7 @@ TEST(FocusControllerTest, DetachedControllerReadsAsIdle)
 
     EXPECT_FALSE(focus.attached());
     EXPECT_EQ(0, focus.position());
-    EXPECT_EQ(core::FocusUpdate::None, focus.update());
+    EXPECT_EQ(oat::core::FocusUpdate::None, focus.update());
 }
 
 // Attaching after a detach must bring the controller back, including the mode the stopped
@@ -210,7 +210,7 @@ TEST(FocusControllerTest, DetachedControllerReadsAsIdle)
 TEST(FocusControllerTest, ReattachResumesMotion)
 {
     fakes::FakeStepperAxis axis;
-    core::FocusController focus;
+    oat::core::FocusController focus;
     focus.attach(&axis);
     focus.detach();
 
@@ -218,6 +218,6 @@ TEST(FocusControllerTest, ReattachResumesMotion)
     focus.moveBy(25);
 
     EXPECT_TRUE(focus.attached());
-    EXPECT_EQ(core::FocusMode::ToTarget, focus.mode());
+    EXPECT_EQ(oat::core::FocusMode::ToTarget, focus.mode());
     EXPECT_EQ(25, axis.targetPosition());
 }

@@ -4,6 +4,8 @@
 
 #include "ports/IStepperAxis.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -35,7 +37,7 @@ class TrackingController
     }
 
     /// The axis is created by the mount's `configure*` step, after the controller.
-    void attach(ports::IStepperAxis *axis)
+    void attach(oat::ports::IStepperAxis *axis)
     {
         _axis = axis;
     }
@@ -142,7 +144,7 @@ class TrackingController
   private:
     const float _siderealSecondsPerDay;
     const unsigned _microstepRatio;
-    ports::IStepperAxis *_axis = nullptr;
+    oat::ports::IStepperAxis *_axis = nullptr;
     float _stepsPerDegree      = 0.0f;
     float _speed               = 0.0f;
     float _calibration         = 0.0f;
@@ -151,3 +153,4 @@ class TrackingController
 };
 
 }  // namespace core
+}  // namespace oat

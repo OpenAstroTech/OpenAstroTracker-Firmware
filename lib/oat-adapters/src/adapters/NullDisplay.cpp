@@ -1,5 +1,7 @@
 #include "adapters/NullDisplay.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -63,3 +65,4 @@ void NullDisplay::backlightRange(uint8_t *minLevel, uint8_t *maxLevel) const
 }
 
 }  // namespace adapters
+}  // namespace oat

@@ -8,6 +8,8 @@
 /// are its only readers.
 const float siderealDegreesInHour = 14.95904348958;
 
+namespace oat
+{
 namespace app
 {
 
@@ -58,7 +60,7 @@ void MountExecutor::stopGuiding(bool ra, bool dec)
     {
         OAT_LOG(_deps.logger, DEBUG_STEPPERS | DEBUG_GUIDE, "[GUIDE]: Clear guiding state");
         clearStatusFlag(STATUS_GUIDE_PULSE_MASK);
-        publishEvent(types::MountEventType::GuidingStopped);
+        publishEvent(oat::types::MountEventType::GuidingStopped);
     }
     else
     {
@@ -72,7 +74,7 @@ void MountExecutor::guidePulse(byte direction, int duration)
 #if (DEBUG_LEVEL != DEBUG_NONE)
     const char *directionName = "-NE-S---W";
 #endif
-    const core::GuideConfig guide = buildGuideConfig();
+    const oat::core::GuideConfig guide = buildGuideConfig();
     OAT_LOG(_deps.logger,
             DEBUG_STEPPERS | DEBUG_GUIDE,
             "[GUIDE]: guidePulse: > Guide Pulse %c for %dms requested",
@@ -80,7 +82,7 @@ void MountExecutor::guidePulse(byte direction, int duration)
             duration);
     const bool wasGuiding = _coordinator.state().test(STATUS_GUIDE_PULSE);
 
-    if (!admit(core::MountRequest::Guide))
+    if (!admit(oat::core::MountRequest::Guide))
     {
         OAT_LOG(_deps.logger, DEBUG_STEPPERS | DEBUG_GUIDE, "[GUIDE]: guidePulse: Not tracking (at limit?), ignoring guide pulse");
     }
@@ -120,9 +122,9 @@ void MountExecutor::guidePulse(byte direction, int duration)
         // DEC stepper moves at sidereal rate in both directions
         // RA stepper moves at either 2.5x sidereal rate or 0.5x sidereal rate.
         // Also compensate for microstepping mode change between slew & guiding/tracking
-        const core::GuideAxisGeometry raGeometry
+        const oat::core::GuideAxisGeometry raGeometry
             = {_settings.stepsPerDegree(RA_STEPS), _config.raTrackingMicrosteps(), _config.raSlewMicrosteps, guide.raPulseMultiplier};
-        const core::GuideAxisGeometry decGeometry
+        const oat::core::GuideAxisGeometry decGeometry
             = {_settings.stepsPerDegree(DEC_STEPS), _config.decGuidingMicrosteps(), _config.decSlewMicrosteps, guide.decPulseMultiplier};
 
         // TODO: Do we need to track how many steps the steppers took and add them to the GoHome calculation?
@@ -135,7 +137,7 @@ void MountExecutor::guidePulse(byte direction, int duration)
             case NORTH:
                 {
                     // If a upper limit is set, check we're not there. If we are, refuse the guide pulse.
-                    const core::DecPulse pulse = core::GuidingController::decPulse(true,
+                    const oat::core::DecPulse pulse = oat::core::GuidingController::decPulse(true,
                                                                                    decGeometry,
                                                                                    siderealDegreesInHour,
                                                                                    _axes.dec()->currentPosition(),
@@ -167,7 +169,7 @@ void MountExecutor::guidePulse(byte direction, int duration)
 
             case SOUTH:
                 {
-                    const core::DecPulse pulse = core::GuidingController::decPulse(false,
+                    const oat::core::DecPulse pulse = oat::core::GuidingController::decPulse(false,
                                                                                    decGeometry,
                                                                                    siderealDegreesInHour,
                                                                                    _axes.dec()->currentPosition(),
@@ -202,8 +204,8 @@ void MountExecutor::guidePulse(byte direction, int duration)
             case WEST:
                 {
                     // We were in tracking mode before guiding, so no need to update microstepping mode on RA driver
-                    const core::RaPulse pulse
-                        = core::GuidingController::raPulse(true, raGeometry, siderealDegreesInHour, _coordinator.tracking().calibration());
+                    const oat::core::RaPulse pulse
+                        = oat::core::GuidingController::raPulse(true, raGeometry, siderealDegreesInHour, _coordinator.tracking().calibration());
                     OAT_LOG(_deps.logger, DEBUG_STEPPERS | DEBUG_GUIDE, "[GUIDE]: guidePulse:   RA  base speed      : %f", pulse.baseSpeed);
                     OAT_LOG(_deps.logger,
                             DEBUG_STEPPERS | DEBUG_GUIDE,
@@ -225,8 +227,8 @@ void MountExecutor::guidePulse(byte direction, int duration)
             case EAST:
                 {
                     // We were in tracking mode before guiding, so no need to update microstepping mode on RA driver
-                    const core::RaPulse pulse
-                        = core::GuidingController::raPulse(false, raGeometry, siderealDegreesInHour, _coordinator.tracking().calibration());
+                    const oat::core::RaPulse pulse
+                        = oat::core::GuidingController::raPulse(false, raGeometry, siderealDegreesInHour, _coordinator.tracking().calibration());
                     OAT_LOG(_deps.logger, DEBUG_STEPPERS | DEBUG_GUIDE, "[GUIDE]: guidePulse:   RA  base speed      : %f", pulse.baseSpeed);
                     OAT_LOG(_deps.logger,
                             DEBUG_STEPPERS | DEBUG_GUIDE,
@@ -248,7 +250,7 @@ void MountExecutor::guidePulse(byte direction, int duration)
     }
     if (!wasGuiding && _coordinator.state().test(STATUS_GUIDE_PULSE))
     {
-        publishEvent(types::MountEventType::GuidingStarted);
+        publishEvent(oat::types::MountEventType::GuidingStarted);
     }
 
     OAT_LOG(_deps.logger, DEBUG_STEPPERS | DEBUG_GUIDE, "[GUIDE]: guidePulse: < Guide Pulse");
@@ -273,34 +275,34 @@ void MountExecutor::updateDriftAlignment(unsigned long now)
 
     switch (_coordinator.drift().update(!raRunning && !decRunning, now))
     {
-        case core::DriftAction::None:
+        case oat::core::DriftAction::None:
             break;
 
-        case core::DriftAction::StopAxes:
+        case oat::core::DriftAction::StopAxes:
             stopSlewing(ALL_DIRECTIONS | TRACKING);
             break;
 
-        case core::DriftAction::MoveEastPass:
+        case oat::core::DriftAction::MoveEastPass:
             _axes.ra()->setMaxSpeed(_coordinator.drift().passSpeed());
             _axes.ra()->move(_coordinator.drift().passSteps());
             break;
 
-        case core::DriftAction::MoveEastGap:
-            _axes.ra()->setMaxSpeed(core::DriftAlignmentController::kGapSpeedStepsSec);
-            _axes.ra()->move(-core::DriftAlignmentController::kGearingGapSteps);
+        case oat::core::DriftAction::MoveEastGap:
+            _axes.ra()->setMaxSpeed(oat::core::DriftAlignmentController::kGapSpeedStepsSec);
+            _axes.ra()->move(-oat::core::DriftAlignmentController::kGearingGapSteps);
             break;
 
-        case core::DriftAction::MoveWestPass:
+        case oat::core::DriftAction::MoveWestPass:
             _axes.ra()->setMaxSpeed(_coordinator.drift().passSpeed());
             _axes.ra()->move(-_coordinator.drift().passSteps());
             break;
 
-        case core::DriftAction::ResetGap:
-            _axes.ra()->setMaxSpeed(core::DriftAlignmentController::kGapSpeedStepsSec);
-            _axes.ra()->move(core::DriftAlignmentController::kGearingGapSteps);
+        case oat::core::DriftAction::ResetGap:
+            _axes.ra()->setMaxSpeed(oat::core::DriftAlignmentController::kGapSpeedStepsSec);
+            _axes.ra()->move(oat::core::DriftAlignmentController::kGearingGapSteps);
             break;
 
-        case core::DriftAction::ResumeTracking:
+        case oat::core::DriftAction::ResumeTracking:
             // Put the stepper back into its configured slew parameters before tracking resumes.
             _axes.ra()->setMaxSpeed(_axes.limits().raSpeed);
             startSlewing(TRACKING);
@@ -310,3 +312,4 @@ void MountExecutor::updateDriftAlignment(unsigned long now)
 #endif
 
 }  // namespace app
+}  // namespace oat

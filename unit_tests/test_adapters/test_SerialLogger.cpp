@@ -15,7 +15,7 @@ TEST(SerialLoggerTest, EmitsTimestampedLineForEnabledCategory)
 {
     fakes::FakeSerialPort port;
     fakes::FakeSystemClock clock;
-    adapters::SerialLogger logger(port, clock, ENABLED_CATEGORY);
+    oat::adapters::SerialLogger logger(port, clock, ENABLED_CATEGORY);
     clock.set(1500);
 
     logger.log(ENABLED_CATEGORY, OAT_LOG_FORMAT("hello %d"), 42);
@@ -28,7 +28,7 @@ TEST(SerialLoggerTest, ReportsDeltaSinceThePreviousLine)
 {
     fakes::FakeSerialPort port;
     fakes::FakeSystemClock clock;
-    adapters::SerialLogger logger(port, clock, ENABLED_CATEGORY);
+    oat::adapters::SerialLogger logger(port, clock, ENABLED_CATEGORY);
 
     clock.set(100);
     logger.log(ENABLED_CATEGORY, OAT_LOG_FORMAT("first"));
@@ -42,7 +42,7 @@ TEST(SerialLoggerTest, SilentlyDropsDisabledCategories)
 {
     fakes::FakeSerialPort port;
     fakes::FakeSystemClock clock;
-    adapters::SerialLogger logger(port, clock, ENABLED_CATEGORY);
+    oat::adapters::SerialLogger logger(port, clock, ENABLED_CATEGORY);
 
     EXPECT_FALSE(logger.isEnabled(DISABLED_CATEGORY));
     EXPECT_TRUE(logger.isEnabled(ENABLED_CATEGORY | DISABLED_CATEGORY));
@@ -56,7 +56,7 @@ TEST(SerialLoggerTest, TruncatesInsteadOfOverrunningTheBuffer)
 {
     fakes::FakeSerialPort port;
     fakes::FakeSystemClock clock;
-    adapters::SerialLogger logger(port, clock, ENABLED_CATEGORY);
+    oat::adapters::SerialLogger logger(port, clock, ENABLED_CATEGORY);
 
     // 200 characters into a 192-byte line buffer: the line must end cleanly.
     logger.log(ENABLED_CATEGORY,
@@ -69,5 +69,5 @@ TEST(SerialLoggerTest, TruncatesInsteadOfOverrunningTheBuffer)
 
     const std::string output = port.output();
     ASSERT_EQ('\n', output.back());
-    EXPECT_LE(output.size(), adapters::SerialLogger::LINE_BUFFER_SIZE);
+    EXPECT_LE(output.size(), oat::adapters::SerialLogger::LINE_BUFFER_SIZE);
 }

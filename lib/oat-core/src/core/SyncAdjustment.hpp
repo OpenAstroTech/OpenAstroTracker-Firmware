@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace core
 {
 
@@ -24,3 +26,4 @@ SyncAdjustment syncAdjustment(
     float currentRaHours, float targetRaHours, float currentDecDegrees, float targetDecDegrees, float decDegreePosition);
 
 }  // namespace core
+}  // namespace oat

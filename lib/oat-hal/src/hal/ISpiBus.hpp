@@ -3,6 +3,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -31,3 +33,4 @@ class ISpiBus
 };
 
 }  // namespace hal
+}  // namespace oat

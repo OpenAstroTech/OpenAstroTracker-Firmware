@@ -2,6 +2,8 @@
 
 #include <math.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -32,3 +34,4 @@ SyncAdjustment syncAdjustment(
 }
 
 }  // namespace core
+}  // namespace oat

@@ -14,6 +14,8 @@ POP_NO_WARNINGS
 
 #include "InterruptStepperMotor.hpp"
 
+namespace oat
+{
 namespace hal
 {
 namespace avr
@@ -72,3 +74,4 @@ inline IStepperMotor *makeFocusSlewMotor(uint8_t interfaceType, uint8_t pin1, ui
 
 }  // namespace avr
 }  // namespace hal
+}  // namespace oat

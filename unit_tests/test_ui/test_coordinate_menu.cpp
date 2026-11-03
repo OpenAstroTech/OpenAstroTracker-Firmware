@@ -4,52 +4,52 @@
 #include "app/ui/screens/RaMenu.hpp"
 #include "../test_common/ports_fakes/FakeDisplay.hpp"
 
-using app::DecMenu;
-using app::MenuKeyInput;
-using app::MenuKeyResult;
-using app::RaMenu;
+using oat::app::DecMenu;
+using oat::app::MenuKeyInput;
+using oat::app::MenuKeyResult;
+using oat::app::RaMenu;
 using fakes::FakeDisplay;
-using types::Button;
+using oat::types::Button;
 
 namespace
 {
-app::MenuKeyInput pressed(Button key)
+oat::app::MenuKeyInput pressed(Button key)
 {
     return MenuKeyInput {key, key};
 }
 
-app::MenuKeyInput heldOnly(Button key)
+oat::app::MenuKeyInput heldOnly(Button key)
 {
     return MenuKeyInput {Button::None, key};
 }
 
 /// Just enough of the read model to drive the coordinate screens.
-class RecordingReadModel final : public ports::IMountReadModel
+class RecordingReadModel final : public oat::ports::IMountReadModel
 {
   public:
-    types::DayTime currentRA() const override
+    oat::types::DayTime currentRA() const override
     {
         return ra;
     }
-    types::Declination currentDEC() const override
+    oat::types::Declination currentDEC() const override
     {
         return dec;
     }
-    types::DayTime &targetRA() override
+    oat::types::DayTime &targetRA() override
     {
         return ra;
     }
-    types::Declination &targetDEC() override
+    oat::types::Declination &targetDEC() override
     {
         return dec;
     }
-    types::DayTime calculateHa() override
+    oat::types::DayTime calculateHa() override
     {
-        return types::DayTime();
+        return oat::types::DayTime();
     }
-    types::DayTime calculateLst() override
+    oat::types::DayTime calculateLst() override
     {
-        return types::DayTime();
+        return oat::types::DayTime();
     }
     void calculateStepperPositions(float, float, long &raPos, long &decPos) override
     {
@@ -60,9 +60,9 @@ class RecordingReadModel final : public ports::IMountReadModel
     {
         return 0.0f;
     }
-    types::DayTime hourAngle() override
+    oat::types::DayTime hourAngle() override
     {
-        return types::DayTime();
+        return oat::types::DayTime();
     }
     long getCurrentStepperPosition(StepperAxis) override
     {
@@ -138,15 +138,15 @@ class RecordingReadModel final : public ports::IMountReadModel
     {
     }
 
-    types::DayTime ra;
-    types::Declination dec;
+    oat::types::DayTime ra;
+    oat::types::Declination dec;
     bool idle                = true;
     const char *raTextValue  = "12:34:56#....";
     const char *decTextValue = "  45*06:07#..";
 };
 
 /// A clock that never advances is enough: `delay()` then returns on its first check.
-class NeverAdvancingClock final : public ports::IClock
+class NeverAdvancingClock final : public oat::ports::IClock
 {
   public:
     explicit NeverAdvancingClock(uint32_t start = 1000) : nowMs(start)
@@ -162,7 +162,7 @@ class NeverAdvancingClock final : public ports::IClock
     uint32_t nowMs;
 };
 
-class YesScheduler final : public ports::IScheduler
+class YesScheduler final : public oat::ports::IScheduler
 {
   public:
     void yield() override
@@ -170,7 +170,7 @@ class YesScheduler final : public ports::IScheduler
     }
 };
 
-class ScreenMotion final : public ports::IMountMotion
+class ScreenMotion final : public oat::ports::IMountMotion
 {
   public:
     void startSlewingToTarget() override
@@ -214,7 +214,7 @@ class ScreenMotion final : public ports::IMountMotion
     void setHome(bool) override
     {
     }
-    void syncPosition(const types::DayTime &, const types::Declination &) override
+    void syncPosition(const oat::types::DayTime &, const oat::types::Declination &) override
     {
     }
     void setTrackingStepperPos(long) override
@@ -239,7 +239,7 @@ struct Fixture {
     ScreenMotion motion;
     NeverAdvancingClock clock;
     YesScheduler scheduler;
-    app::UiPorts ports;
+    oat::app::UiPorts ports;
 
     Fixture()
     {

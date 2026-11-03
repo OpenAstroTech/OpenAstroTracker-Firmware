@@ -9,6 +9,8 @@
 #include <ctype.h>
 #include <stdlib.h>
 
+namespace oat
+{
 namespace adapters
 {
 namespace meade
@@ -198,3 +200,4 @@ void handleMeadeMovement(MeadeResponse &r, const char *suffix, IMeadeMovementHan
 
 }  // namespace meade
 }  // namespace adapters
+}  // namespace oat

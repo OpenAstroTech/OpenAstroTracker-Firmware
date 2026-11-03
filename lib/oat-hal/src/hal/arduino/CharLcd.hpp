@@ -17,6 +17,8 @@ POP_NO_WARNINGS
     #include "hal/IGpioPin.hpp"
     #include "hal/ICharLcd.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -72,5 +74,6 @@ class CharLcd final : public ICharLcd
 bool backlightPinIsShorted(uint8_t pin);
 
 }  // namespace hal
+}  // namespace oat
 
 #endif

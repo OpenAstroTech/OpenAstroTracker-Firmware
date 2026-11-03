@@ -6,6 +6,8 @@ POP_NO_WARNINGS
 
 #include "hal/arduino/ArduinoEeprom.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -57,3 +59,4 @@ size_t ArduinoEeprom::length() const
 }
 
 }  // namespace hal
+}  // namespace oat

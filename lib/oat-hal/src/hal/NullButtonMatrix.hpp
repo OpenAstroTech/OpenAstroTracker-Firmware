@@ -4,6 +4,8 @@
 
 #include "hal/IButtonMatrix.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -23,3 +25,4 @@ class NullButtonMatrix final : public IButtonMatrix
 };
 
 }  // namespace hal
+}  // namespace oat

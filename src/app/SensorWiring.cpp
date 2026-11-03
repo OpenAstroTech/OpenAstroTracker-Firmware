@@ -13,41 +13,43 @@
 namespace
 {
 #if (USE_RA_END_SWITCH == 1) || (USE_DEC_END_SWITCH == 1) || (USE_HALL_SENSOR_RA_AUTOHOME == 1) || (USE_HALL_SENSOR_DEC_AUTOHOME == 1)
-hal::PinLevel toPinLevel(int activeState)
+oat::hal::PinLevel toPinLevel(int activeState)
 {
-    return (activeState == LOW) ? hal::PinLevel::Low : hal::PinLevel::High;
+    return (activeState == LOW) ? oat::hal::PinLevel::Low : oat::hal::PinLevel::High;
 }
 #endif
 
 #if (USE_RA_END_SWITCH == 1) || (USE_DEC_END_SWITCH == 1)
 /// One input pin as a domain switch. The pin object lives for the lifetime of the program;
 /// polarity is the adapter's business.
-ports::IEndSwitch &makeEndSwitch(uint8_t pin, int activeState)
+oat::ports::IEndSwitch &makeEndSwitch(uint8_t pin, int activeState)
 {
-    hal::ArduinoGpioPin *gpio = new hal::ArduinoGpioPin(pin);
-    gpio->configure(hal::PinMode::InputPullup);
-    return *new adapters::GpioEndSwitch(*gpio, toPinLevel(activeState));
+    oat::hal::ArduinoGpioPin *gpio = new oat::hal::ArduinoGpioPin(pin);
+    gpio->configure(oat::hal::PinMode::InputPullup);
+    return *new oat::adapters::GpioEndSwitch(*gpio, toPinLevel(activeState));
 }
 #endif
 
 #if (USE_HALL_SENSOR_RA_AUTOHOME == 1) || (USE_HALL_SENSOR_DEC_AUTOHOME == 1)
-ports::IHomingSensor &makeHomingSensor(uint8_t pin, int activeState)
+oat::ports::IHomingSensor &makeHomingSensor(uint8_t pin, int activeState)
 {
-    hal::ArduinoGpioPin *gpio = new hal::ArduinoGpioPin(pin);
-    gpio->configure(hal::PinMode::InputPullup);
-    return *new adapters::HallHomingSensor(*gpio, toPinLevel(activeState));
+    oat::hal::ArduinoGpioPin *gpio = new oat::hal::ArduinoGpioPin(pin);
+    gpio->configure(oat::hal::PinMode::InputPullup);
+    return *new oat::adapters::HallHomingSensor(*gpio, toPinLevel(activeState));
 }
 #endif
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 
-void attachSensors(app::MountExecutor &mount)
+void attachSensors(oat::app::MountExecutor &mount)
 {
-    app::AxisBank::Sensors sensors;
+    oat::app::AxisBank::Sensors sensors;
 
-    const core::SensorConfig config = buildSensorConfig();
+    const oat::core::SensorConfig config = buildSensorConfig();
 
 #if USE_RA_END_SWITCH == 1
     const int raEndSwitchState = config.raEndSwitchActiveState;
@@ -91,3 +93,4 @@ void initHomingSensorPins()
 }
 
 }  // namespace app
+}  // namespace oat

@@ -21,11 +21,11 @@
 #include "../test_common/hal_fakes/FakeSerialPort.hpp"
 #include "../test_common/meade_fakes/StubMeadeHandlers.hpp"
 
-namespace meade = adapters::meade;
+namespace meade = oat::adapters::meade;
 
 namespace
 {
-using Transport = adapters::SerialTransport<20>;
+using Transport = oat::adapters::SerialTransport<20>;
 
 /// The pipeline under test: one transport, one parser, one handler set. It mirrors
 /// `MeadeCommandAdapter::processCommand()` line for line where it matters — dispatch into a
@@ -93,9 +93,9 @@ class DeferredHandlers : public fakes::StubMeadeHandlers
 {
   public:
     DeferredHandlers(meade::PendingReplies<> &pending,
-                     ports::ITransport &out,
+                     oat::ports::ITransport &out,
                      meade::ReplyKind kind,
-                     ::types::MountEventType completesOn,
+                     oat::types::MountEventType completesOn,
                      uint32_t deadlineMs)
         : _pending(pending), _out(out), _kind(kind), _completesOn(completesOn), _deadlineMs(deadlineMs)
     {
@@ -115,9 +115,9 @@ class DeferredHandlers : public fakes::StubMeadeHandlers
 
   private:
     meade::PendingReplies<> &_pending;
-    ports::ITransport &_out;
+    oat::ports::ITransport &_out;
     meade::ReplyKind _kind;
-    ::types::MountEventType _completesOn;
+    oat::types::MountEventType _completesOn;
     uint32_t _deadlineMs;
     uint16_t _correlation = 0;
 };
@@ -199,7 +199,7 @@ TEST(MeadePipelineTest, ADeferredHandlerWritesNothingInlineAndAnswersOnTheEvent)
     fakes::FakeSerialPort port;
     Transport transport(port, false);
     meade::PendingReplies<> pending;
-    DeferredHandlers handlers(pending, transport, meade::ReplyKind::SuccessFlag, ::types::MountEventType::Parked, 60000);
+    DeferredHandlers handlers(pending, transport, meade::ReplyKind::SuccessFlag, oat::types::MountEventType::Parked, 60000);
 
     port.feed(":hP#");
     ASSERT_TRUE(transport.hasCommand());
@@ -222,7 +222,7 @@ TEST(MeadePipelineTest, ADeferredHandlerWritesNothingInlineAndAnswersOnTheEvent)
 
     // The mount finishes parking; the reply goes out on the transport that asked.
     meade::PendingReply reply;
-    ASSERT_TRUE(pending.takeCompleted(::types::MountEventType::Parked, reply));
+    ASSERT_TRUE(pending.takeCompleted(oat::types::MountEventType::Parked, reply));
     reply.out->writeResponse("1");
 
     EXPECT_EQ("1", port.output());
@@ -234,7 +234,7 @@ TEST(MeadePipelineTest, ADeferredHandlerAnswersFailureWhenTheDeadlinePasses)
     fakes::FakeSerialPort port;
     Transport transport(port, false);
     meade::PendingReplies<> pending;
-    DeferredHandlers handlers(pending, transport, meade::ReplyKind::SuccessFlag, ::types::MountEventType::Parked, 2000);
+    DeferredHandlers handlers(pending, transport, meade::ReplyKind::SuccessFlag, oat::types::MountEventType::Parked, 2000);
 
     port.feed(":hP#");
     ASSERT_TRUE(transport.hasCommand());
@@ -264,8 +264,8 @@ TEST(MeadePipelineTest, ADeferredReplyForOnePeerNeverReachesAnother)
     meade::PendingReplies<> pending;
 
     const uint16_t serialCorrelation
-        = pending.add(&serialTransport, meade::ReplyKind::SuccessFlag, ::types::MountEventType::SlewArrived, 5000);
-    const uint16_t wifiCorrelation = pending.add(&wifiTransport, meade::ReplyKind::SuccessFlag, ::types::MountEventType::SlewArrived, 5000);
+        = pending.add(&serialTransport, meade::ReplyKind::SuccessFlag, oat::types::MountEventType::SlewArrived, 5000);
+    const uint16_t wifiCorrelation = pending.add(&wifiTransport, meade::ReplyKind::SuccessFlag, oat::types::MountEventType::SlewArrived, 5000);
     ASSERT_NE(serialCorrelation, wifiCorrelation);
 
     meade::PendingReply reply;
@@ -285,8 +285,8 @@ TEST(MeadePipelineTest, APeerThatDisconnectsOwesNothingAfterwards)
     Transport wifiTransport(wifiPort, false);
     meade::PendingReplies<> pending;
 
-    pending.add(&serialTransport, meade::ReplyKind::SuccessFlag, ::types::MountEventType::Parked, 5000);
-    const uint16_t wifi = pending.add(&wifiTransport, meade::ReplyKind::SuccessFlag, ::types::MountEventType::Parked, 5000);
+    pending.add(&serialTransport, meade::ReplyKind::SuccessFlag, oat::types::MountEventType::Parked, 5000);
+    const uint16_t wifi = pending.add(&wifiTransport, meade::ReplyKind::SuccessFlag, oat::types::MountEventType::Parked, 5000);
 
     pending.clearFor(&wifiTransport);
 

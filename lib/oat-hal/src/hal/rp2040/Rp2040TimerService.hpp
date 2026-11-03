@@ -7,6 +7,8 @@
 // `repeating_timer_t` and `alarm_id_t` are SDK value types, not Arduino ones.
 #include <pico/time.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -43,3 +45,4 @@ class Rp2040TimerService final : public ITimerService
 };
 
 }  // namespace hal
+}  // namespace oat

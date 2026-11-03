@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -71,3 +73,4 @@ class ITmcDriver
 };
 
 }  // namespace hal
+}  // namespace oat

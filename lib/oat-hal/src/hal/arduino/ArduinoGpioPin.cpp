@@ -6,6 +6,8 @@ POP_NO_WARNINGS
 
 #include "hal/arduino/ArduinoGpioPin.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -50,3 +52,4 @@ void ArduinoGpioPin::writeAnalog(uint8_t duty)
 }
 
 }  // namespace hal
+}  // namespace oat

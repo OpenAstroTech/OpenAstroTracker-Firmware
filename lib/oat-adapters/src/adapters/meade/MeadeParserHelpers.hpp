@@ -13,6 +13,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+namespace oat
+{
 namespace adapters
 {
 namespace meade
@@ -117,3 +119,4 @@ bool startsWith(const char *input, const char *prefix);
 
 }  // namespace meade
 }  // namespace adapters
+}  // namespace oat

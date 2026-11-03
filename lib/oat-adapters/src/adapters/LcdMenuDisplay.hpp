@@ -6,6 +6,8 @@
 #include "ports/IDisplay.hpp"
 #include "ports/IMountSettings.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -15,7 +17,7 @@ namespace adapters
 /// in the HAL backend and this class owns what is common: the symbol substitution table, the
 /// backlight policy (including the shields that can only switch it) and the "do not redraw an
 /// unchanged row" rule that keeps an I2C frame off the bus when nothing moved.
-class LcdMenuDisplay final : public ports::IDisplay
+class LcdMenuDisplay final : public oat::ports::IDisplay
 {
   public:
     /// The levels the panel accepts. A shield with the known-bad backlight circuit only has two.
@@ -27,7 +29,7 @@ class LcdMenuDisplay final : public ports::IDisplay
     /// The widest row this adapter keeps a copy of, for the redraw comparison.
     static constexpr uint8_t kMaxColumns = 24;
 
-    LcdMenuDisplay(hal::ICharLcd &panel, ports::IMountSettings *settings, uint8_t columns, uint8_t rows, BacklightRange range);
+    LcdMenuDisplay(oat::hal::ICharLcd &panel, oat::ports::IMountSettings *settings, uint8_t columns, uint8_t rows, BacklightRange range);
 
     bool begin() override;
 
@@ -51,8 +53,8 @@ class LcdMenuDisplay final : public ports::IDisplay
     void writeChar(char glyph);
     void applyBacklight(uint8_t level);
 
-    hal::ICharLcd &_panel;
-    ports::IMountSettings *_settings;
+    oat::hal::ICharLcd &_panel;
+    oat::ports::IMountSettings *_settings;
     uint8_t _columns;
     uint8_t _rows;
     BacklightRange _range;
@@ -62,3 +64,4 @@ class LcdMenuDisplay final : public ports::IDisplay
 };
 
 }  // namespace adapters
+}  // namespace oat

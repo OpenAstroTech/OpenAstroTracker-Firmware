@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -34,3 +36,4 @@ class IButtonMatrix
 };
 
 }  // namespace hal
+}  // namespace oat

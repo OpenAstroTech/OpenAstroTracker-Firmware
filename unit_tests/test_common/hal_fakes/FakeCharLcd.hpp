@@ -12,7 +12,7 @@ namespace fakes
 ///
 /// The adapter's job is the symbol substitution, the padding and the "do not redraw" rule, so the
 /// fake keeps a character grid plus counters rather than pretending to be a display.
-class FakeCharLcd final : public hal::ICharLcd
+class FakeCharLcd final : public oat::hal::ICharLcd
 {
   public:
     static constexpr uint8_t kMaxColumns = 24;
@@ -62,13 +62,13 @@ class FakeCharLcd final : public hal::ICharLcd
         return definable;
     }
 
-    void defineSymbol(hal::CharSymbol symbol, const uint8_t bitmap[8]) override
+    void defineSymbol(oat::hal::CharSymbol symbol, const uint8_t bitmap[8]) override
     {
         (void) bitmap;
         definedSymbols[static_cast<uint8_t>(symbol)] = true;
     }
 
-    void writeSymbol(hal::CharSymbol symbol) override
+    void writeSymbol(oat::hal::CharSymbol symbol) override
     {
         symbolWrites++;
         place(symbolMarker(symbol));
@@ -81,25 +81,25 @@ class FakeCharLcd final : public hal::ICharLcd
     }
 
     /// The character each symbol paints as, so a test can read the row back as text.
-    static char symbolMarker(hal::CharSymbol symbol)
+    static char symbolMarker(oat::hal::CharSymbol symbol)
     {
         switch (symbol)
         {
-            case hal::CharSymbol::RightArrow:
+            case oat::hal::CharSymbol::RightArrow:
                 return '>';
-            case hal::CharSymbol::LeftArrow:
+            case oat::hal::CharSymbol::LeftArrow:
                 return '<';
-            case hal::CharSymbol::UpArrow:
+            case oat::hal::CharSymbol::UpArrow:
                 return '^';
-            case hal::CharSymbol::DownArrow:
+            case oat::hal::CharSymbol::DownArrow:
                 return '~';
-            case hal::CharSymbol::Degrees:
+            case oat::hal::CharSymbol::Degrees:
                 return '@';
-            case hal::CharSymbol::Minutes:
+            case oat::hal::CharSymbol::Minutes:
                 return '\'';
-            case hal::CharSymbol::Tracking:
+            case oat::hal::CharSymbol::Tracking:
                 return '&';
-            case hal::CharSymbol::NoTracking:
+            case oat::hal::CharSymbol::NoTracking:
             default:
                 return '`';
         }

@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -93,3 +95,4 @@ class MountRequests
 };
 
 }  // namespace core
+}  // namespace oat

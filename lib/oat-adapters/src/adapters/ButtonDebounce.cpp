@@ -1,13 +1,15 @@
 #include "adapters/ButtonDebounce.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
-ButtonDebounce::ButtonDebounce() : _raw(types::Button::Invalid), _committed(types::Button::None), _reported(types::Button::None), _rawSince(0)
+ButtonDebounce::ButtonDebounce() : _raw(oat::types::Button::Invalid), _committed(oat::types::Button::None), _reported(oat::types::Button::None), _rawSince(0)
 {
 }
 
-void ButtonDebounce::update(types::Button raw, uint32_t nowMs)
+void ButtonDebounce::update(oat::types::Button raw, uint32_t nowMs)
 {
     if (raw != _raw)
     {
@@ -23,12 +25,12 @@ void ButtonDebounce::update(types::Button raw, uint32_t nowMs)
     }
 }
 
-types::Button ButtonDebounce::committed() const
+oat::types::Button ButtonDebounce::committed() const
 {
     return _committed;
 }
 
-bool ButtonDebounce::changed(types::Button *out)
+bool ButtonDebounce::changed(oat::types::Button *out)
 {
     if (_committed == _reported)
     {
@@ -44,3 +46,4 @@ bool ButtonDebounce::changed(types::Button *out)
 }
 
 }  // namespace adapters
+}  // namespace oat

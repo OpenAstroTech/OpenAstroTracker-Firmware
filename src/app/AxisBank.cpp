@@ -11,20 +11,22 @@ namespace
 {
 /// Stands in for a driver that has no registers to talk to (A4988, or a TMC2209 strapped to
 /// standalone), so every driver accessor is non-null and its call sites stay unguarded.
-adapters::NullMotorDriver nullDriver;
+oat::adapters::NullMotorDriver nullDriver;
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 AxisBank::AxisBank()
 {
-    const core::AxisMechanicsConfig mechanics = buildAxisMechanicsConfig();
+    const oat::core::AxisMechanicsConfig mechanics = buildAxisMechanicsConfig();
     _stepsPerAzDegree                         = mechanics.azimuthStepsPerRev / 360.0f;
     _stepsPerAltDegree                        = mechanics.altitudeStepsPerRev / 360.0f;
     reset();
 }
 
-void AxisBank::attachSteppers(const Steppers &steppers, const core::AxisLimits &limits)
+void AxisBank::attachSteppers(const Steppers &steppers, const oat::core::AxisLimits &limits)
 {
     _ra       = steppers.ra;
     _tracking = steppers.tracking;
@@ -74,7 +76,8 @@ void AxisBank::reset()
     _raHoming     = nullptr;
     _decHoming    = nullptr;
 
-    _limits = core::AxisLimits {};
+    _limits = oat::core::AxisLimits {};
 }
 
 }  // namespace app
+}  // namespace oat

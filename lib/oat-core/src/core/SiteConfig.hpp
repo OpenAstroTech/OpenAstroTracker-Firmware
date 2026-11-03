@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 /// The build-time facts about *where* the mount is and how it reads the sky.
@@ -23,3 +25,4 @@ struct SiteConfig {
 };
 
 }  // namespace core
+}  // namespace oat

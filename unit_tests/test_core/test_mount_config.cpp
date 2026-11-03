@@ -2,7 +2,7 @@
 
 #include "core/MountConfig.hpp"
 
-using core::MountConfig;
+using oat::core::MountConfig;
 
 namespace
 {

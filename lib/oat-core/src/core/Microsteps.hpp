@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace core
 {
 
@@ -15,3 +17,4 @@ constexpr int microstepRegisterValue(int microsteps)
 }
 
 }  // namespace core
+}  // namespace oat

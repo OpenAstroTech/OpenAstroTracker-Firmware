@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -48,3 +50,4 @@ SlewStartPlan planSlewStart(SlewStartKind kind, const SlewStartFacts &facts);
 long homeRaTargetSteps(long trackingPositionSteps, uint16_t raSlewMicrosteps, uint16_t raTrackingMicrosteps);
 
 }  // namespace core
+}  // namespace oat

@@ -3,22 +3,22 @@
 #include "app/ui/screens/HomeMenu.hpp"
 #include "../test_common/ports_fakes/FakeDisplay.hpp"
 
-using app::HomeMenu;
-using app::MenuKeyResult;
+using oat::app::HomeMenu;
+using oat::app::MenuKeyResult;
 using fakes::FakeDisplay;
-using types::Button;
+using oat::types::Button;
 
 namespace
 {
 
 /// A press: the key settled on this value, and it is what is held.
-app::MenuKeyInput pressed(Button key)
+oat::app::MenuKeyInput pressed(Button key)
 {
-    return app::MenuKeyInput {key, key};
+    return oat::app::MenuKeyInput {key, key};
 }
 
 /// The motion port the home screen talks to, recording what it was asked to do.
-class RecordingMotion final : public ports::IMountMotion
+class RecordingMotion final : public oat::ports::IMountMotion
 {
   public:
     void startSlewing(int direction) override
@@ -63,7 +63,7 @@ class RecordingMotion final : public ports::IMountMotion
     void setHome(bool) override
     {
     }
-    void syncPosition(const types::DayTime &, const types::Declination &) override
+    void syncPosition(const oat::types::DayTime &, const oat::types::Declination &) override
     {
     }
     void setTrackingStepperPos(long) override

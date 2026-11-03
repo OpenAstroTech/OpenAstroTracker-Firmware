@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+namespace oat
+{
 namespace types
 {
 
@@ -91,3 +93,4 @@ inline int fsign(float num)
 }
 
 }  // namespace types
+}  // namespace oat

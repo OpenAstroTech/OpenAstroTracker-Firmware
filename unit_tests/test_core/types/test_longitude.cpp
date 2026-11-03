@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include "types/Longitude.hpp"
 
-using types::Longitude;
+using oat::types::Longitude;
 
 TEST(LongitudeTest, DefaultConstructor)
 {

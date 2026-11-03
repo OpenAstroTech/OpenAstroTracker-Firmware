@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace core
 {
 /// The travel limits the mount enforces, as the board's configuration states them.
@@ -19,3 +21,4 @@ struct LimitConfig {
 };
 
 }  // namespace core
+}  // namespace oat

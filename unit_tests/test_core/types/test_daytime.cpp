@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include "types/DayTime.hpp"
 
-using types::DayTime;
+using oat::types::DayTime;
 
 TEST(DayTimeTest, DefaultConstructor)
 {

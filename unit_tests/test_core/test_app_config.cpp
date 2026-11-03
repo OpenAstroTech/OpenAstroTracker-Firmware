@@ -15,7 +15,7 @@
 
 TEST(SiteConfigTest, DefaultsMatchTheFirmwareAssumptions)
 {
-    const core::SiteConfig site;
+    const oat::core::SiteConfig site;
 
     EXPECT_FLOAT_EQ(86164.0905f, site.siderealSecondsPerDay);
     EXPECT_FLOAT_EQ(0.0f, site.raZeroPointShiftHours);
@@ -28,7 +28,7 @@ TEST(SiteConfigTest, DefaultsMatchTheFirmwareAssumptions)
 // RA travel limits are hours from home; the DEC pair is degrees, where 0 means "no limit".
 TEST(LimitConfigTest, DefaultsAreTheAdvancedConfigurationDefaults)
 {
-    const core::LimitConfig limits;
+    const oat::core::LimitConfig limits;
 
     EXPECT_FLOAT_EQ(5.0f, limits.raLimitLeftHours);
     EXPECT_FLOAT_EQ(7.0f, limits.raLimitRightHours);
@@ -40,7 +40,7 @@ TEST(LimitConfigTest, DefaultsAreTheAdvancedConfigurationDefaults)
 
 TEST(GuideConfigTest, DefaultsAreTheAdvancedConfigurationDefaults)
 {
-    const core::GuideConfig guide;
+    const oat::core::GuideConfig guide;
 
     EXPECT_FLOAT_EQ(1.5f, guide.raPulseMultiplier);
     EXPECT_FLOAT_EQ(0.5f, guide.decPulseMultiplier);
@@ -50,7 +50,7 @@ TEST(GuideConfigTest, DefaultsAreTheAdvancedConfigurationDefaults)
 // hold it without `<Arduino.h>`.
 TEST(SensorConfigTest, ActiveStatesDefaultToLowAndBackOffIsHalfADegree)
 {
-    const core::SensorConfig sensors;
+    const oat::core::SensorConfig sensors;
 
     EXPECT_EQ(0, sensors.raEndSwitchActiveState);
     EXPECT_EQ(0, sensors.decEndSwitchActiveState);
@@ -64,7 +64,7 @@ TEST(SensorConfigTest, ActiveStatesDefaultToLowAndBackOffIsHalfADegree)
 // what makes `app::BoardPresence` the only thing a consumer needs to ask.
 TEST(AxisMechanicsConfigTest, AbsentAxesStartEmpty)
 {
-    const core::AxisMechanicsConfig mechanics;
+    const oat::core::AxisMechanicsConfig mechanics;
 
     EXPECT_EQ(0ul, mechanics.az.speed);
     EXPECT_EQ(0ul, mechanics.alt.speed);
@@ -86,7 +86,7 @@ TEST(AxisMechanicsConfigTest, AbsentAxesStartEmpty)
 // keeps its enable pin asserted, and a blank build energises nothing early.
 TEST(DriverConfigTest, DefaultsLeaveEveryAxisPoweredDownAndTheSweepAtFiveDegrees)
 {
-    const core::DriverConfig drivers;
+    const oat::core::DriverConfig drivers;
 
     EXPECT_FALSE(drivers.azAlwaysOn);
     EXPECT_FALSE(drivers.altAlwaysOn);
@@ -96,7 +96,7 @@ TEST(DriverConfigTest, DefaultsLeaveEveryAxisPoweredDownAndTheSweepAtFiveDegrees
 
 TEST(CommsConfigTest, DefaultsAreTheAscomRateAndNoLogging)
 {
-    const core::CommsConfig comms;
+    const oat::core::CommsConfig comms;
 
     EXPECT_EQ(19200u, comms.serialBaudrate);
     EXPECT_EQ(0, comms.debugLevel);

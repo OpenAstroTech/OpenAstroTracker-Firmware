@@ -4,6 +4,8 @@
 #include "Configuration_adv.hpp"
 #include "core/MountConfig.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -16,9 +18,9 @@ namespace app
 ///
 /// Constant-folded wherever the macros allow it: every field is a literal or a product of
 /// literals, so the result costs no start-up work.
-inline core::MountConfig buildMountConfig()
+inline oat::core::MountConfig buildMountConfig()
 {
-    core::MountConfig config;
+    oat::core::MountConfig config;
 
     config.raSlewMicrosteps   = RA_SLEW_MICROSTEPPING;
     config.raTrackMicrosteps  = RA_TRACKING_MICROSTEPPING;
@@ -32,3 +34,4 @@ inline core::MountConfig buildMountConfig()
 }
 
 }  // namespace app
+}  // namespace oat

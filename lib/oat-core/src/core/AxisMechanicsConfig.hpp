@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 /// The speed and direction a single axis was built with.
@@ -59,3 +61,4 @@ struct AxisMechanicsConfig {
 };
 
 }  // namespace core
+}  // namespace oat

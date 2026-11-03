@@ -7,6 +7,8 @@ POP_NO_WARNINGS
 
 #include "adapters/Tmc2209Driver.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -214,3 +216,4 @@ bool Tmc2209Driver::vsense()
 }
 
 }  // namespace adapters
+}  // namespace oat

@@ -4,6 +4,8 @@
 
 #include "hal/ITimerService.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -40,3 +42,4 @@ class Esp32TimerService final : public ITimerService
 };
 
 }  // namespace hal
+}  // namespace oat

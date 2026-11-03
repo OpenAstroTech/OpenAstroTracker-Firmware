@@ -6,6 +6,8 @@
 #include "MeadeParser.hpp"
 #include "MeadeParserHelpers.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 namespace meade
@@ -26,3 +28,4 @@ void handleMeadeSyncControl(MeadeResponse &r, const char *suffix, IMeadeSyncCont
 
 }  // namespace meade
 }  // namespace adapters
+}  // namespace oat

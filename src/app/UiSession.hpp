@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace app
 {
 /// The session state the menu loop and the screens share.
@@ -13,6 +15,7 @@ struct UiSession {
 };
 
 }  // namespace app
+}  // namespace oat
 
 /// The one instance, defined in `BoardWiring.cpp` next to the object graph, like `ui` and `mount`.
-extern app::UiSession uiSession;
+extern oat::app::UiSession uiSession;

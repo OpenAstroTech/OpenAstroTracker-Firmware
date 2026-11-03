@@ -13,7 +13,7 @@
 #include "adapters/meade/MeadeParser.hpp"
 #include "../test_common/meade_fakes/StubMeadeHandlers.hpp"
 
-namespace meade = adapters::meade;
+namespace meade = oat::adapters::meade;
 
 namespace
 {

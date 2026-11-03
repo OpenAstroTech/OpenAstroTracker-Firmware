@@ -7,6 +7,8 @@
 #include "hal/ISerialPort.hpp"
 #include "ports/ITransport.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -25,12 +27,12 @@ namespace adapters
 /// differently: the serial loop accepted 19 characters (20 with the NUL) and the Wi-Fi path
 /// 128. A board instantiates only the size it needs, so AVR pays for the 20-byte buffer it
 /// always had, not for the Wi-Fi one.
-template <uint8_t Capacity = 20> class SerialTransport final : public ports::ITransport
+template <uint8_t Capacity = 20> class SerialTransport final : public oat::ports::ITransport
 {
   public:
     static constexpr uint8_t kCommandCapacity = Capacity;
 
-    SerialTransport(hal::ISerialPort &port, bool answerAck) : _port(port), _answerAck(answerAck)
+    SerialTransport(oat::hal::ISerialPort &port, bool answerAck) : _port(port), _answerAck(answerAck)
     {
     }
 
@@ -136,7 +138,7 @@ template <uint8_t Capacity = 20> class SerialTransport final : public ports::ITr
     }
 
   private:
-    hal::ISerialPort &_port;
+    oat::hal::ISerialPort &_port;
     const bool _answerAck;
     meade::CommandAssembler<Capacity> _assembler;
     bool _haveCommand = false;
@@ -144,3 +146,4 @@ template <uint8_t Capacity = 20> class SerialTransport final : public ports::ITr
 };
 
 }  // namespace adapters
+}  // namespace oat

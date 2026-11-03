@@ -11,6 +11,8 @@
     #include "hal/IButtonMatrix.hpp"
     #include "hal/IGpioPin.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -37,5 +39,6 @@ class JoystickButtons final : public IButtonMatrix
 };
 
 }  // namespace hal
+}  // namespace oat
 
 #endif

@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace ports
 {
 
@@ -50,3 +52,4 @@ class IDisplay
 };
 
 }  // namespace ports
+}  // namespace oat

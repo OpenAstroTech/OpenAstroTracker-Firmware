@@ -4,6 +4,8 @@
 
 #include "types/Button.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -13,8 +15,8 @@ namespace app
 /// now. Screens that auto-repeat on a held key need the second one; screens that act on presses
 /// need the first.
 struct MenuKeyInput {
-    types::Button edge;
-    types::Button held;
+    oat::types::Button edge;
+    oat::types::Button held;
 };
 
 /// What a screen wants the menu loop to do after it handled a key.
@@ -29,3 +31,4 @@ enum class MenuKeyResult : uint8_t
 };
 
 }  // namespace app
+}  // namespace oat

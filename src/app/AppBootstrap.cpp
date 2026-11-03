@@ -56,7 +56,7 @@ void startDebug()
 void startSerial()
 {
 #if !defined(OAT_DEBUG_BUILD)
-    Serial.begin(app::buildCommsConfig().serialBaudrate);
+    Serial.begin(oat::app::buildCommsConfig().serialBaudrate);
     #if defined(ARDUINO_ARCH_RP2040)
     // OATControl (and other apps using C# SerialPort) open the port with DTR=false.
     // The Philhower USB CDC SerialUSB::write() gates TX on tud_cdc_connected() which
@@ -69,7 +69,7 @@ void startSerial()
     Serial.ignoreFlowControl(true);
     #endif
     #if DEBUG_LEVEL != 0 && DEBUG_SEPARATE_SERIAL == 1
-    DEBUG_SERIAL_PORT.begin(app::buildCommsConfig().debugSerialBaudrate);
+    DEBUG_SERIAL_PORT.begin(oat::app::buildCommsConfig().debugSerialBaudrate);
     #endif
     // RP2040 USB CDC: give a console up to 3 seconds to attach so the boot
     // log stays visible. Bounded, never infinite: a mount powered externally
@@ -120,7 +120,7 @@ void startInfoDisplay()
     #endif
     if (infoDisplay != nullptr)
     {
-        infoDisplayPanel = new adapters::InfoDisplayPanel(mount.readout(), *infoDisplay, clockPort, mountCoordinator);
+        infoDisplayPanel = new oat::adapters::InfoDisplayPanel(mount.readout(), *infoDisplay, clockPort, mountCoordinator);
         infoDisplayPanel->begin();
         addConsoleText(F("BOOTING " VERSION));
     }
@@ -139,7 +139,7 @@ void startGps()
     GPS_SERIAL_PORT.setTX(RP2040_GPS_TX_PIN);
     GPS_SERIAL_PORT.setRX(RP2040_GPS_RX_PIN);
     #endif
-    GPS_SERIAL_PORT.begin(app::buildCommsConfig().gpsBaudrate);
+    GPS_SERIAL_PORT.begin(oat::app::buildCommsConfig().gpsBaudrate);
     updateConsoleText(gpsLine, F("Initialize GPS... OK"));
 #endif
 }
@@ -171,14 +171,14 @@ void startFan()
 /// both or neither, so the call itself is unconditional.
 void startSensors()
 {
-    if (app::kHasEndSwitch)
+    if (oat::app::kHasEndSwitch)
     {
         int endSwitchesLine = addConsoleText(F("Init End Switches..."));
         LOG(DEBUG_ANY, "[SYSTEM]: Init EndSwitches...");
         updateConsoleText(endSwitchesLine, F("Init End Switches... OK"));
     }
 
-    app::attachSensors(mount);
+    oat::app::attachSensors(mount);
 }
 
 /// RP2040_UART1_TX_PIN / RP2040_UART1_RX_PIN are defined in the board's pins file only for RP2040
@@ -198,33 +198,33 @@ void remapUartPins()
 void startDriverPins()
 {
     int raLine = addConsoleText(F("Init RA axis..."));
-    app::initDriverPins(app::DriverAxis::RightAscension);
+    oat::app::initDriverPins(oat::app::DriverAxis::RightAscension);
     updateConsoleText(raLine, F("Init RA axis... OK"));
 
     int decLine = addConsoleText(F("Init DEC axis..."));
     LOG(DEBUG_ANY, "[SYSTEM]: Initializing DEC driver pin %s...", String(DEC_EN_PIN).c_str());
-    app::initDriverPins(app::DriverAxis::Declination);
+    oat::app::initDriverPins(oat::app::DriverAxis::Declination);
     updateConsoleText(decLine, F("Init DEC axis... OK"));
     LOG(DEBUG_ANY, "[SYSTEM]: RA/DEC init complete...");
 
-    if (app::kHasAzStepper)
+    if (oat::app::kHasAzStepper)
     {
         int azLine = addConsoleText(F("Init AZ axis..."));
-        app::initDriverPins(app::DriverAxis::Azimuth);
+        oat::app::initDriverPins(oat::app::DriverAxis::Azimuth);
         updateConsoleText(azLine, F("Init AZ axis... OK"));
     }
 
-    if (app::kHasAltStepper)
+    if (oat::app::kHasAltStepper)
     {
         int altLine = addConsoleText(F("Init ALT axis..."));
-        app::initDriverPins(app::DriverAxis::Altitude);
+        oat::app::initDriverPins(oat::app::DriverAxis::Altitude);
         updateConsoleText(altLine, F("Init ALT axis... OK"));
     }
 
-    if (app::kHasFocusStepper)
+    if (oat::app::kHasFocusStepper)
     {
         int focusLine = addConsoleText(F("Init Focuser..."));
-        app::initDriverPins(app::DriverAxis::Focuser);
+        oat::app::initDriverPins(oat::app::DriverAxis::Focuser);
         updateConsoleText(focusLine, F("Init Focuser... OK"));
     }
 }
@@ -243,10 +243,10 @@ void enableSharedDrivers()
 
 void startHomingSensors()
 {
-    if (app::kHasHomingSensor)
+    if (oat::app::kHasHomingSensor)
     {
         int homingLine = addConsoleText(F("Init homing sensors..."));
-        app::initHomingSensorPins();
+        oat::app::initHomingSensorPins();
         updateConsoleText(homingLine, F("Init homing sensors... OK"));
     }
 }
@@ -264,7 +264,7 @@ void startPersistentStore()
 /// Calling the LCD startup here: I2C can't be found if it runs earlier.
 void startMenu()
 {
-    if (app::kHasMenu)
+    if (oat::app::kHasMenu)
     {
         LOG(DEBUG_ANY, "[SYSTEM]: Get LCD ready...");
         int lcdLine = addConsoleText(F("Init LCD..."));
@@ -281,7 +281,7 @@ void startMenu()
             LOG(DEBUG_INFO, "[SYSTEM]: Button released, continuing");
         }
 
-        app::registerMenuItems(menu);
+        oat::app::registerMenuItems(menu);
 
         updateConsoleText(lcdLine, F("Init LCD... OK"));
     }
@@ -330,11 +330,11 @@ void startSteppers()
     LOG(DEBUG_ANY, "[SYSTEM]: Configure steppers...");
 
     // Every axis engine is built by the composition root's wiring module; see app/MotorWiring.cpp.
-    app::attachSteppers(mount);
+    oat::app::attachSteppers(mount);
 
     // The TMC2209 UART drivers, and their register programming, are board knowledge: the
     // composition root's driver wiring builds them; see app/DriverWiring.cpp.
-    app::attachDrivers(mount);
+    oat::app::attachDrivers(mount);
 
 #if defined(RP2040_SHARED_EN_PIN)
     // Re-assert EN LOW after all driver configs.  Each configureXXXdriver() that
@@ -363,7 +363,7 @@ int loadConfiguration()
     mount.readConfiguration();
 
     // Read other persisted values and set in mount
-    const types::DayTime haTime = eepromStore.getHATime();
+    const oat::types::DayTime haTime = eepromStore.getHATime();
 
     LOG(DEBUG_INFO, "[SYSTEM]: SpeedCal: %s", String(mount.getSpeedCalibration(), 5).c_str());
     LOG(DEBUG_INFO, "[SYSTEM]: TRKSpeed: %s", String(mount.getSpeed(TRACKING), 5).c_str());
@@ -393,7 +393,7 @@ void startStepperService()
     #ifndef NEW_STEPPER_LIB
     // Stepper servicing rate: 2 kHz on AVR (higher rates there interfere with serial
     // communications and mess up OATControl), 5 kHz on RP2040 (see STEPPER_CONTROL_INTERVAL_MS).
-    if (!InterruptCallback::setInterval(app::buildAxisMechanicsConfig().stepperServiceIntervalMs, stepperControlTimerCallback, &stepPump))
+    if (!InterruptCallback::setInterval(oat::app::buildAxisMechanicsConfig().stepperServiceIntervalMs, stepperControlTimerCallback, &stepPump))
     {
         LOG(DEBUG_MOUNT, "[SYSTEM]: CANNOT setup interrupt timer!");
     }
@@ -425,7 +425,7 @@ void finishBoot()
     LOG(DEBUG_ANY, "[SYSTEM]: Setting %s hemisphere...", mount.readout().isNorthernHemisphere() ? "northern" : "southern");
     mount.configureHemisphere(mount.readout().isNorthernHemisphere(), true);
 
-    if (app::kTrackOnBoot)
+    if (oat::app::kTrackOnBoot)
     {
         // Start the tracker.
         LOG(DEBUG_ANY, "[SYSTEM]: Start Tracking...");
@@ -453,6 +453,8 @@ void showTestMenu()
 
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 
@@ -487,3 +489,4 @@ void bootstrap()
 }
 
 }  // namespace app
+}  // namespace oat

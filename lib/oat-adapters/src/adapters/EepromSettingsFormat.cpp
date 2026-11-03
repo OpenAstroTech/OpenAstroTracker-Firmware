@@ -3,6 +3,8 @@
 #include "Constants.hpp"
 #include "ports/ILogger.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -13,9 +15,9 @@ namespace adapters
 // platform code and no Arduino EEPROM calls: which medium backs the store (EEPROM
 // cells on AVR, flash-emulated EEPROM on ESP32/RP2040, or RAM for USE_DUMMY_EEPROM)
 // is decided once, in the composition root.
-using namespace hal::eeprom;
+using namespace oat::hal::eeprom;
 
-EepromSettingsFormat::EepromSettingsFormat(ports::IPersistentStore &persistent, ports::ILogger &logger, const AxisDefaults &defaults)
+EepromSettingsFormat::EepromSettingsFormat(oat::ports::IPersistentStore &persistent, oat::ports::ILogger &logger, const AxisDefaults &defaults)
     : _defaults(defaults), _persistent(persistent), _log(logger)
 {
     // A build with logging compiled out never touches the sink, which is also why a host test can
@@ -264,15 +266,15 @@ void EepromSettingsFormat::clearConfiguration()
 }
 
 // Return the saved Hour Angle (HA)
-types::DayTime EepromSettingsFormat::getHATime()
+oat::types::DayTime EepromSettingsFormat::getHATime()
 {
     // There is no item flag for HA - it is assumed to always be present
 
-    return types::DayTime(readUint8(HA_HOUR_ADDR), readUint8(HA_MINUTE_ADDR), 0);
+    return oat::types::DayTime(readUint8(HA_HOUR_ADDR), readUint8(HA_MINUTE_ADDR), 0);
 }
 
 // Store the Hour Angle (HA)
-void EepromSettingsFormat::storeHATime(const types::DayTime &ha)
+void EepromSettingsFormat::storeHATime(const oat::types::DayTime &ha)
 {
     // There is no item flag for HA - it is assumed to always be present
 
@@ -546,7 +548,7 @@ void EepromSettingsFormat::storeSpeedFactor(float speedFactor)
 {
     // Store the fractional speed factor since it is a number very close to 1
     int32_t val = (speedFactor - 1.0f) * 10000.0f;
-    val         = types::clamp(val, (int32_t) INT16_MIN, (int32_t) INT16_MAX);
+    val         = oat::types::clamp(val, (int32_t) INT16_MIN, (int32_t) INT16_MAX);
     OAT_LOG(&_log, DEBUG_EEPROM, "[EEPROM]: Storing Speed Factor to %ld (%f)", val, speedFactor);
 
     // Speed factor bytes are in split locations :-(
@@ -588,13 +590,13 @@ void EepromSettingsFormat::storeBacklashCorrectionSteps(int16_t backlashCorrecti
 
 // Return the stored location types::Latitude.
 // If it is not present then the default value of 45 degrees North is returned.
-types::Latitude EepromSettingsFormat::getLatitude()
+oat::types::Latitude EepromSettingsFormat::getLatitude()
 {
-    types::Latitude latitude(45.0);  // Default value (degrees, +ve is North)
+    oat::types::Latitude latitude(45.0);  // Default value (degrees, +ve is North)
 
     if (isPresent(LATITUDE_FLAG))
     {
-        latitude = types::Latitude(1.0f * readInt16(LATITUDE_ADDR) / 100.0f);
+        latitude = oat::types::Latitude(1.0f * readInt16(LATITUDE_ADDR) / 100.0f);
         OAT_LOG(&_log, DEBUG_EEPROM, "[EEPROM]: Latitude marker OK! Latitude is %.4f hours", latitude.getTotalHours());
     }
     else
@@ -606,10 +608,10 @@ types::Latitude EepromSettingsFormat::getLatitude()
 }
 
 // Store the configured location types::Latitude.
-void EepromSettingsFormat::storeLatitude(const types::Latitude &latitude)
+void EepromSettingsFormat::storeLatitude(const oat::types::Latitude &latitude)
 {
     int32_t val = static_cast<int32_t>(roundf(latitude.getTotalHours() * 100.0f));
-    val         = types::clamp(val, (int32_t) INT16_MIN, (int32_t) INT16_MAX);
+    val         = oat::types::clamp(val, (int32_t) INT16_MIN, (int32_t) INT16_MAX);
     OAT_LOG(&_log, DEBUG_EEPROM, "[EEPROM]: Storing latitude as %ld (%f)", val, latitude.getTotalHours());
 
     updateInt16(LATITUDE_ADDR, val);
@@ -619,13 +621,13 @@ void EepromSettingsFormat::storeLatitude(const types::Latitude &latitude)
 
 // Return the stored location types::Longitude.
 // If it is not present then the default value of 100 degrees East is returned.
-types::Longitude EepromSettingsFormat::getLongitude()
+oat::types::Longitude EepromSettingsFormat::getLongitude()
 {
-    types::Longitude longitude(100.0);  // Default value (degrees, +ve is East)
+    oat::types::Longitude longitude(100.0);  // Default value (degrees, +ve is East)
 
     if (isPresent(LONGITUDE_FLAG))
     {
-        longitude = types::Longitude(1.0f * readInt16(LONGITUDE_ADDR) / 100.0f);
+        longitude = oat::types::Longitude(1.0f * readInt16(LONGITUDE_ADDR) / 100.0f);
         OAT_LOG(&_log, DEBUG_EEPROM, "[EEPROM]: Longitude marker OK! Longitude is %.4f hours", longitude.getTotalHours());
     }
     else
@@ -637,10 +639,10 @@ types::Longitude EepromSettingsFormat::getLongitude()
 }
 
 // Store the configured location types::Longitude.
-void EepromSettingsFormat::storeLongitude(const types::Longitude &longitude)
+void EepromSettingsFormat::storeLongitude(const oat::types::Longitude &longitude)
 {
     int32_t val = static_cast<int32_t>(roundf(longitude.getTotalHours() * 100.0f));
-    val         = types::clamp(val, (int32_t) INT16_MIN, (int32_t) INT16_MAX);
+    val         = oat::types::clamp(val, (int32_t) INT16_MIN, (int32_t) INT16_MAX);
     OAT_LOG(&_log, DEBUG_EEPROM, "[EEPROM]: Storing longitude as %ld (%f)", val, longitude.getTotalHours());
 
     updateInt16(LONGITUDE_ADDR, val);
@@ -672,7 +674,7 @@ float EepromSettingsFormat::getPitchCalibrationAngle()
 void EepromSettingsFormat::storePitchCalibrationAngle(float pitchCalibrationAngle)
 {
     int32_t val = (pitchCalibrationAngle * 100) + 16384;
-    val         = types::clamp(val, (int32_t) INT16_MIN, (int32_t) INT16_MAX);
+    val         = oat::types::clamp(val, (int32_t) INT16_MIN, (int32_t) INT16_MAX);
     OAT_LOG(&_log, DEBUG_EEPROM, "[EEPROM]: Storing Pitch calibration %ld (%f)", val, pitchCalibrationAngle);
 
     updateInt16(PITCH_OFFSET_ADDR, val);
@@ -704,7 +706,7 @@ float EepromSettingsFormat::getRollCalibrationAngle()
 void EepromSettingsFormat::storeRollCalibrationAngle(float rollCalibrationAngle)
 {
     int32_t val = (rollCalibrationAngle * 100) + 16384;
-    val         = types::clamp(val, (int32_t) INT16_MIN, (int32_t) INT16_MAX);
+    val         = oat::types::clamp(val, (int32_t) INT16_MIN, (int32_t) INT16_MAX);
     OAT_LOG(&_log, DEBUG_EEPROM, "[EEPROM]: Storing Roll calibration %ld (%f)", val, rollCalibrationAngle);
 
     updateInt16(ROLL_OFFSET_ADDR, val);
@@ -887,3 +889,4 @@ void EepromSettingsFormat::storeALTPosition(int32_t altPosition)
 }
 
 }  // namespace adapters
+}  // namespace oat

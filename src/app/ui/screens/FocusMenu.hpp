@@ -6,6 +6,8 @@
 #include "ports/IDisplay.hpp"
 #include "ports/IMountOptionalAxes.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -19,9 +21,9 @@ class FocusMenu
     /// Puts the screen back on its first row, as selecting the menu item always did.
     void enter();
 
-    MenuKeyResult handleKey(const MenuKeyInput &input, ports::IMountOptionalAxes &axes);
+    MenuKeyResult handleKey(const MenuKeyInput &input, oat::ports::IMountOptionalAxes &axes);
 
-    void render(const ports::IMountOptionalAxes &axes, ports::IDisplay &display) const;
+    void render(const oat::ports::IMountOptionalAxes &axes, oat::ports::IDisplay &display) const;
 
   private:
     enum class State : uint8_t
@@ -37,3 +39,4 @@ class FocusMenu
 };
 
 }  // namespace app
+}  // namespace oat

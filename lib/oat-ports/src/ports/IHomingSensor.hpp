@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace ports
 {
 
@@ -19,3 +21,4 @@ class IHomingSensor
 };
 
 }  // namespace ports
+}  // namespace oat

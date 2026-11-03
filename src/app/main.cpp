@@ -16,10 +16,10 @@ POP_NO_WARNINGS
 
 void setup()
 {
-    app::bootstrap();
+    oat::app::bootstrap();
 }
 
 void loop()
 {
-    app::menuLoop();
+    oat::app::menuLoop();
 }

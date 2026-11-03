@@ -11,6 +11,8 @@ PUSH_NO_WARNINGS
 #include <Arduino.h>  // `String`: the legacy print call sites still hand one over
 POP_NO_WARNINGS
 
+namespace oat
+{
 namespace app
 {
 
@@ -67,6 +69,7 @@ class MenuSurface
 };
 
 }  // namespace app
+}  // namespace oat
 
 /// The one instance; defined beside the object graph it reads.
-extern app::MenuSurface menu;
+extern oat::app::MenuSurface menu;

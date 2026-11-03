@@ -4,7 +4,7 @@
 
 TEST(RelativeMoveTest, TheCombinedAxisIsRejected)
 {
-    const core::RelativeMovePlan plan = core::planRelativeMove(RA_AND_DEC_STEPS, 10, true);
+    const oat::core::RelativeMovePlan plan = oat::core::planRelativeMove(RA_AND_DEC_STEPS, 10, true);
 
     EXPECT_FALSE(plan.accepted);
     EXPECT_FALSE(plan.stopTracking);
@@ -13,7 +13,7 @@ TEST(RelativeMoveTest, TheCombinedAxisIsRejected)
 
 TEST(RelativeMoveTest, AnRaNudgeStopsTheTrackerFirst)
 {
-    const core::RelativeMovePlan plan = core::planRelativeMove(RA_STEPS, 10, true);
+    const oat::core::RelativeMovePlan plan = oat::core::planRelativeMove(RA_STEPS, 10, true);
 
     EXPECT_TRUE(plan.accepted);
     EXPECT_TRUE(plan.stopTracking);
@@ -22,7 +22,7 @@ TEST(RelativeMoveTest, AnRaNudgeStopsTheTrackerFirst)
 
 TEST(RelativeMoveTest, AnRaNudgeWhileNotTrackingDoesNotStopIt)
 {
-    const core::RelativeMovePlan plan = core::planRelativeMove(RA_STEPS, 10, false);
+    const oat::core::RelativeMovePlan plan = oat::core::planRelativeMove(RA_STEPS, 10, false);
 
     EXPECT_TRUE(plan.accepted);
     EXPECT_FALSE(plan.stopTracking) << "a spurious stop publishes TrackingStopped";
@@ -32,7 +32,7 @@ TEST(RelativeMoveTest, AnRaNudgeWhileNotTrackingDoesNotStopIt)
 TEST(RelativeMoveTest, AZeroStepRaNudgeStillEntersSlewMode)
 {
     // Preserved quirk: the microstep switch and the status bits happen even with nothing to move.
-    const core::RelativeMovePlan plan = core::planRelativeMove(RA_STEPS, 0, true);
+    const oat::core::RelativeMovePlan plan = oat::core::planRelativeMove(RA_STEPS, 0, true);
 
     EXPECT_TRUE(plan.accepted);
     EXPECT_FALSE(plan.stopTracking);
@@ -41,7 +41,7 @@ TEST(RelativeMoveTest, AZeroStepRaNudgeStillEntersSlewMode)
 
 TEST(RelativeMoveTest, ADecNudgeNeverTouchesTheTracker)
 {
-    const core::RelativeMovePlan plan = core::planRelativeMove(DEC_STEPS, -25, true);
+    const oat::core::RelativeMovePlan plan = oat::core::planRelativeMove(DEC_STEPS, -25, true);
 
     EXPECT_TRUE(plan.accepted);
     EXPECT_FALSE(plan.stopTracking);
@@ -52,7 +52,7 @@ TEST(RelativeMoveTest, TheOptionalAxesStayOutOfTheSlewStateMachine)
 {
     for (StepperAxis axis : {AZIMUTH_STEPS, ALTITUDE_STEPS, FOCUS_STEPS})
     {
-        const core::RelativeMovePlan plan = core::planRelativeMove(axis, 5, true);
+        const oat::core::RelativeMovePlan plan = oat::core::planRelativeMove(axis, 5, true);
 
         EXPECT_TRUE(plan.accepted);
         EXPECT_FALSE(plan.stopTracking);

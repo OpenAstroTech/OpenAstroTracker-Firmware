@@ -16,6 +16,8 @@
     #define OAT_POI_POLARIS_RA 3, 0, 8
 #endif
 
+namespace oat
+{
 namespace app
 {
 
@@ -73,3 +75,4 @@ inline constexpr uint16_t kUnparkPointOfInterest = static_cast<uint16_t>(kPointO
 inline constexpr uint16_t kHomePointOfInterest   = static_cast<uint16_t>(kPointOfInterestCount - 3);
 
 }  // namespace app
+}  // namespace oat

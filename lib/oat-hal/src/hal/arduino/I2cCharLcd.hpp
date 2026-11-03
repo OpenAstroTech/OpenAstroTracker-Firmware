@@ -28,6 +28,8 @@ POP_NO_WARNINGS
 
     #include "hal/ICharLcd.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -67,5 +69,6 @@ class I2cCharLcd final : public ICharLcd
 };
 
 }  // namespace hal
+}  // namespace oat
 
 #endif

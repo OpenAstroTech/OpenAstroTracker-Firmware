@@ -1,6 +1,8 @@
 #include "SiderealClock.hpp"
 #include <math.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -62,25 +64,26 @@ double SiderealClock::calculateHaDegrees(double lstTotalHours, int polarisRaHour
     return lstDeg;
 }
 
-types::DayTime SiderealClock::localSiderealTime(double longitude, int year, int month, int day, float utcHours)
+oat::types::DayTime SiderealClock::localSiderealTime(double longitude, int year, int month, int day, float utcHours)
 {
     const int deltaJd   = calculateDeltaJd(year, month, day);
     const double deltaJ = static_cast<double>(deltaJd) + (static_cast<double>(utcHours) / 24.0);
-    return types::DayTime(static_cast<float>(calculateTheta(deltaJ, longitude, utcHours) / 15.0));
+    return oat::types::DayTime(static_cast<float>(calculateTheta(deltaJ, longitude, utcHours) / 15.0));
 }
 
-types::DayTime SiderealClock::hourAngle(float lstHours, int polarisRaHour, int polarisRaMinute, int polarisRaSecond)
+oat::types::DayTime SiderealClock::hourAngle(float lstHours, int polarisRaHour, int polarisRaMinute, int polarisRaSecond)
 {
     const float lstDegrees
         = static_cast<float>(calculateHaDegrees(static_cast<double>(lstHours), polarisRaHour, polarisRaMinute, polarisRaSecond));
-    return types::DayTime(lstDegrees / 15.0f);
+    return oat::types::DayTime(lstDegrees / 15.0f);
 }
 
-types::DayTime SiderealClock::lstFromHourAngle(const types::DayTime &ha, int polarisRaHour, int polarisRaMinute, int polarisRaSecond)
+oat::types::DayTime SiderealClock::lstFromHourAngle(const oat::types::DayTime &ha, int polarisRaHour, int polarisRaMinute, int polarisRaSecond)
 {
-    types::DayTime lst(polarisRaHour, polarisRaMinute, polarisRaSecond);
+    oat::types::DayTime lst(polarisRaHour, polarisRaMinute, polarisRaSecond);
     lst.addTime(ha);
     return lst;
 }
 
 }  // namespace core
+}  // namespace oat

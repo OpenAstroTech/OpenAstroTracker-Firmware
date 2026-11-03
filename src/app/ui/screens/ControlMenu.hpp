@@ -8,6 +8,8 @@
 #include "ports/IMountMotion.hpp"
 #include "ports/IMountReadModel.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -49,9 +51,9 @@ class ControlMenu
     /// The guided startup's "skip the manual control prompt": jump straight into manual slewing.
     void startManual();
 
-    ControlMenuOutcome handleKey(const MenuKeyInput &input, ports::IMountMotion &motion, bool serialActive, bool startupAwaitingPole);
+    ControlMenuOutcome handleKey(const MenuKeyInput &input, oat::ports::IMountMotion &motion, bool serialActive, bool startupAwaitingPole);
 
-    void render(ports::IMountReadModel &read, bool serialActive, unsigned long now, ports::IDisplay &display);
+    void render(oat::ports::IMountReadModel &read, bool serialActive, unsigned long now, oat::ports::IDisplay &display);
 
   private:
     enum class State : uint8_t
@@ -64,14 +66,14 @@ class ControlMenu
 
     /// The held-key slewing state machine: when the held key changes, stop both axes and start the
     /// one the key names.
-    void updateManualSlew(types::Button held, ports::IMountMotion &motion);
+    void updateManualSlew(oat::types::Button held, oat::ports::IMountMotion &motion);
 
-    static int directionFor(types::Button key);
+    static int directionFor(oat::types::Button key);
 
     State _state = State::HighlightManual;
 
     /// The key that is currently commanding the mount.
-    types::Button _commandedKey = types::Button::None;
+    oat::types::Button _commandedKey = oat::types::Button::None;
 
     bool _setZeroPoint = true;
 
@@ -80,3 +82,4 @@ class ControlMenu
 };
 
 }  // namespace app
+}  // namespace oat

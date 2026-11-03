@@ -2,6 +2,8 @@
 
 #include <stdio.h>
 
+namespace oat
+{
 namespace adapters
 {
 namespace meade
@@ -59,3 +61,4 @@ bool formatMountStatus(char *buffer, size_t size, const MountStatusFacts &facts)
 
 }  // namespace meade
 }  // namespace adapters
+}  // namespace oat

@@ -15,25 +15,25 @@ struct SymbolGlyph {
     uint8_t encoding;
 };
 
-SymbolGlyph glyphFor(hal::CharSymbol symbol)
+SymbolGlyph glyphFor(oat::hal::CharSymbol symbol)
 {
     switch (symbol)
     {
-        case hal::CharSymbol::RightArrow:
+        case oat::hal::CharSymbol::RightArrow:
             return {u8x8_font_open_iconic_arrow_1x1, 64 + 14};
-        case hal::CharSymbol::LeftArrow:
+        case oat::hal::CharSymbol::LeftArrow:
             return {u8x8_font_open_iconic_arrow_1x1, 64 + 13};
-        case hal::CharSymbol::UpArrow:
+        case oat::hal::CharSymbol::UpArrow:
             return {u8x8_font_open_iconic_arrow_1x1, 64 + 15};
-        case hal::CharSymbol::DownArrow:
+        case oat::hal::CharSymbol::DownArrow:
             return {u8x8_font_open_iconic_arrow_1x1, 64 + 12};
-        case hal::CharSymbol::Degrees:
+        case oat::hal::CharSymbol::Degrees:
             return {u8x8_font_7x14_1x2_f, 176};
-        case hal::CharSymbol::Minutes:
+        case oat::hal::CharSymbol::Minutes:
             return {u8x8_font_7x14_1x2_f, '\''};
-        case hal::CharSymbol::Tracking:
+        case oat::hal::CharSymbol::Tracking:
             return {u8x8_font_open_iconic_thing_1x1, 64 + 15};
-        case hal::CharSymbol::NoTracking:
+        case oat::hal::CharSymbol::NoTracking:
         default:
             return {u8x8_font_open_iconic_thing_1x1, 64 + 4};
     }
@@ -41,6 +41,8 @@ SymbolGlyph glyphFor(hal::CharSymbol symbol)
 
 }  // namespace
 
+namespace oat
+{
 namespace hal
 {
 
@@ -111,5 +113,6 @@ void U8x8CharLcd::setBacklightLevel(uint8_t level)
 }
 
 }  // namespace hal
+}  // namespace oat
 
 #endif

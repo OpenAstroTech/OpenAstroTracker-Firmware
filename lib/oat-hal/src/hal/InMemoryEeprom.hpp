@@ -5,6 +5,8 @@
 
 #include "hal/IEeprom.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -65,3 +67,4 @@ template <size_t SIZE> class InMemoryEeprom final : public IEeprom
 };
 
 }  // namespace hal
+}  // namespace oat

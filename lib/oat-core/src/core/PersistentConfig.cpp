@@ -1,9 +1,11 @@
 #include "PersistentConfig.hpp"
 
+namespace oat
+{
 namespace core
 {
 
-PersistedSettings loadPersistedSettings(ports::IMountSettings &store)
+PersistedSettings loadPersistedSettings(oat::ports::IMountSettings &store)
 {
     PersistedSettings settings;
 
@@ -27,7 +29,7 @@ PersistedSettings loadPersistedSettings(ports::IMountSettings &store)
     return settings;
 }
 
-MigrationOutcome applyVersionMigration(ports::IMountSettings &store, int16_t currentVersion)
+MigrationOutcome applyVersionMigration(oat::ports::IMountSettings &store, int16_t currentVersion)
 {
     MigrationOutcome outcome;
 
@@ -72,3 +74,4 @@ DecLimits decLimitsFromStored(
 }
 
 }  // namespace core
+}  // namespace oat

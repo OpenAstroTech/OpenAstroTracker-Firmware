@@ -1,5 +1,7 @@
 #include "Declination.hpp"
 
+namespace oat
+{
 namespace types
 {
 
@@ -81,3 +83,4 @@ long Declination::celestialSecondsFrom(uint16_t degrees, uint8_t minutes, uint8_
 }
 
 }  // namespace types
+}  // namespace oat

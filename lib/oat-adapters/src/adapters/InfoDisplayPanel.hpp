@@ -6,6 +6,8 @@
 #include "ports/IInfoDisplay.hpp"
 #include "ports/IMountEvents.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 /// Drives the optional 128x64 status panel.
@@ -29,13 +31,13 @@ namespace adapters
 ///   serial ring buffer, which is what produced ASCOM driver timeouts.
 /// * During a guide pulse: one frame when the pulse starts (the `GuidingStarted` event), nothing
 ///   until it stops. The old code got the same shape by returning early from the loop.
-class InfoDisplayPanel final : private ::ports::IEventSink
+class InfoDisplayPanel final : private oat::ports::IEventSink
 {
   public:
     /// Highest frame rate a transition may ask for, whatever the slew bucket says.
     static constexpr uint32_t kMinimumFrameIntervalMs = 33;  // ~30 Hz
 
-    InfoDisplayPanel(ports::IInfoDisplaySource &source, ports::IInfoDisplay &panel, ports::IClock &clock, ports::IMountEvents &events);
+    InfoDisplayPanel(oat::ports::IInfoDisplaySource &source, oat::ports::IInfoDisplay &panel, oat::ports::IClock &clock, oat::ports::IMountEvents &events);
 
     /// Subscribes to the mount's events.
     void begin();
@@ -45,20 +47,21 @@ class InfoDisplayPanel final : private ::ports::IEventSink
     void tick();
 
   private:
-    void onMountEvent(const ::types::MountEvent &event) override;
+    void onMountEvent(const oat::types::MountEvent &event) override;
     void render();
     int refreshRateHz();
     bool anyAxisSlewing();
     bool bothAxesSlewing();
 
-    ports::IInfoDisplaySource &_source;
-    ports::InfoDisplayState _state {};
-    ports::IInfoDisplay &_panel;
-    ports::IClock &_clock;
-    ports::IMountEvents &_events;
+    oat::ports::IInfoDisplaySource &_source;
+    oat::ports::InfoDisplayState _state {};
+    oat::ports::IInfoDisplay &_panel;
+    oat::ports::IClock &_clock;
+    oat::ports::IMountEvents &_events;
     uint32_t _lastRender = 0;
     bool _dirty          = false;
     bool _guiding        = false;
 };
 
 }  // namespace adapters
+}  // namespace oat

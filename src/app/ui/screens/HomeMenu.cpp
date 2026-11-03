@@ -12,6 +12,8 @@ constexpr uint8_t kChoiceWidth   = 6;
 
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 
@@ -20,11 +22,11 @@ void HomeMenu::enter()
     _selection = 0;
 }
 
-MenuKeyResult HomeMenu::handleKey(const MenuKeyInput &input, ports::IMountMotion &motion)
+MenuKeyResult HomeMenu::handleKey(const MenuKeyInput &input, oat::ports::IMountMotion &motion)
 {
     switch (input.edge)
     {
-        case types::Button::Select:
+        case oat::types::Button::Select:
             if (_selection == 0)
             {
                 motion.startSlewingToHome();
@@ -39,23 +41,23 @@ MenuKeyResult HomeMenu::handleKey(const MenuKeyInput &input, ports::IMountMotion
             }
             return MenuKeyResult::WaitForRelease;
 
-        case types::Button::Up:
-        case types::Button::Down:
-        case types::Button::Left:
+        case oat::types::Button::Up:
+        case oat::types::Button::Down:
+        case oat::types::Button::Left:
             _selection = static_cast<uint8_t>(1 - _selection);
             return MenuKeyResult::WaitForRelease;
 
-        case types::Button::Right:
+        case oat::types::Button::Right:
             return MenuKeyResult::NextScreen;
 
-        case types::Button::None:
-        case types::Button::Invalid:
+        case oat::types::Button::None:
+        case oat::types::Button::Invalid:
         default:
             return MenuKeyResult::Ignored;
     }
 }
 
-void HomeMenu::render(const ports::IMountMotion &motion, ports::IDisplay &display) const
+void HomeMenu::render(const oat::ports::IMountMotion &motion, oat::ports::IDisplay &display) const
 {
     // Parking is only offered once the mount is tracking; before that the second choice is "unpark".
     char row[16];
@@ -76,3 +78,4 @@ void HomeMenu::render(const ports::IMountMotion &motion, ports::IDisplay &displa
 }
 
 }  // namespace app
+}  // namespace oat

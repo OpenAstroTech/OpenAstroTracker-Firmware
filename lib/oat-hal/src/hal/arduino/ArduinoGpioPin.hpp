@@ -4,6 +4,8 @@
 
 #include "hal/IGpioPin.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -28,3 +30,4 @@ class ArduinoGpioPin final : public IGpioPin
 };
 
 }  // namespace hal
+}  // namespace oat

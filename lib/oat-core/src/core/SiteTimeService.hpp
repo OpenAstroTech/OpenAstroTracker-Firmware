@@ -5,6 +5,8 @@
 #include "ports/IMountSettings.hpp"
 #include "ports/IMountSiteTime.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -18,7 +20,7 @@ namespace core
 /// That last one is a motion consequence of a site change, so it is injected as a plain
 /// callback rather than being implemented here: a function pointer and a context keep this
 /// service off the mount's type (and cost no vtable, which on AVR is SRAM).
-class SiteTimeService final : public ports::IMountSiteTime
+class SiteTimeService final : public oat::ports::IMountSiteTime
 {
   public:
     /// What to call when the latitude changes sign, i.e. when the axes have to be turned around.
@@ -51,23 +53,23 @@ class SiteTimeService final : public ports::IMountSiteTime
     /// A callback that does nothing, for a board that never changes hemisphere.
     static LatitudeObserver noObserver();
 
-    SiteTimeService(core::SiteTime &siteTime,
-                    ports::IClock &clock,
-                    ports::IMountSettings &store,
+    SiteTimeService(oat::core::SiteTime &siteTime,
+                    oat::ports::IClock &clock,
+                    oat::ports::IMountSettings &store,
                     LatitudeObserver observer,
                     Constants constants = Constants());
 
-    types::Latitude latitude() const override;
+    oat::types::Latitude latitude() const override;
 
-    types::Longitude longitude() const override;
+    oat::types::Longitude longitude() const override;
 
-    void setLatitude(const types::Latitude &latitude) override;
+    void setLatitude(const oat::types::Latitude &latitude) override;
 
-    void setLongitude(const types::Longitude &longitude) override;
+    void setLongitude(const oat::types::Longitude &longitude) override;
 
-    types::DayTime getLocalTime() override;
+    oat::types::DayTime getLocalTime() override;
 
-    types::DayTime getUtcTime() override;
+    oat::types::DayTime getUtcTime() override;
 
     LocalDate getLocalDate() override;
 
@@ -75,13 +77,13 @@ class SiteTimeService final : public ports::IMountSiteTime
 
     void setLocalUtcOffset(int offset) override;
 
-    void setLocalStartTime(const types::DayTime &time) override;
+    void setLocalStartTime(const oat::types::DayTime &time) override;
 
     void setLocalStartDate(int year, int month, int day) override;
 
-    void setLST(const types::DayTime &lst) override;
+    void setLST(const oat::types::DayTime &lst) override;
 
-    void setHA(const types::DayTime &ha) override;
+    void setHA(const oat::types::DayTime &ha) override;
 
   private:
     /// Re-derives the sidereal time from the clock and the current site, which resets the RA
@@ -89,11 +91,12 @@ class SiteTimeService final : public ports::IMountSiteTime
     /// changes.
     void reanchorSiderealTime();
 
-    core::SiteTime &_siteTime;
-    ports::IClock &_clock;
-    ports::IMountSettings &_store;
+    oat::core::SiteTime &_siteTime;
+    oat::ports::IClock &_clock;
+    oat::ports::IMountSettings &_store;
     LatitudeObserver _observer;
     Constants _constants;
 };
 
 }  // namespace core
+}  // namespace oat

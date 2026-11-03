@@ -17,6 +17,8 @@ POP_NO_WARNINGS
     #include "hal/IButtonMatrix.hpp"
     #include "hal/IGpioPin.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -38,5 +40,6 @@ class AnalogKeyPad final : public IButtonMatrix
 };
 
 }  // namespace hal
+}  // namespace oat
 
 #endif

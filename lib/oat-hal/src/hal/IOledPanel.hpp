@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -80,3 +82,4 @@ class IOledPanel
 };
 
 }  // namespace hal
+}  // namespace oat

@@ -1,5 +1,7 @@
 #include "adapters/ConsoleLog.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -70,3 +72,4 @@ void ConsoleLog::copyUpper(char *destination, const char *source)
 }
 
 }  // namespace adapters
+}  // namespace oat

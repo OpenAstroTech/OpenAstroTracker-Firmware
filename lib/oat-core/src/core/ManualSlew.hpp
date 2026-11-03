@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -52,3 +54,4 @@ struct ManualSlewTargets {
 ManualSlewTargets manualSlewTargets(uint8_t direction, const ManualSlewFacts &facts);
 
 }  // namespace core
+}  // namespace oat

@@ -5,6 +5,8 @@
 #include "ports/IStepperAxis.hpp"
 #include "types/FocuserDirection.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -43,7 +45,7 @@ class FocusController
 {
   public:
     /// The axis is created by the mount's configure step, after the controller.
-    void attach(ports::IStepperAxis *axis)
+    void attach(oat::ports::IStepperAxis *axis)
     {
         _axis = axis;
     }
@@ -146,7 +148,7 @@ class FocusController
     }
 
     /// Runs continuously at the selected rate. The caller has enabled the driver.
-    void startContinuous(types::FocuserDirection direction)
+    void startContinuous(oat::types::FocuserDirection direction)
     {
         runAtSpeed((float) direction * _maxRateSpeed);
     }
@@ -242,7 +244,7 @@ class FocusController
         }
     }
 
-    ports::IStepperAxis *_axis = nullptr;
+    oat::ports::IStepperAxis *_axis = nullptr;
     FocusMode _mode            = FocusMode::Idle;
     float _maxRateSpeed        = 0.0f;
     int8_t _rate               = kMaxRate;
@@ -250,3 +252,4 @@ class FocusController
 };
 
 }  // namespace core
+}  // namespace oat

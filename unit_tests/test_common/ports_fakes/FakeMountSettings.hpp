@@ -10,18 +10,18 @@ namespace fakes
 /// Every value is a member, so a test can arrange the store, run the code under test, and then
 /// assert both what was read and what was written. Defaults are zero-ish on purpose: a test that
 /// forgets to set a value gets an obviously empty store rather than a plausible one.
-class FakeMountSettings final : public ports::IMountSettings
+class FakeMountSettings final : public oat::ports::IMountSettings
 {
   public:
     /// How many times the hour angle was persisted.
     int storeHaCalls = 0;
 
-    types::DayTime getHATime() override
+    oat::types::DayTime getHATime() override
     {
         return haTime;
     }
 
-    void storeHATime(const types::DayTime &value) override
+    void storeHATime(const oat::types::DayTime &value) override
     {
         haTime = value;
         storeHaCalls++;
@@ -107,22 +107,22 @@ class FakeMountSettings final : public ports::IMountSettings
         backlashCorrectionSteps = value;
     }
 
-    types::Latitude getLatitude() override
+    oat::types::Latitude getLatitude() override
     {
         return latitude;
     }
 
-    void storeLatitude(const types::Latitude &value) override
+    void storeLatitude(const oat::types::Latitude &value) override
     {
         latitude = value;
     }
 
-    types::Longitude getLongitude() override
+    oat::types::Longitude getLongitude() override
     {
         return longitude;
     }
 
-    void storeLongitude(const types::Longitude &value) override
+    void storeLongitude(const oat::types::Longitude &value) override
     {
         longitude = value;
     }
@@ -223,7 +223,7 @@ class FakeMountSettings final : public ports::IMountSettings
         clearCount++;
     }
 
-    types::DayTime haTime;
+    oat::types::DayTime haTime;
     int utcOffset                   = 0;
     uint8_t brightness              = 0;
     float raStepsPerDegree          = 0.0f;
@@ -232,8 +232,8 @@ class FakeMountSettings final : public ports::IMountSettings
     float altStepsPerDegree         = 0.0f;
     float speedFactor               = 0.0f;
     int16_t backlashCorrectionSteps = 0;
-    types::Latitude latitude;
-    types::Longitude longitude;
+    oat::types::Latitude latitude;
+    oat::types::Longitude longitude;
     float pitchCalibrationAngle = 0.0f;
     float rollCalibrationAngle  = 0.0f;
     float decLowerLimit         = 0.0f;

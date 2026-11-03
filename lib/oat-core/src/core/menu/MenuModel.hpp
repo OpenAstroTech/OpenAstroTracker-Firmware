@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -58,3 +60,4 @@ class MenuModel
 };
 
 }  // namespace core
+}  // namespace oat

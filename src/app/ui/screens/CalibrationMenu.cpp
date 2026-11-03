@@ -42,6 +42,8 @@ constexpr int kPolarisDecSeconds = 6;
 
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 
@@ -104,7 +106,7 @@ bool CalibrationMenu::isHighlight(State state) const
     return state <= State::HighlightBacklight;
 }
 
-void CalibrationMenu::moveHighlight(int direction, UiPorts &ports, ports::IDisplay &display)
+void CalibrationMenu::moveHighlight(int direction, UiPorts &ports, oat::ports::IDisplay &display)
 {
     int index = 0;
     for (uint8_t i = 0; i < _ringSize; i++)
@@ -116,7 +118,7 @@ void CalibrationMenu::moveHighlight(int direction, UiPorts &ports, ports::IDispl
         }
     }
 
-    index  = types::adjustWrap(index, direction, 0, static_cast<int>(_ringSize) - 1);
+    index  = oat::types::adjustWrap(index, direction, 0, static_cast<int>(_ringSize) - 1);
     _state = _ring[index];
 
     // The value edited by an entry is read back from the mount when the entry is selected: the
@@ -148,13 +150,13 @@ void CalibrationMenu::moveHighlight(int direction, UiPorts &ports, ports::IDispl
 
 bool CalibrationMenu::updateProgressive(long &value, int minimumDelay, const MenuKeyInput &input, UiPorts &ports)
 {
-    if (input.held != types::Button::Up && input.held != types::Button::Down)
+    if (input.held != oat::types::Button::Up && input.held != oat::types::Button::Down)
     {
         _repeatDelay = kInitialRepeatDelay;
         return true;
     }
 
-    value += (input.held == types::Button::Up) ? 1 : -1;
+    value += (input.held == oat::types::Button::Up) ? 1 : -1;
     ports.delay(_repeatDelay);
 
     // The longer the key is held, the faster the value runs: 6% off the delay per step, floored.
@@ -165,18 +167,18 @@ bool CalibrationMenu::updateProgressive(long &value, int minimumDelay, const Men
 
 bool CalibrationMenu::updateSpeedCalibration(const MenuKeyInput &input, UiPorts &ports)
 {
-    if (input.held != types::Button::Up && input.held != types::Button::Down)
+    if (input.held != oat::types::Button::Up && input.held != oat::types::Button::Down)
     {
         _repeatDelay = kInitialRepeatDelay;
         return true;
     }
 
     // A ten-thousandth at a time, guarding the 16-bit signed range the legacy editor assumed.
-    if (input.held == types::Button::Up && _speedCalibration < 32760.0F)
+    if (input.held == oat::types::Button::Up && _speedCalibration < 32760.0F)
     {
         _speedCalibration += 1.0F;
     }
-    else if (input.held == types::Button::Down && _speedCalibration > -32760.0F)
+    else if (input.held == oat::types::Button::Down && _speedCalibration > -32760.0F)
     {
         _speedCalibration -= 1.0F;
     }
@@ -188,12 +190,12 @@ bool CalibrationMenu::updateSpeedCalibration(const MenuKeyInput &input, UiPorts 
     return false;
 }
 
-void CalibrationMenu::updatePolarDrive(types::Button held, UiPorts &ports)
+void CalibrationMenu::updatePolarDrive(oat::types::Button held, UiPorts &ports)
 {
-    const bool up    = (held == types::Button::Up);
-    const bool down  = (held == types::Button::Down);
-    const bool right = (held == types::Button::Right);
-    const bool left  = (held == types::Button::Left);
+    const bool up    = (held == oat::types::Button::Up);
+    const bool down  = (held == oat::types::Button::Down);
+    const bool right = (held == oat::types::Button::Right);
+    const bool left  = (held == oat::types::Button::Left);
 
     if (_board.hasAltitude && (up || down))
     {
@@ -210,7 +212,7 @@ void CalibrationMenu::updatePolarDrive(types::Button held, UiPorts &ports)
         }
     }
 
-    if (held != types::Button::None)
+    if (held != oat::types::Button::None)
     {
         return;
     }
@@ -229,7 +231,7 @@ void CalibrationMenu::updatePolarDrive(types::Button held, UiPorts &ports)
 }
 
 CalibrationOutcome CalibrationMenu::handleKey(
-    const MenuKeyInput &input, UiPorts &ports, ports::IGyro *gyro, ports::IDisplay &display, bool startupWaitingForRoll)
+    const MenuKeyInput &input, UiPorts &ports, oat::ports::IGyro *gyro, oat::ports::IDisplay &display, bool startupWaitingForRoll)
 {
     CalibrationOutcome outcome;
 
@@ -288,7 +290,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
                 long value = _azimuthMinutes;
                 if (!updateProgressive(value, kMinimumRepeatDelay, input, ports))
                 {
-                    _azimuthMinutes = types::clamp(static_cast<int>(value), -60, 60);
+                    _azimuthMinutes = oat::types::clamp(static_cast<int>(value), -60, 60);
                     return outcome;
                 }
             }
@@ -299,7 +301,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
                 long value = _altitudeMinutes;
                 if (!updateProgressive(value, kMinimumRepeatDelay, input, ports))
                 {
-                    _altitudeMinutes = types::clamp(static_cast<int>(value), -60, 60);
+                    _altitudeMinutes = oat::types::clamp(static_cast<int>(value), -60, 60);
                     return outcome;
                 }
             }
@@ -338,7 +340,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
                     uint8_t minimum = 0;
                     uint8_t maximum = 255;
                     display.backlightRange(&minimum, &maximum);
-                    _brightness = types::clamp(static_cast<int>(value), static_cast<int>(minimum), static_cast<int>(maximum));
+                    _brightness = oat::types::clamp(static_cast<int>(value), static_cast<int>(minimum), static_cast<int>(maximum));
                     display.setBacklight(static_cast<uint8_t>(_brightness), false);
                     return outcome;
                 }
@@ -353,12 +355,12 @@ CalibrationOutcome CalibrationMenu::handleKey(
             break;
     }
 
-    if (input.edge == types::Button::None)
+    if (input.edge == oat::types::Button::None)
     {
         return outcome;
     }
 
-    const types::Button key = input.edge;
+    const oat::types::Button key = input.edge;
 
     if (isHighlight(_state))
     {
@@ -368,7 +370,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
     switch (_state)
     {
         case State::PolarWaitCenter:
-            if (key == types::Button::Select)
+            if (key == oat::types::Button::Select)
             {
                 _state = State::PolarWaitHome;
                 addMessage(outcome, "Aligned, homing", kAlignmentDelay);
@@ -376,13 +378,13 @@ CalibrationOutcome CalibrationMenu::handleKey(
                 // Pointing at Polaris, so say so, then park: the DEC axis is now along the pole.
                 const int hemisphere = (ports.siteTime->latitude().getTotalHours() >= 0.0F) ? 90 : -90;
                 ports.motion->syncPosition(ports.read->currentRA(),
-                                           types::Declination(kPolarisDecDegrees - hemisphere, kPolarisDecMinutes, kPolarisDecSeconds));
+                                           oat::types::Declination(kPolarisDecDegrees - hemisphere, kPolarisDecMinutes, kPolarisDecSeconds));
                 ports.motion->startSlewingToHome();
             }
             break;
 
         case State::PolarWaitHome:
-            if (key == types::Button::Right)
+            if (key == oat::types::Button::Right)
             {
                 ports.motion->stopSlewing(ALL_DIRECTIONS);
                 ports.waitUntilStopped(ALL_DIRECTIONS);
@@ -393,19 +395,19 @@ CalibrationOutcome CalibrationMenu::handleKey(
             break;
 
         case State::DriftWait:
-            if (key == types::Button::Down || key == types::Button::Left)
+            if (key == oat::types::Button::Down || key == oat::types::Button::Left)
             {
-                _driftSubIndex = static_cast<uint8_t>(types::adjustWrap(_driftSubIndex, 1, 0, 3));
+                _driftSubIndex = static_cast<uint8_t>(oat::types::adjustWrap(_driftSubIndex, 1, 0, 3));
             }
-            else if (key == types::Button::Up)
+            else if (key == oat::types::Button::Up)
             {
-                _driftSubIndex = static_cast<uint8_t>(types::adjustWrap(_driftSubIndex, -1, 0, 3));
+                _driftSubIndex = static_cast<uint8_t>(oat::types::adjustWrap(_driftSubIndex, -1, 0, 3));
             }
-            else if (key == types::Button::Select)
+            else if (key == oat::types::Button::Select)
             {
                 _state = State::DriftRunning;
             }
-            else if (key == types::Button::Right)
+            else if (key == oat::types::Button::Right)
             {
                 _state         = State::HighlightDrift;
                 _driftSubIndex = 1;
@@ -413,10 +415,10 @@ CalibrationOutcome CalibrationMenu::handleKey(
             break;
 
         case State::SpeedCalibration:
-            if (key == types::Button::Select || key == types::Button::Right)
+            if (key == oat::types::Button::Select || key == oat::types::Button::Right)
             {
                 ports.config->setSpeedCalibration(1.0F + (_speedCalibration / 10000.0F), true);
-                if (key == types::Button::Right)
+                if (key == oat::types::Button::Right)
                 {
                     outcome.result       = MenuKeyResult::NextScreen;
                     outcome.shutdownGyro = _board.hasLevelSensor;
@@ -430,13 +432,13 @@ CalibrationOutcome CalibrationMenu::handleKey(
             break;
 
         case State::RaStepCalibration:
-            if (key == types::Button::Select)
+            if (key == oat::types::Button::Select)
             {
                 ports.config->setStepsPerDegree(RA_STEPS, 0.1F * static_cast<float>(_raStepsPerDegree));
                 addMessage(outcome, "RA steps stored", kStoredDelay);
                 _state = State::HighlightRaSteps;
             }
-            else if (key == types::Button::Right)
+            else if (key == oat::types::Button::Right)
             {
                 outcome.result       = MenuKeyResult::NextScreen;
                 outcome.shutdownGyro = _board.hasLevelSensor;
@@ -445,13 +447,13 @@ CalibrationOutcome CalibrationMenu::handleKey(
             break;
 
         case State::DecStepCalibration:
-            if (key == types::Button::Select)
+            if (key == oat::types::Button::Select)
             {
                 ports.config->setStepsPerDegree(DEC_STEPS, 0.1F * static_cast<float>(_decStepsPerDegree));
                 addMessage(outcome, "DEC steps stored.", kStoredDelay);
                 _state = State::HighlightDecSteps;
             }
-            else if (key == types::Button::Right)
+            else if (key == oat::types::Button::Right)
             {
                 outcome.result       = MenuKeyResult::NextScreen;
                 outcome.shutdownGyro = _board.hasLevelSensor;
@@ -460,13 +462,13 @@ CalibrationOutcome CalibrationMenu::handleKey(
             break;
 
         case State::BacklashCalibration:
-            if (key == types::Button::Select)
+            if (key == oat::types::Button::Select)
             {
                 ports.config->setBacklashCorrection(_backlashSteps);
                 addMessage(outcome, "Backlash stored.", kStoredDelay);
                 _state = State::HighlightBacklash;
             }
-            else if (key == types::Button::Right)
+            else if (key == oat::types::Button::Right)
             {
                 outcome.result       = MenuKeyResult::NextScreen;
                 outcome.shutdownGyro = _board.hasLevelSensor;
@@ -475,7 +477,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
             break;
 
         case State::AzimuthAdjustment:
-            if (key == types::Button::Select)
+            if (key == oat::types::Button::Select)
             {
                 if (_azimuthMinutes == 0)
                 {
@@ -490,7 +492,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
             break;
 
         case State::AltitudeAdjustment:
-            if (key == types::Button::Select)
+            if (key == oat::types::Button::Select)
             {
                 if (_altitudeMinutes == 0)
                 {
@@ -505,7 +507,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
             break;
 
         case State::RollOffsetCalibration:
-            if (key == types::Button::Select)
+            if (key == oat::types::Button::Select)
             {
                 if (startupWaitingForRoll)
                 {
@@ -521,11 +523,11 @@ CalibrationOutcome CalibrationMenu::handleKey(
                     display.writeLine(0, "Set as level?");
                 }
             }
-            else if (key == types::Button::Left && !startupWaitingForRoll)
+            else if (key == oat::types::Button::Left && !startupWaitingForRoll)
             {
                 _state = State::HighlightRoll;
             }
-            else if (key == types::Button::Right && !startupWaitingForRoll)
+            else if (key == oat::types::Button::Right && !startupWaitingForRoll)
             {
                 outcome.result       = MenuKeyResult::NextScreen;
                 outcome.shutdownGyro = true;
@@ -534,7 +536,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
             break;
 
         case State::RollOffsetConfirm:
-            if (key == types::Button::Select)
+            if (key == oat::types::Button::Select)
             {
                 if (_setLevelOffset && (gyro != nullptr))
                 {
@@ -543,24 +545,24 @@ CalibrationOutcome CalibrationMenu::handleKey(
                 _state                   = State::HighlightRoll;
                 outcome.resumeMenuUpdate = true;
             }
-            else if (key == types::Button::Left)
+            else if (key == oat::types::Button::Left)
             {
                 _setLevelOffset = !_setLevelOffset;
             }
             break;
 
         case State::PitchOffsetCalibration:
-            if (key == types::Button::Select)
+            if (key == oat::types::Button::Select)
             {
                 _state                    = State::PitchOffsetConfirm;
                 outcome.suspendMenuUpdate = true;
                 display.writeLine(0, "Set as level?");
             }
-            else if (key == types::Button::Left)
+            else if (key == oat::types::Button::Left)
             {
                 _state = State::HighlightPitch;
             }
-            else if (key == types::Button::Right)
+            else if (key == oat::types::Button::Right)
             {
                 outcome.result       = MenuKeyResult::NextScreen;
                 outcome.shutdownGyro = true;
@@ -569,7 +571,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
             break;
 
         case State::PitchOffsetConfirm:
-            if (key == types::Button::Select)
+            if (key == oat::types::Button::Select)
             {
                 if (_setLevelOffset && (gyro != nullptr))
                 {
@@ -578,20 +580,20 @@ CalibrationOutcome CalibrationMenu::handleKey(
                 _state                   = State::HighlightPitch;
                 outcome.resumeMenuUpdate = true;
             }
-            else if (key == types::Button::Left)
+            else if (key == oat::types::Button::Left)
             {
                 _setLevelOffset = !_setLevelOffset;
             }
             break;
 
         case State::BacklightCalibration:
-            if (key == types::Button::Select)
+            if (key == oat::types::Button::Select)
             {
                 display.setBacklight(static_cast<uint8_t>(_brightness), true);
                 addMessage(outcome, "Level stored.", kStoredDelay);
                 _state = State::HighlightBacklight;
             }
-            else if (key == types::Button::Right)
+            else if (key == oat::types::Button::Right)
             {
                 outcome.result       = MenuKeyResult::NextScreen;
                 outcome.shutdownGyro = _board.hasLevelSensor;
@@ -600,13 +602,13 @@ CalibrationOutcome CalibrationMenu::handleKey(
             break;
 
         case State::UtcOffsetCalibration:
-            if (key == types::Button::Select)
+            if (key == oat::types::Button::Select)
             {
                 ports.siteTime->setLocalUtcOffset(_utcOffset);
                 addMessage(outcome, "UTC stored.", kStoredDelay);
                 _state = State::HighlightUtcOffset;
             }
-            else if (key == types::Button::Right)
+            else if (key == oat::types::Button::Right)
             {
                 outcome.result       = MenuKeyResult::NextScreen;
                 outcome.shutdownGyro = _board.hasLevelSensor;
@@ -619,11 +621,11 @@ CalibrationOutcome CalibrationMenu::handleKey(
             {
                 const bool upper = (_state == State::DecUpperLimitConfirm);
 
-                if ((key == types::Button::Down) || (key == types::Button::Left) || (key == types::Button::Up))
+                if ((key == oat::types::Button::Down) || (key == oat::types::Button::Left) || (key == oat::types::Button::Up))
                 {
-                    _limitIndex = static_cast<uint8_t>(types::adjustWrap(_limitIndex, 1, 0, 2));
+                    _limitIndex = static_cast<uint8_t>(oat::types::adjustWrap(_limitIndex, 1, 0, 2));
                 }
-                else if (key == types::Button::Select)
+                else if (key == oat::types::Button::Select)
                 {
                     if (_limitIndex == 0)
                     {
@@ -644,7 +646,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
                     outcome.resumeMenuUpdate = true;
                     _state                   = upper ? State::HighlightDecUpperLimit : State::HighlightDecLowerLimit;
                 }
-                else if (key == types::Button::Right)
+                else if (key == oat::types::Button::Right)
                 {
                     _state                   = upper ? State::HighlightDecUpperLimit : State::HighlightDecLowerLimit;
                     outcome.resumeMenuUpdate = true;
@@ -659,31 +661,31 @@ CalibrationOutcome CalibrationMenu::handleKey(
     return outcome;
 }
 
-CalibrationOutcome CalibrationMenu::handleHighlightKey(const types::Button key,
+CalibrationOutcome CalibrationMenu::handleHighlightKey(const oat::types::Button key,
                                                        UiPorts &ports,
-                                                       ports::IDisplay &display,
+                                                       oat::ports::IDisplay &display,
                                                        CalibrationOutcome outcome)
 {
     outcome.result = MenuKeyResult::WaitForRelease;
 
-    if (key == types::Button::Down)
+    if (key == oat::types::Button::Down)
     {
         moveHighlight(1, ports, display);
         return outcome;
     }
-    if (key == types::Button::Up)
+    if (key == oat::types::Button::Up)
     {
         moveHighlight(-1, ports, display);
         return outcome;
     }
-    if (key == types::Button::Right)
+    if (key == oat::types::Button::Right)
     {
         outcome.result       = MenuKeyResult::NextScreen;
         outcome.shutdownGyro = _board.hasLevelSensor;
         _state               = _ring[0];
         return outcome;
     }
-    if (key != types::Button::Select)
+    if (key != oat::types::Button::Select)
     {
         return outcome;
     }
@@ -698,7 +700,7 @@ CalibrationOutcome CalibrationMenu::handleHighlightKey(const types::Button key,
                 // the DEC axis along the pole-to-Polaris line so the AZ/ALT nudge can align it.
                 ports.read->targetRA().set(_board.polarisRaHours, _board.polarisRaMinutes, _board.polarisRaSeconds);
                 const int hemisphere    = (ports.siteTime->latitude().getTotalHours() >= 0.0F) ? 90 : -90;
-                ports.read->targetDEC() = types::Declination(kPolarDecDegrees - hemisphere, kPolarDecMinutes, kPolarDecSeconds);
+                ports.read->targetDEC() = oat::types::Declination(kPolarDecDegrees - hemisphere, kPolarDecMinutes, kPolarDecSeconds);
                 ports.motion->startSlewingToTarget();
                 outcome.suspendMenuUpdate = true;
             }
@@ -765,7 +767,7 @@ CalibrationOutcome CalibrationMenu::handleHighlightKey(const types::Button key,
 void CalibrationMenu::paintIndicator(char *row, float angle)
 {
     // "R: -------------": the reading sits at columns 8-10, the marker one cell per quarter degree.
-    angle = types::clamp(angle, -9.9F, 9.9F);
+    angle = oat::types::clamp(angle, -9.9F, 9.9F);
 
     for (int i = 0; i < 5; i++)
     {
@@ -779,7 +781,7 @@ void CalibrationMenu::paintIndicator(char *row, float angle)
     row[9]  = reading[1];
     row[10] = reading[2];
 
-    const int position = types::clamp(static_cast<int>(roundf(angle * 4.0F)), -5, 5);
+    const int position = oat::types::clamp(static_cast<int>(roundf(angle * 4.0F)), -5, 5);
     if (position != 0)
     {
         row[position + ((position < 0) ? 8 : 10)] = (position < 0) ? '>' : '<';
@@ -787,7 +789,7 @@ void CalibrationMenu::paintIndicator(char *row, float angle)
     row[16] = '\0';
 }
 
-void CalibrationMenu::render(UiPorts &ports, ports::IGyro *gyro, ports::IDisplay &display)
+void CalibrationMenu::render(UiPorts &ports, oat::ports::IGyro *gyro, oat::ports::IDisplay &display)
 {
     char row[24];
 
@@ -931,3 +933,4 @@ void CalibrationMenu::render(UiPorts &ports, ports::IGyro *gyro, ports::IDisplay
 }
 
 }  // namespace app
+}  // namespace oat

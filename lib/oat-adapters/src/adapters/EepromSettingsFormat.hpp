@@ -9,6 +9,8 @@
 #include "ports/ILogger.hpp"
 #include "ports/IPersistentStore.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -21,7 +23,7 @@ namespace adapters
 ///
 /// The layout itself (magic markers, flags, addresses) lives in `hal/EepromLayout.hpp` so it can be
 /// pinned by a test without touching a single uint8_t of storage.
-class EepromSettingsFormat final : public ports::IMountSettings
+class EepromSettingsFormat final : public oat::ports::IMountSettings
 {
   public:
     /// The uncalibrated values a fresh store answers with, and the microstep settings the stored
@@ -41,13 +43,13 @@ class EepromSettingsFormat final : public ports::IMountSettings
         int16_t backlashSteps;
     };
 
-    EepromSettingsFormat(ports::IPersistentStore &persistent, ports::ILogger &logger, const AxisDefaults &defaults);
+    EepromSettingsFormat(oat::ports::IPersistentStore &persistent, oat::ports::ILogger &logger, const AxisDefaults &defaults);
 
     void initialize();
     void clearConfiguration() override;
 
-    types::DayTime getHATime() override;
-    void storeHATime(const types::DayTime &ha) override;
+    oat::types::DayTime getHATime() override;
+    void storeHATime(const oat::types::DayTime &ha) override;
 
     int getUtcOffset() override;
     void storeUtcOffset(int utcOffset) override;
@@ -73,11 +75,11 @@ class EepromSettingsFormat final : public ports::IMountSettings
     int16_t getBacklashCorrectionSteps() override;
     void storeBacklashCorrectionSteps(int16_t backlashCorrectionSteps) override;
 
-    types::Latitude getLatitude() override;
-    void storeLatitude(const types::Latitude &latitude) override;
+    oat::types::Latitude getLatitude() override;
+    void storeLatitude(const oat::types::Latitude &latitude) override;
 
-    types::Longitude getLongitude() override;
-    void storeLongitude(const types::Longitude &longitude) override;
+    oat::types::Longitude getLongitude() override;
+    void storeLongitude(const oat::types::Longitude &longitude) override;
 
     float getPitchCalibrationAngle() override;
     void storePitchCalibrationAngle(float pitchCalibrationAngle) override;
@@ -110,9 +112,9 @@ class EepromSettingsFormat final : public ports::IMountSettings
     // The storage format itself (magic markers, flags, addresses) lives in
     // hal::eeprom (src/hal/EepromLayout.hpp) so it can be tested without any
     // Arduino dependencies.
-    using ItemFlag         = hal::eeprom::ItemFlag;
-    using ExtendedItemFlag = hal::eeprom::ExtendedItemFlag;
-    using ItemAddress      = hal::eeprom::ItemAddress;
+    using ItemFlag         = oat::hal::eeprom::ItemFlag;
+    using ExtendedItemFlag = oat::hal::eeprom::ExtendedItemFlag;
+    using ItemAddress      = oat::hal::eeprom::ItemAddress;
 
     // Helper functions
     void displayContents();
@@ -147,10 +149,11 @@ class EepromSettingsFormat final : public ports::IMountSettings
     /// twenty-six bytes of defaults out of every settings object on the 8 KB part.
     const AxisDefaults &_defaults;
 
-    ports::IPersistentStore &_persistent;
+    oat::ports::IPersistentStore &_persistent;
     /// The log sink, held by reference because the store never outlives it. `OAT_LOG` takes a
     /// pointer, hence the `&_log` at the call sites below.
-    ports::ILogger &_log;
+    oat::ports::ILogger &_log;
 };
 
 }  // namespace adapters
+}  // namespace oat

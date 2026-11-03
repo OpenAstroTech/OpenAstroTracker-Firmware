@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 /// The serial and diagnostics cadence this build runs at.
@@ -20,3 +22,4 @@ struct CommsConfig {
 };
 
 }  // namespace core
+}  // namespace oat

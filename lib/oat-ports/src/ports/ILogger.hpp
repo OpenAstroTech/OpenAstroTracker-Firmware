@@ -4,6 +4,8 @@
 
 #include "LogFormat.hpp"
 
+namespace oat
+{
 namespace ports
 {
 
@@ -27,11 +29,12 @@ class ILogger
 };
 
 }  // namespace ports
+}  // namespace oat
 
 /// The one log sink the firmware installs. Declared next to the port it points at and defined by the
 /// composition root: `OAT_LOG` is for code that owns a logger, `LOG` is for the code that does not —
 /// the sink is a property of the process, not of a component.
-extern ports::ILogger *const logSink;
+extern oat::ports::ILogger *const logSink;
 
 /// The process-wide spelling: `LOG` writes through `logSink`, for call sites that do not own a
 /// logger. The format literal travels as a `ports::LogFormat` handle (flash on AVR) instead of

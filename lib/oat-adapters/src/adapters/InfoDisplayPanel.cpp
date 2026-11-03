@@ -1,11 +1,13 @@
 #include "InfoDisplayPanel.hpp"
 
+namespace oat
+{
 namespace adapters
 {
-InfoDisplayPanel::InfoDisplayPanel(ports::IInfoDisplaySource &source,
-                                   ports::IInfoDisplay &panel,
-                                   ports::IClock &clock,
-                                   ports::IMountEvents &events)
+InfoDisplayPanel::InfoDisplayPanel(oat::ports::IInfoDisplaySource &source,
+                                   oat::ports::IInfoDisplay &panel,
+                                   oat::ports::IClock &clock,
+                                   oat::ports::IMountEvents &events)
     : _source(source), _panel(panel), _clock(clock), _events(events)
 {
 }
@@ -15,16 +17,16 @@ void InfoDisplayPanel::begin()
     _events.subscribe(this);
 }
 
-void InfoDisplayPanel::onMountEvent(const ::types::MountEvent &event)
+void InfoDisplayPanel::onMountEvent(const oat::types::MountEvent &event)
 {
     switch (event.type)
     {
-        case ::types::MountEventType::GuidingStarted:
+        case oat::types::MountEventType::GuidingStarted:
             _guiding = true;
             _dirty   = true;  // one frame at the start of the pulse, as the guide path used to draw
             break;
 
-        case ::types::MountEventType::GuidingStopped:
+        case oat::types::MountEventType::GuidingStopped:
             _guiding = false;
             _dirty   = true;
             break;
@@ -89,14 +91,15 @@ void InfoDisplayPanel::tick()
 
 bool InfoDisplayPanel::anyAxisSlewing()
 {
-    const ports::InfoDisplayActivity activity = _source.activity();
+    const oat::ports::InfoDisplayActivity activity = _source.activity();
     return activity.raRunning || activity.decRunning;
 }
 
 bool InfoDisplayPanel::bothAxesSlewing()
 {
-    const ports::InfoDisplayActivity activity = _source.activity();
+    const oat::ports::InfoDisplayActivity activity = _source.activity();
     return activity.raRunning && activity.decRunning;
 }
 
 }  // namespace adapters
+}  // namespace oat

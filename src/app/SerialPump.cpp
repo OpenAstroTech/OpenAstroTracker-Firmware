@@ -22,7 +22,7 @@ void serialLoop()
     mount.loop();
     if (menuDisplayPort != nullptr)
     {
-        app::slewStatusView.renderThrottled(*ui.read, true, ui.clock->now(), *menuDisplayPort);
+        oat::app::slewStatusView.renderThrottled(*ui.read, true, ui.clock->now(), *menuDisplayPort);
     }
     serviceInfoDisplay();
 
@@ -104,7 +104,7 @@ void processTestState()
                         else
                         {
                             index++;
-                            if (index > types::arraySize(buffer) - 1)
+                            if (index > oat::types::arraySize(buffer) - 1)
                             {
                                 Serial.println(F("Buffer overflow, too many chars received"));
                                 index = 0;
@@ -132,11 +132,11 @@ void processSerialData()
 /// log line.
 namespace
 {
-adapters::SerialTransport<> &serialTransport()
+oat::adapters::SerialTransport<> &serialTransport()
 {
-    static hal::ArduinoSerialPort port(Serial);
-    const core::CommsConfig comms = app::buildCommsConfig();
-    static adapters::SerialTransport<> transport(port, (comms.debugLevel == DEBUG_NONE) || comms.debugSeparateSerial);
+    static oat::hal::ArduinoSerialPort port(Serial);
+    const oat::core::CommsConfig comms = oat::app::buildCommsConfig();
+    static oat::adapters::SerialTransport<> transport(port, (comms.debugLevel == DEBUG_NONE) || comms.debugSeparateSerial);
     return transport;
 }
 }  // namespace
@@ -144,11 +144,11 @@ adapters::SerialTransport<> &serialTransport()
 // ESP needs to call this in a loop :_(
 void processSerialData()
 {
-    adapters::SerialTransport<> &transport = serialTransport();
+    oat::adapters::SerialTransport<> &transport = serialTransport();
 
     while (transport.hasCommand())
     {
-        char buffer[adapters::SerialTransport<>::kCommandCapacity] = {0};
+        char buffer[oat::adapters::SerialTransport<>::kCommandCapacity] = {0};
         const size_t length                                        = transport.readCommand(buffer, sizeof(buffer));
         if (length == 0)
         {

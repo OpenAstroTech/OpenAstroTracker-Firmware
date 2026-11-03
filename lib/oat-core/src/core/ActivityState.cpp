@@ -1,5 +1,7 @@
 #include "ActivityState.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -47,3 +49,4 @@ ActivityState classifyActivity(const MountState &state, bool findingHome, bool g
 }
 
 }  // namespace core
+}  // namespace oat

@@ -10,7 +10,7 @@ namespace fakes
 /// A motion engine that records what was asked of it. Position bookkeeping follows
 /// the stepper libraries: `moveTo`/`move` set the target, `runToPosition` (or a test
 /// call to `advanceToTarget`) moves the current position to it.
-class FakeStepperMotor final : public hal::IStepperMotor
+class FakeStepperMotor final : public oat::hal::IStepperMotor
 {
   public:
     void moveTo(long absoluteSteps) override

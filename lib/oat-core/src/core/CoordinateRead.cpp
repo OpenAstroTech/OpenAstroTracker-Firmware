@@ -1,9 +1,11 @@
 #include "CoordinateRead.hpp"
 
+namespace oat
+{
 namespace core
 {
 
-types::DayTime currentRa(const PositionFacts &facts)
+oat::types::DayTime currentRa(const PositionFacts &facts)
 {
     // u-steps/degree * degrees/hour = u-steps/hour
     const float stepsPerSiderealHour = facts.raStepsPerDegree * kSiderealDegreesPerHour;
@@ -30,12 +32,13 @@ types::DayTime currentRa(const PositionFacts &facts)
         hourPos -= 24;
     }
 
-    return types::DayTime(hourPos);
+    return oat::types::DayTime(hourPos);
 }
 
-types::Declination currentDec(const PositionFacts &facts)
+oat::types::Declination currentDec(const PositionFacts &facts)
 {
-    return types::Declination((facts.decSteps / facts.decStepsPerDegree) + facts.zeroPosDecDegrees);
+    return oat::types::Declination((facts.decSteps / facts.decStepsPerDegree) + facts.zeroPosDecDegrees);
 }
 
 }  // namespace core
+}  // namespace oat

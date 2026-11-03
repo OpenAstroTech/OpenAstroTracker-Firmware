@@ -4,9 +4,9 @@
 
 namespace
 {
-core::SlewStartFacts facts(long current, long target, bool tracking)
+oat::core::SlewStartFacts facts(long current, long target, bool tracking)
 {
-    core::SlewStartFacts f;
+    oat::core::SlewStartFacts f;
     f.raCurrentSteps = current;
     f.raTargetSteps  = target;
     f.tracking       = tracking;
@@ -16,7 +16,7 @@ core::SlewStartFacts facts(long current, long target, bool tracking)
 
 TEST(SlewStartTest, AGoToThatMovesStopsTrackingAndEntersSlewMicrosteps)
 {
-    const core::SlewStartPlan plan = core::planSlewStart(core::SlewStartKind::Target, facts(100, 5000, true));
+    const oat::core::SlewStartPlan plan = oat::core::planSlewStart(oat::core::SlewStartKind::Target, facts(100, 5000, true));
 
     EXPECT_TRUE(plan.raMoves);
     EXPECT_TRUE(plan.stopTracking);
@@ -25,7 +25,7 @@ TEST(SlewStartTest, AGoToThatMovesStopsTrackingAndEntersSlewMicrosteps)
 
 TEST(SlewStartTest, AGoToThatLandsOnTheCurrentPositionLeavesTrackingAlone)
 {
-    const core::SlewStartPlan plan = core::planSlewStart(core::SlewStartKind::Target, facts(100, 100, true));
+    const oat::core::SlewStartPlan plan = oat::core::planSlewStart(oat::core::SlewStartKind::Target, facts(100, 100, true));
 
     EXPECT_FALSE(plan.raMoves);
     EXPECT_FALSE(plan.stopTracking);
@@ -34,7 +34,7 @@ TEST(SlewStartTest, AGoToThatLandsOnTheCurrentPositionLeavesTrackingAlone)
 
 TEST(SlewStartTest, AGoToWhileAlreadyStoppedDoesNotStopTrackingAgain)
 {
-    const core::SlewStartPlan plan = core::planSlewStart(core::SlewStartKind::Target, facts(100, 5000, false));
+    const oat::core::SlewStartPlan plan = oat::core::planSlewStart(oat::core::SlewStartKind::Target, facts(100, 5000, false));
 
     EXPECT_TRUE(plan.raMoves);
     EXPECT_FALSE(plan.stopTracking) << "a spurious stop publishes TrackingStopped";
@@ -44,7 +44,7 @@ TEST(SlewStartTest, AGoToWhileAlreadyStoppedDoesNotStopTrackingAgain)
 TEST(SlewStartTest, HomingStopsTrackingEvenWhenItIsNotRunning)
 {
     // The original home path never checked; the shared executor must keep that difference.
-    const core::SlewStartPlan plan = core::planSlewStart(core::SlewStartKind::Home, facts(100, 0, false));
+    const oat::core::SlewStartPlan plan = oat::core::planSlewStart(oat::core::SlewStartKind::Home, facts(100, 0, false));
 
     EXPECT_TRUE(plan.raMoves);
     EXPECT_TRUE(plan.stopTracking);
@@ -53,7 +53,7 @@ TEST(SlewStartTest, HomingStopsTrackingEvenWhenItIsNotRunning)
 
 TEST(SlewStartTest, HomingFromHomeStillEntersSlewMicrostepsIsFalseWhenNothingMoves)
 {
-    const core::SlewStartPlan plan = core::planSlewStart(core::SlewStartKind::Home, facts(0, 0, true));
+    const oat::core::SlewStartPlan plan = oat::core::planSlewStart(oat::core::SlewStartKind::Home, facts(0, 0, true));
 
     EXPECT_FALSE(plan.raMoves);
     EXPECT_FALSE(plan.stopTracking);
@@ -63,23 +63,23 @@ TEST(SlewStartTest, HomingFromHomeStillEntersSlewMicrostepsIsFalseWhenNothingMov
 TEST(SlewStartTest, HomeTargetSubtractsTheTrackedDistanceInSlewMicrosteps)
 {
     // Tracking ran 320 microsteps at the tracking rate; the slew rate is 8x coarser.
-    EXPECT_EQ(-2560, core::homeRaTargetSteps(320, 256, 32));
+    EXPECT_EQ(-2560, oat::core::homeRaTargetSteps(320, 256, 32));
 }
 
 TEST(SlewStartTest, HomeTargetTruncatesLikeTheOriginalIntegerDivision)
 {
     // 5 * 8 / 6 is 6.67 steps; the firmware has always kept the 6.
-    EXPECT_EQ(-6, core::homeRaTargetSteps(5, 8, 6));
+    EXPECT_EQ(-6, oat::core::homeRaTargetSteps(5, 8, 6));
     // A tracking position too small to amount to a slew microstep contributes nothing.
-    EXPECT_EQ(0, core::homeRaTargetSteps(1, 1, 3));
+    EXPECT_EQ(0, oat::core::homeRaTargetSteps(1, 1, 3));
 }
 
 TEST(SlewStartTest, HomeTargetWithNoTrackingIsHome)
 {
-    EXPECT_EQ(0, core::homeRaTargetSteps(0, 256, 32));
+    EXPECT_EQ(0, oat::core::homeRaTargetSteps(0, 256, 32));
 }
 
 TEST(SlewStartTest, HomeTargetIsSignPreservingForNegativeTrackingPositions)
 {
-    EXPECT_EQ(2560, core::homeRaTargetSteps(-320, 256, 32));
+    EXPECT_EQ(2560, oat::core::homeRaTargetSteps(-320, 256, 32));
 }

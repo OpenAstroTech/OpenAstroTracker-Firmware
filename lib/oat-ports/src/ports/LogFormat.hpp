@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace ports
 {
 
@@ -34,15 +36,16 @@ class LogFormat
 };
 
 }  // namespace ports
+}  // namespace oat
 
 #if defined(__AVR__)
     #include <avr/pgmspace.h>
 
 /// Wraps a literal so it stays in program memory on AVR. This is the only
 /// platform-specific code under `ports/`, and it exists precisely to keep SRAM free.
-    #define OAT_LOG_FORMAT(literal) ports::LogFormat(PSTR(literal))
+    #define OAT_LOG_FORMAT(literal) oat::ports::LogFormat(PSTR(literal))
 #else
-    #define OAT_LOG_FORMAT(literal) ports::LogFormat(literal)
+    #define OAT_LOG_FORMAT(literal) oat::ports::LogFormat(literal)
 #endif
 
 /// Wraps a literal so it stays in program memory on AVR.

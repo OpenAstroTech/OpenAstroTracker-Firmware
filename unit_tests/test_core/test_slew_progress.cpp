@@ -2,8 +2,8 @@
 
 #include "core/SlewProgressReport.hpp"
 
-using core::SlewProgress;
-using core::SlewProgressReport;
+using oat::core::SlewProgress;
+using oat::core::SlewProgressReport;
 
 namespace
 {

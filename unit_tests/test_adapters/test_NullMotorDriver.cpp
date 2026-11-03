@@ -8,7 +8,7 @@
 
 TEST(NullMotorDriverTest, AcceptsConfigurationWithoutSideEffects)
 {
-    adapters::NullMotorDriver driver;
+    oat::adapters::NullMotorDriver driver;
 
     driver.begin();
     driver.beginSerial(19200);

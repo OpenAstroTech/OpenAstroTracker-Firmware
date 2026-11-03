@@ -7,6 +7,8 @@
 
 class Stream;
 
+namespace oat
+{
 namespace hal
 {
 
@@ -35,3 +37,4 @@ class ArduinoSerialPort final : public ISerialPort
 };
 
 }  // namespace hal
+}  // namespace oat

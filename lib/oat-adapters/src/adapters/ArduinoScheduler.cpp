@@ -6,6 +6,8 @@ POP_NO_WARNINGS
 
 #include "adapters/ArduinoScheduler.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -15,3 +17,4 @@ void ArduinoScheduler::yield()
 }
 
 }  // namespace adapters
+}  // namespace oat

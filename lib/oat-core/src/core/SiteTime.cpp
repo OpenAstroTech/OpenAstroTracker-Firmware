@@ -2,10 +2,12 @@
 
 #include "SiderealClock.hpp"
 
+namespace oat
+{
 namespace core
 {
 
-void SiteTime::setLocalStartTime(const types::DayTime &localTime, unsigned long nowMillis)
+void SiteTime::setLocalStartTime(const oat::types::DayTime &localTime, unsigned long nowMillis)
 {
     _localStartTime = localTime;
     _startSetMillis = nowMillis;
@@ -16,23 +18,23 @@ void SiteTime::adjustRaZeroPoint(float hours)
     _raZeroPoint.addHours(hours);
 }
 
-types::DayTime SiteTime::localTimeAt(unsigned long nowMillis) const
+oat::types::DayTime SiteTime::localTimeAt(unsigned long nowMillis) const
 {
-    types::DayTime timeLocal = _localStartTime;
+    oat::types::DayTime timeLocal = _localStartTime;
     timeLocal.addSeconds((nowMillis - _startSetMillis) / 1000);
     return timeLocal;
 }
 
-types::DayTime SiteTime::utcTimeAt(unsigned long nowMillis) const
+oat::types::DayTime SiteTime::utcTimeAt(unsigned long nowMillis) const
 {
-    types::DayTime timeUTC = localTimeAt(nowMillis);
+    oat::types::DayTime timeUTC = localTimeAt(nowMillis);
     timeUTC.addHours(-_localUtcOffset);
     return timeUTC;
 }
 
-types::DayTime SiteTime::lstAt(unsigned long nowMillis) const
+oat::types::DayTime SiteTime::lstAt(unsigned long nowMillis) const
 {
-    const types::DayTime utc   = utcTimeAt(nowMillis);
+    const oat::types::DayTime utc   = utcTimeAt(nowMillis);
     const CalendarDate date    = localDateAt(nowMillis);
     const CalendarDate utcDate = localToUtcDate(date, localTimeAt(nowMillis).getTotalSeconds(), _localUtcOffset);
 
@@ -50,3 +52,4 @@ CalendarDate SiteTime::localDateAt(unsigned long nowMillis) const
 }
 
 }  // namespace core
+}  // namespace oat

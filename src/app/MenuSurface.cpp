@@ -9,6 +9,8 @@ PUSH_NO_WARNINGS
 #include <Arduino.h>
 POP_NO_WARNINGS
 
+namespace oat
+{
 namespace app
 {
 void MenuSurface::startup()
@@ -45,7 +47,7 @@ void MenuSurface::showSplash()
 
 bool MenuSurface::awaitFactoryResetRequest()
 {
-    if ((menuButtons == nullptr) || (menuButtons->pressed() != types::Button::Down))
+    if ((menuButtons == nullptr) || (menuButtons->pressed() != oat::types::Button::Down))
     {
         return false;
     }
@@ -54,7 +56,7 @@ bool MenuSurface::awaitFactoryResetRequest()
     setCursor(13, 1);
     printMenu(F("CLR"));
     LOG(DEBUG_INFO, "[SYSTEM]: DOWN pressed, waiting for button release!");
-    while ((menuButtons != nullptr) && (menuButtons->pressed() != types::Button::None))
+    while ((menuButtons != nullptr) && (menuButtons->pressed() != oat::types::Button::None))
     {
         delay(10);
         // Wait 3s maximum for the button to be released.
@@ -110,7 +112,7 @@ void MenuSurface::updateDisplay()
     }
 
     char row[26];
-    core::composeMenuRow(row, sizeof(row), *menuModelPort, menuDisplayPort->columns());
+    oat::core::composeMenuRow(row, sizeof(row), *menuModelPort, menuDisplayPort->columns());
     menuDisplayPort->writeLine(0, row);
     setCursor(0, 1);
 }
@@ -177,5 +179,6 @@ void MenuSurface::getBacklightBrightnessRange(int *minLevel, int *maxLevel) cons
 }
 
 }  // namespace app
+}  // namespace oat
 
-app::MenuSurface menu;
+oat::app::MenuSurface menu;

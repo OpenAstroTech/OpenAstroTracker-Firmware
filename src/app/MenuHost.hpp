@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace app
 {
 /// The menu loop: the one place that knows which screen is active.
@@ -17,3 +19,4 @@ namespace app
 void menuLoop();
 
 }  // namespace app
+}  // namespace oat

@@ -11,10 +11,12 @@
 /// How many times the UART self-test asks a driver to answer before giving up on it.
 #define UART_CONNECTION_TEST_RETRIES 5
 
+namespace oat
+{
 namespace app
 {
 
-void MountExecutor::attachSteppers(const AxisBank::Steppers &steppers, const core::AxisLimits &limits)
+void MountExecutor::attachSteppers(const AxisBank::Steppers &steppers, const oat::core::AxisLimits &limits)
 {
     _axes.attachSteppers(steppers, limits);
 
@@ -45,7 +47,7 @@ void MountExecutor::attachSensors(const AxisBank::Sensors &sensors)
     || FOCUS_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART
 bool MountExecutor::connectToDriver(const String &driverKind, uint16_t *rmsCurrent)
 {
-    MappedDict<String, ports::IMotorDriver *>::DictEntry_t lookupTable[] = {
+    MappedDict<String, oat::ports::IMotorDriver *>::DictEntry_t lookupTable[] = {
     #if RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART
         {"RA", _axes.raDriver()},
     #endif
@@ -62,9 +64,9 @@ bool MountExecutor::connectToDriver(const String &driverKind, uint16_t *rmsCurre
         {"FOC", _axes.focusDriver()},
     #endif
     };
-    auto driverLookup = MappedDict<String, ports::IMotorDriver *>(lookupTable, types::arraySize(lookupTable));
+    auto driverLookup = MappedDict<String, oat::ports::IMotorDriver *>(lookupTable, oat::types::arraySize(lookupTable));
 
-    ports::IMotorDriver *driver = nullptr;
+    oat::ports::IMotorDriver *driver = nullptr;
     driverLookup.tryGet(driverKind, &driver);
 
     if (driver != nullptr)
@@ -100,7 +102,7 @@ bool MountExecutor::connectToDriver(const String &driverKind, uint16_t *rmsCurre
     #if RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART
 void MountExecutor::testRA_UART_TX()
 {
-    const core::AxisMechanicsConfig mechanics = buildAxisMechanicsConfig();
+    const oat::core::AxisMechanicsConfig mechanics = buildAxisMechanicsConfig();
     //microsteps per driver clock tick (From TMC2209 datasheet: v[Hz] (microstep/s) = VACTUAL[2209] * 0.715Hz)
     const int speed = (mechanics.ra.speed / 2) / 0.715255737f;
     //Duration in ms to move X degrees at half of the max speed
@@ -123,7 +125,7 @@ void MountExecutor::testRA_UART_TX()
     #if DEC_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART
 void MountExecutor::testDEC_UART_TX()
 {
-    const core::AxisMechanicsConfig mechanics = buildAxisMechanicsConfig();
+    const oat::core::AxisMechanicsConfig mechanics = buildAxisMechanicsConfig();
     //microsteps per driver clock tick (From TMC2209 datasheet: v[Hz] (microstep/s) = VACTUAL[2209] * 0.715Hz)
     const int speed = (mechanics.dec.speed / 2) / 0.715255737f;
     //Duration in ms to move X degrees at half of the max speed
@@ -142,7 +144,7 @@ void MountExecutor::testDEC_UART_TX()
     setDecMicrosteps(_config.decGuidingMicrosteps());
 }
 
-void MountExecutor::testUART_vactual(ports::IMotorDriver *driver, int _speed, int _duration)
+void MountExecutor::testUART_vactual(oat::ports::IMotorDriver *driver, int _speed, int _duration)
 {
     driver->VACTUAL(_speed);
     delay(_duration);
@@ -159,3 +161,4 @@ void MountExecutor::testUART_vactual(ports::IMotorDriver *driver, int _speed, in
 #endif
 
 }  // namespace app
+}  // namespace oat

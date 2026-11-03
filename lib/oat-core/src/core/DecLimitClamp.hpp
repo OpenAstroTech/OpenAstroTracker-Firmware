@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace core
 {
 
@@ -20,3 +22,4 @@ struct DecLimitResult {
 DecLimitResult clampDecStepsToLimits(float targetSteps, long lowerLimitSteps, long upperLimitSteps);
 
 }  // namespace core
+}  // namespace oat

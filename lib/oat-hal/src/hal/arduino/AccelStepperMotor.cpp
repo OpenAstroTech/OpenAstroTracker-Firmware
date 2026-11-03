@@ -1,5 +1,7 @@
 #include "hal/arduino/AccelStepperMotor.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -113,3 +115,4 @@ void AccelStepperMotor::disableOutputs()
 }
 
 }  // namespace hal
+}  // namespace oat

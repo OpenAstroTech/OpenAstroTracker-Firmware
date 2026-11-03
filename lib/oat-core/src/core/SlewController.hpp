@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -133,3 +135,4 @@ class SlewController
 };
 
 }  // namespace core
+}  // namespace oat

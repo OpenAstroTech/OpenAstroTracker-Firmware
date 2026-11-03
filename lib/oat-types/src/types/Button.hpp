@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace types
 {
 
@@ -21,3 +23,4 @@ enum class Button : uint8_t
 };
 
 }  // namespace types
+}  // namespace oat

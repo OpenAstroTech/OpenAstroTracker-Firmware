@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace types
 {
 
@@ -11,3 +13,4 @@ enum FocuserDirection
 };
 
 }  // namespace types
+}  // namespace oat

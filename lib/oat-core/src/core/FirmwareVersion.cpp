@@ -1,5 +1,7 @@
 #include "FirmwareVersion.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -52,3 +54,4 @@ int16_t firmwareVersionCode(const char *version)
 }
 
 }  // namespace core
+}  // namespace oat

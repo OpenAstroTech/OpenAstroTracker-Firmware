@@ -14,36 +14,36 @@ POP_NO_WARNINGS
 namespace
 {
 /// The stack's status in the words the status menu and `:GX#` have always shown.
-String wifiStatus(hal::WifiStatus status)
+String wifiStatus(oat::hal::WifiStatus status)
 {
     switch (status)
     {
-        case hal::WifiStatus::Idle:
+        case oat::hal::WifiStatus::Idle:
             return "Idle.";
-        case hal::WifiStatus::NoSsid:
+        case oat::hal::WifiStatus::NoSsid:
             return "No SSID available.";
-        case hal::WifiStatus::ScanCompleted:
+        case oat::hal::WifiStatus::ScanCompleted:
             return "Scan completed.";
-        case hal::WifiStatus::Connected:
+        case oat::hal::WifiStatus::Connected:
             return "Connected!";
-        case hal::WifiStatus::ConnectFailed:
+        case oat::hal::WifiStatus::ConnectFailed:
             return "Connect failed.";
-        case hal::WifiStatus::ConnectionLost:
+        case oat::hal::WifiStatus::ConnectionLost:
             return "Connection Lost.";
-        case hal::WifiStatus::Disconnected:
+        case oat::hal::WifiStatus::Disconnected:
             return "Disconnected.";
     }
     return "Idle.";
 }
 
-String formatIp(hal::IpAddress address)
+String formatIp(oat::hal::IpAddress address)
 {
     return String(address.octets[0]) + "." + String(address.octets[1]) + "." + String(address.octets[2]) + "." + String(address.octets[3]);
 }
 
-hal::IpAddress toIp(uint8_t a, uint8_t b, uint8_t c, uint8_t d)
+oat::hal::IpAddress toIp(uint8_t a, uint8_t b, uint8_t c, uint8_t d)
 {
-    hal::IpAddress address;
+    oat::hal::IpAddress address;
     address.octets[0] = a;
     address.octets[1] = b;
     address.octets[2] = c;
@@ -52,7 +52,7 @@ hal::IpAddress toIp(uint8_t a, uint8_t b, uint8_t c, uint8_t d)
 }
 }  // namespace
 
-WifiControl::WifiControl(hal::IWifiStack &stack, void (*mountTick)()) : _stack(stack)
+WifiControl::WifiControl(oat::hal::IWifiStack &stack, void (*mountTick)()) : _stack(stack)
 {
     _mountTick = mountTick;
 }
@@ -85,7 +85,7 @@ void WifiControl::setup()
             _infraStart = millis();
             break;
         case WIFI_MODE_DISABLED:  // Disabled
-            _stack.setMode(hal::WifiMode::Off);
+            _stack.setMode(oat::hal::WifiMode::Off);
             break;
     }
 }
@@ -106,7 +106,7 @@ void WifiControl::startAccessPointMode()
     LOG(DEBUG_WIFI, "[WIFI]: Starting AP Mode Wifi");
 
     _stack.setHostname(WIFI_HOSTNAME);
-    _stack.setMode(hal::WifiMode::AccessPoint);
+    _stack.setMode(oat::hal::WifiMode::AccessPoint);
     _stack.configureAccessPoint(toIp(192, 168, 1, 1), toIp(192, 168, 1, 1), toIp(255, 255, 255, 0));
     if (!_stack.beginAccessPoint(WIFI_HOSTNAME, WIFI_AP_MODE_WPAKEY))
     {
@@ -194,7 +194,7 @@ void WifiControl::loop()
         {
             _status = _stack.status();
             LOG(DEBUG_WIFI, "[WIFI]: Connected status changed to %s", wifiStatus(_status).c_str());
-            if (_status == hal::WifiStatus::Connected)
+            if (_status == oat::hal::WifiStatus::Connected)
             {
                 establishServers();
                 LOG(DEBUG_WIFI,
@@ -204,7 +204,7 @@ void WifiControl::loop()
                     WIFI_PORT);
             }
         }
-        if (_status != hal::WifiStatus::Connected)
+        if (_status != oat::hal::WifiStatus::Connected)
         {
             infraToAPFailover();
             return;
@@ -222,7 +222,7 @@ void WifiControl::loop()
 
 void WifiControl::infraToAPFailover()
 {
-    if (_infraStart != 0 && _stack.status() != hal::WifiStatus::Connected && _infraStart + _infraWait < millis())
+    if (_infraStart != 0 && _stack.status() != oat::hal::WifiStatus::Connected && _infraStart + _infraWait < millis())
     {
         _stack.disconnect();
         startAccessPointMode();
@@ -256,15 +256,15 @@ void WifiControl::tcpLoop()
 
         // The port and the transport are per-connection, because the accepted socket is a new
         // object every time while the framing state is not.
-        _clientPort      = new adapters::TcpConnectionPort(*_client);
-        _clientTransport = new adapters::SerialTransport<128>(*_clientPort, true);
+        _clientPort      = new oat::adapters::TcpConnectionPort(*_client);
+        _clientTransport = new oat::adapters::SerialTransport<128>(*_clientPort, true);
     }
 
     // Framing, the 0x06 handshake reply and the write-back all live in the transport, so this
     // loop is the same shape as the serial one.
     while (_clientTransport->hasCommand())
     {
-        char buffer[adapters::SerialTransport<128>::kCommandCapacity] = {0};
+        char buffer[oat::adapters::SerialTransport<128>::kCommandCapacity] = {0};
         const size_t length                                           = _clientTransport->readCommand(buffer, sizeof(buffer));
         if (length == 0)
         {

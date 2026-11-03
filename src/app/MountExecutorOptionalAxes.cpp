@@ -3,6 +3,8 @@
 #include "ConfigBuilder.hpp"
 #include "ports/ILogger.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -49,13 +51,13 @@ void MountExecutor::park()
     _coordinator.parking().beginHoming();
     startSlewingToHome();
     applyParkingStatus();
-    publishEvent(types::MountEventType::ParkingStarted);
+    publishEvent(oat::types::MountEventType::ParkingStarted);
 }
 
 /////////////////////////////////
 void MountExecutor::moveBy(int direction, float arcMinutes)
 {
-    const core::AxisMechanicsConfig mechanics = buildAxisMechanicsConfig();
+    const oat::core::AxisMechanicsConfig mechanics = buildAxisMechanicsConfig();
 
     if (kHasAzStepper && direction == AZIMUTH_STEPS)
     {
@@ -101,12 +103,12 @@ void MountExecutor::disableAzAltMotors()
 
     if (!buildDriverConfig().azAlwaysOn && kHasAzStepper)
     {
-        _deps.azEnablePin->write(hal::PinLevel::High);  // Logic HIGH to disable driver
+        _deps.azEnablePin->write(oat::hal::PinLevel::High);  // Logic HIGH to disable driver
     }
 
     if (!buildDriverConfig().altAlwaysOn && kHasAltStepper)
     {
-        _deps.altEnablePin->write(hal::PinLevel::High);  // Logic HIGH to disable driver
+        _deps.altEnablePin->write(oat::hal::PinLevel::High);  // Logic HIGH to disable driver
     }
 }
 
@@ -117,7 +119,7 @@ void MountExecutor::enableAzMotor()
     {
         return;
     }
-    _deps.azEnablePin->write(hal::PinLevel::Low);  // Logic LOW to enable driver
+    _deps.azEnablePin->write(oat::hal::PinLevel::Low);  // Logic LOW to enable driver
     // Let loop() disable the driver again, even if the move turns out to be zero steps
     // (e.g. move to home while already at home), so it never stays powered.
     _coordinator.azAlt().update(true);
@@ -129,7 +131,7 @@ void MountExecutor::enableAltMotor()
     {
         return;
     }
-    _deps.altEnablePin->write(hal::PinLevel::Low);  // Logic LOW to enable driver
+    _deps.altEnablePin->write(oat::hal::PinLevel::Low);  // Logic LOW to enable driver
     // See enableAzMotor()
     _coordinator.azAlt().update(true);
 }
@@ -185,7 +187,7 @@ void MountExecutor::focusMoveBy(long steps)
             _coordinator.focus().position() + steps);
     enableFocusMotor();
     _coordinator.focus().moveBy(steps);
-    publishEvent(types::MountEventType::FocusMoving);
+    publishEvent(oat::types::MountEventType::FocusMoving);
 }
 
 /////////////////////////////////
@@ -209,7 +211,7 @@ void MountExecutor::disableFocusMotor()
 
     if (!buildDriverConfig().focusAlwaysOn && kHasFocusStepper)
     {
-        _deps.focusEnablePin->write(hal::PinLevel::High);  // Logic HIGH to disable driver
+        _deps.focusEnablePin->write(oat::hal::PinLevel::High);  // Logic HIGH to disable driver
     }
 }
 
@@ -217,7 +219,7 @@ void MountExecutor::disableFocusMotor()
 void MountExecutor::enableFocusMotor()
 {
     OAT_LOG(_deps.logger, DEBUG_FOCUS, "[FOCUS]: enableFocusMotor: enabling driver pin.");
-    _deps.focusEnablePin->write(hal::PinLevel::Low);  // Logic LOW to enable driver
+    _deps.focusEnablePin->write(oat::hal::PinLevel::Low);  // Logic LOW to enable driver
 }
 
 /////////////////////////////////
@@ -228,3 +230,4 @@ void MountExecutor::focusStop()
 }
 
 }  // namespace app
+}  // namespace oat

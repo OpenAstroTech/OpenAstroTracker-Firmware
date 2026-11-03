@@ -3,6 +3,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -37,3 +39,4 @@ class ISerialPort
 };
 
 }  // namespace hal
+}  // namespace oat

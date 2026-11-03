@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -58,3 +60,4 @@ class ICharLcd
 };
 
 }  // namespace hal
+}  // namespace oat

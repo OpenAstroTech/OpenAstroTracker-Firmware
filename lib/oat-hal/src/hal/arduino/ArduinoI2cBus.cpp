@@ -1,5 +1,7 @@
 #include "ArduinoI2cBus.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -60,3 +62,4 @@ bool ArduinoI2cBus::readRegisters(uint8_t address, uint8_t reg, uint8_t *data, s
 }
 
 }  // namespace hal
+}  // namespace oat

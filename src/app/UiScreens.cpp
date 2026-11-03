@@ -5,6 +5,8 @@
 #include "app/BoardWiring.hpp"
 #include "app/ConfigBuilder.hpp"
 
+namespace oat
+{
 namespace app
 {
 SlewStatusView slewStatusView;
@@ -35,7 +37,7 @@ CalibrationMenu::Board calibrationBoard()
     #endif
     board.hasLevelSensor = kHasGyro;
 
-    const core::SiteConfig site = buildSiteConfig();
+    const oat::core::SiteConfig site = buildSiteConfig();
     board.polarisRaHours        = site.polarisRaHour;
     board.polarisRaMinutes      = site.polarisRaMinute;
     board.polarisRaSeconds      = site.polarisRaSecond;
@@ -102,3 +104,4 @@ bool serialHostOwnsDisplay()
 }
 
 }  // namespace app
+}  // namespace oat

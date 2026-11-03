@@ -18,6 +18,8 @@ POP_NO_WARNINGS
 #include "ports/IInfoDisplay.hpp"
 #include "AxisBank.hpp"
 
+namespace oat
+{
 namespace app
 {
 class HallSensorHoming;
@@ -37,7 +39,7 @@ class EndSwitch;
 /// them: `scratchBuffer` backs the two `*Text` port methods, and
 /// `_readoutScratch`/`_infoStatusScratch` back the status strings. The rule the ports state —
 /// "valid until the next call to the same method" — is unchanged by the move.
-class MountReadout final : public ports::IMountReadModel, public ports::IInfoDisplaySource
+class MountReadout final : public oat::ports::IMountReadModel, public oat::ports::IInfoDisplaySource
 {
   public:
     /// `checkRALimit()` is the one read this class cannot make for itself: reaching the limit *stops
@@ -59,21 +61,21 @@ class MountReadout final : public ports::IMountReadModel, public ports::IInfoDis
     /// this class reports, it does not own. The two coordinates are mutable references because
     /// `targetRA()`/`targetDEC()` hand the caller a writable target, as they always have.
     MountReadout(AxisBank &axes,
-                 core::MountCoordinator &coordinator,
-                 core::MountRuntimeSettings &settings,
-                 const core::MountConfig &config,
-                 core::SiteTime &siteTime,
-                 types::DayTime &targetRa,
-                 types::Declination &targetDec,
+                 oat::core::MountCoordinator &coordinator,
+                 oat::core::MountRuntimeSettings &settings,
+                 const oat::core::MountConfig &config,
+                 oat::core::SiteTime &siteTime,
+                 oat::types::DayTime &targetRa,
+                 oat::types::Declination &targetDec,
                  float &zeroPosDec,
-                 ports::IClock &clock,
-                 ports::ILogger &logger,
+                 oat::ports::IClock &clock,
+                 oat::ports::ILogger &logger,
                  long &commandsReceived,
                  bool &bootComplete,
                  RaLimitQuery raLimit);
 
-    types::DayTime currentRA() const;
-    types::Declination currentDEC() const;
+    oat::types::DayTime currentRA() const;
+    oat::types::Declination currentDEC() const;
 
     const char *raText(uint8_t type, uint8_t active = 0);
     const char *decText(uint8_t type, uint8_t active = 0);
@@ -87,21 +89,21 @@ class MountReadout final : public ports::IMountReadModel, public ports::IInfoDis
     bool isFindingHome() const;
 
     bool getStepperProgress(int &raPercentage, int &decPercentage);
-    ports::InfoDisplayActivity activity() override;
+    oat::ports::InfoDisplayActivity activity() override;
 
     float getStepsPerDegree(StepperAxis which);
     bool isRunningAZ() const;
     bool isRunningALT() const;
     long getCurrentStepperPosition(StepperAxis which);
     long getCurrentStepperPosition(int direction);
-    types::DayTime calculateLst();
-    types::DayTime calculateHa();
+    oat::types::DayTime calculateLst();
+    oat::types::DayTime calculateHa();
 
     /// The targets are the executor's storage, handed out writable because `:Sr#`/`:Sd#` write them
     /// in place — the port has always exposed them that way.
-    types::DayTime &targetRA();
-    types::Declination &targetDEC();
-    types::DayTime hourAngle();
+    oat::types::DayTime &targetRA();
+    oat::types::Declination &targetDEC();
+    oat::types::DayTime hourAngle();
 
     void calculateStepperPositions(float raCoord, float decCoord, long &raPos, long &decPos);
     void calculateRAandDECSteppers(long &targetRASteps, long &targetDECSteps, long pSolutions[6] = nullptr) const;
@@ -122,10 +124,10 @@ class MountReadout final : public ports::IMountReadModel, public ports::IInfoDis
     void commandReceived() override;
 
     float getTrackedHours() const;
-    const types::DayTime HA() const;
+    const oat::types::DayTime HA() const;
 
     /// `ports::IInfoDisplaySource`: the one frame the status panel draws.
-    void fillInfoDisplayState(ports::InfoDisplayState &state) override;
+    void fillInfoDisplayState(oat::ports::InfoDisplayState &state) override;
 
     /// The status strings. The `String` ones are internal to the class; the `const char *` ones are
     /// the ports, and their storage rule is the one the port documents.
@@ -143,15 +145,15 @@ class MountReadout final : public ports::IMountReadModel, public ports::IInfoDis
     String homingStateText(bool present, const HallSensorHoming *sensor) const;
 
     AxisBank &_axes;
-    core::MountCoordinator &_coordinator;
-    core::MountRuntimeSettings &_settings;
-    const core::MountConfig &_config;
-    core::SiteTime &_siteTime;
-    types::DayTime &_targetRa;
-    types::Declination &_targetDec;
+    oat::core::MountCoordinator &_coordinator;
+    oat::core::MountRuntimeSettings &_settings;
+    const oat::core::MountConfig &_config;
+    oat::core::SiteTime &_siteTime;
+    oat::types::DayTime &_targetRa;
+    oat::types::Declination &_targetDec;
     float &_zeroPosDec;
-    ports::IClock &_clock;
-    ports::ILogger &_logger;
+    oat::ports::IClock &_clock;
+    oat::ports::ILogger &_logger;
     long &_commandsReceived;
     bool &_bootComplete;
     RaLimitQuery _raLimit;
@@ -162,3 +164,4 @@ class MountReadout final : public ports::IMountReadModel, public ports::IInfoDis
 };
 
 }  // namespace app
+}  // namespace oat

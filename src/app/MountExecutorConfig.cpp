@@ -7,6 +7,8 @@
 #include "core/Microsteps.hpp"
 #include "core/PersistentConfig.hpp"
 
+namespace oat
+{
 namespace app
 {
 /////////////////////////////////
@@ -30,8 +32,8 @@ void MountExecutor::readPersistentData()
 {
     // The upgrade check runs before anything is read: it may zero the AZ/ALT home positions,
     // and those are read below. The store always returns valid data, even on a blank EEPROM.
-    const int16_t version                = core::firmwareVersionCode(VERSION);
-    const core::MigrationOutcome outcome = core::applyVersionMigration(*_deps.settings, version);
+    const int16_t version                = oat::core::firmwareVersionCode(VERSION);
+    const oat::core::MigrationOutcome outcome = oat::core::applyVersionMigration(*_deps.settings, version);
 
     if (!outcome.versionChanged)
     {
@@ -46,7 +48,7 @@ void MountExecutor::readPersistentData()
         }
     }
 
-    const core::PersistedSettings stored = core::loadPersistedSettings(*_deps.settings);
+    const oat::core::PersistedSettings stored = oat::core::loadPersistedSettings(*_deps.settings);
 
     _settings.setStepsPerDegree(RA_STEPS, stored.raStepsPerDegree);
     OAT_LOG(_deps.logger, DEBUG_INFO, "[MOUNT]: EEPROM: RA steps/deg is %f", _settings.stepsPerDegree(RA_STEPS));
@@ -73,10 +75,10 @@ void MountExecutor::readPersistentData()
     OAT_LOG(_deps.logger, DEBUG_INFO, "[MOUNT]: EEPROM: Backlash correction is %d", _settings.backlashCorrectionSteps());
 
     _siteTime.setLatitude(stored.latitude);
-    OAT_LOG(_deps.logger, DEBUG_INFO, "[MOUNT]: EEPROM: Latitude is %s", adapters::formatLatitude(_siteTime.latitude()));
+    OAT_LOG(_deps.logger, DEBUG_INFO, "[MOUNT]: EEPROM: Latitude is %s", oat::adapters::formatLatitude(_siteTime.latitude()));
 
     _siteTime.setLongitude(stored.longitude);
-    OAT_LOG(_deps.logger, DEBUG_INFO, "[MOUNT]: EEPROM: Longitude is %s", adapters::formatLongitude(_siteTime.longitude()));
+    OAT_LOG(_deps.logger, DEBUG_INFO, "[MOUNT]: EEPROM: Longitude is %s", oat::adapters::formatLongitude(_siteTime.longitude()));
 
     _siteTime.setLocalUtcOffset(stored.utcOffset);
     OAT_LOG(_deps.logger, DEBUG_INFO, "[MOUNT]: EEPROM: UTC offset is %d", _siteTime.localUtcOffset());
@@ -89,8 +91,8 @@ void MountExecutor::readPersistentData()
     OAT_LOG(_deps.logger, DEBUG_INFO, "[MOUNT]: EEPROM: Roll Offset is %f", _persisted.getRollCalibrationAngle());
 #endif
 
-    const core::LimitConfig limits  = buildLimitConfig();
-    const core::DecLimits decLimits = core::decLimitsFromStored(stored.decLowerLimitDegrees,
+    const oat::core::LimitConfig limits  = buildLimitConfig();
+    const oat::core::DecLimits decLimits = oat::core::decLimitsFromStored(stored.decLowerLimitDegrees,
                                                                 stored.decUpperLimitDegrees,
                                                                 _settings.stepsPerDegree(DEC_STEPS),
                                                                 limits.decLimitDownDegrees,
@@ -167,3 +169,4 @@ float MountExecutor::getSpeed(int direction)
 }
 
 }  // namespace app
+}  // namespace oat

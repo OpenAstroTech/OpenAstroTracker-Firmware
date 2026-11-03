@@ -7,6 +7,8 @@
 #include "ports/IDisplay.hpp"
 #include "ports/IGyro.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -105,9 +107,9 @@ class CalibrationMenu
     void enter();
 
     CalibrationOutcome handleKey(
-        const MenuKeyInput &input, UiPorts &ports, ports::IGyro *gyro, ports::IDisplay &display, bool startupWaitingForRoll);
+        const MenuKeyInput &input, UiPorts &ports, oat::ports::IGyro *gyro, oat::ports::IDisplay &display, bool startupWaitingForRoll);
 
-    void render(UiPorts &ports, ports::IGyro *gyro, ports::IDisplay &display);
+    void render(UiPorts &ports, oat::ports::IGyro *gyro, oat::ports::IDisplay &display);
 
     State state() const
     {
@@ -119,11 +121,11 @@ class CalibrationMenu
 
     /// The shared behaviour of the menu rows: UP/DOWN walk the ring, SELECT opens the entry, RIGHT
     /// leaves the screen.
-    CalibrationOutcome handleHighlightKey(types::Button key, UiPorts &ports, ports::IDisplay &display, CalibrationOutcome outcome);
+    CalibrationOutcome handleHighlightKey(oat::types::Button key, UiPorts &ports, oat::ports::IDisplay &display, CalibrationOutcome outcome);
 
     /// Moves the highlight by `direction` through the entries this board has, refreshing the value
     /// the newly selected entry edits.
-    void moveHighlight(int direction, UiPorts &ports, ports::IDisplay &display);
+    void moveHighlight(int direction, UiPorts &ports, oat::ports::IDisplay &display);
 
     /// The held-arrow editor every numeric entry shares. Returns false when it consumed the arrow.
     bool updateProgressive(long &value, int minimumDelay, const MenuKeyInput &input, UiPorts &ports);
@@ -132,7 +134,7 @@ class CalibrationMenu
     bool updateSpeedCalibration(const MenuKeyInput &input, UiPorts &ports);
 
     /// The polar-alignment step's manual AZ/ALT drive, which acts on the held key.
-    void updatePolarDrive(types::Button held, UiPorts &ports);
+    void updatePolarDrive(oat::types::Button held, UiPorts &ports);
 
     void paintIndicator(char *row, float angle);
 
@@ -162,3 +164,4 @@ class CalibrationMenu
 };
 
 }  // namespace app
+}  // namespace oat

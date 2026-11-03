@@ -8,6 +8,8 @@
 #include "ports/IMountSettings.hpp"
 #include "AxisBank.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -45,11 +47,11 @@ class MountSettings
         }
     };
 
-    MountSettings(core::MountRuntimeSettings &settings,
-                  ports::IMountSettings &store,
+    MountSettings(oat::core::MountRuntimeSettings &settings,
+                  oat::ports::IMountSettings &store,
                   AxisBank &axes,
-                  core::MountCoordinator &coordinator,
-                  ports::ILogger &logger,
+                  oat::core::MountCoordinator &coordinator,
+                  oat::ports::ILogger &logger,
                   TrackingQuery tracking);
 
     /// Zeroes the values this class keeps outside the RAM mirror and the store.
@@ -88,11 +90,11 @@ class MountSettings
     void getDecLimitPositions(float &lowerLimit, float &upperLimit);
 
   private:
-    core::MountRuntimeSettings &_settings;
-    ports::IMountSettings &_store;
+    oat::core::MountRuntimeSettings &_settings;
+    oat::ports::IMountSettings &_store;
     AxisBank &_axes;
-    core::MountCoordinator &_coordinator;
-    ports::ILogger &_logger;
+    oat::core::MountCoordinator &_coordinator;
+    oat::ports::ILogger &_logger;
     TrackingQuery _tracking;
 
 #if USE_GYRO_LEVEL == 1
@@ -102,3 +104,4 @@ class MountSettings
 };
 
 }  // namespace app
+}  // namespace oat

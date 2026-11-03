@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace core
 {
 
@@ -20,3 +22,4 @@ CalendarDate addDays(CalendarDate date, long days);
 CalendarDate localToUtcDate(CalendarDate localDate, long localSecondsOfDay, int utcOffsetHours);
 
 }  // namespace core
+}  // namespace oat

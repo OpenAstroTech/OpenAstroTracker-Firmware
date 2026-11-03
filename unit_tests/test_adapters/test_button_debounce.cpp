@@ -2,8 +2,8 @@
 
 #include "adapters/ButtonDebounce.hpp"
 
-using types::Button;
-using adapters::ButtonDebounce;
+using oat::types::Button;
+using oat::adapters::ButtonDebounce;
 
 TEST(ButtonDebounceTest, StartsOnNoKey)
 {

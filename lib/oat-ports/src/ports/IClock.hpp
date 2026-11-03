@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace ports
 {
 
@@ -26,3 +28,4 @@ class IClock
 };
 
 }  // namespace ports
+}  // namespace oat

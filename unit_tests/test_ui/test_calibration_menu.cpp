@@ -8,17 +8,17 @@
 #include "../test_common/ports_fakes/FakeOptionalAxes.hpp"
 #include "../test_common/ports_fakes/FakeStatusSources.hpp"
 
-using app::CalibrationMenu;
-using app::CalibrationOutcome;
-using app::MenuKeyInput;
-using app::MenuKeyResult;
+using oat::app::CalibrationMenu;
+using oat::app::CalibrationOutcome;
+using oat::app::MenuKeyInput;
+using oat::app::MenuKeyResult;
 using fakes::FakeDisplay;
 using fakes::FakeMountConfiguration;
 using fakes::FakeMountMotion;
 using fakes::FakeMountReadModel;
 using fakes::FakeOptionalAxes;
 using fakes::FakeSiteTime;
-using types::Button;
+using oat::types::Button;
 
 namespace
 {
@@ -33,14 +33,14 @@ MenuKeyInput heldOnly(Button key)
     return MenuKeyInput {Button::None, key};
 }
 
-app::CalibrationMenu::Board plainBoard()
+oat::app::CalibrationMenu::Board plainBoard()
 {
-    return app::CalibrationMenu::Board {};
+    return oat::app::CalibrationMenu::Board {};
 }
 
 /// Everything the screen reads, plus a clock whose reads advance so `UiPorts::delay()` terminates.
 /// A level sensor the test drives.
-class FakeGyro final : public ports::IGyro
+class FakeGyro final : public oat::ports::IGyro
 {
   public:
     bool begin() override
@@ -55,7 +55,7 @@ class FakeGyro final : public ports::IGyro
     {
         return true;
     }
-    ports::GyroAngles angles() override
+    oat::ports::GyroAngles angles() override
     {
         return current;
     }
@@ -64,7 +64,7 @@ class FakeGyro final : public ports::IGyro
         return 21.0F;
     }
 
-    ports::GyroAngles current {0.0F, 0.0F};
+    oat::ports::GyroAngles current {0.0F, 0.0F};
     int beginCalls = 0;
 };
 
@@ -75,7 +75,7 @@ struct Harness {
     FakeOptionalAxes axes;
     FakeMountMotion motion;
     FakeDisplay display;
-    app::UiPorts ports;
+    oat::app::UiPorts ports;
 
     Harness()
     {
@@ -88,7 +88,7 @@ struct Harness {
         ports.scheduler = &scheduler;
     }
 
-    struct Clock final : public ports::IClock {
+    struct Clock final : public oat::ports::IClock {
         uint32_t nowValue = 10000;
         uint32_t now() override
         {
@@ -100,7 +100,7 @@ struct Harness {
         }
     } clock;
 
-    struct Scheduler final : public ports::IScheduler {
+    struct Scheduler final : public oat::ports::IScheduler {
         void yield() override
         {
         }
@@ -329,7 +329,7 @@ TEST(CalibrationMenuTest, ThePolarStepTargetsPolarisAndParksAfterwards)
 {
     CalibrationMenu menu(plainBoard());
     Harness harness;
-    harness.siteTime.siteLatitude = types::Latitude(52.5F);
+    harness.siteTime.siteLatitude = oat::types::Latitude(52.5F);
 
     menu.handleKey(pressed(Button::Select), harness.ports, nullptr, harness.display, false);
     EXPECT_EQ(CalibrationMenu::State::PolarWaitCenter, menu.state());

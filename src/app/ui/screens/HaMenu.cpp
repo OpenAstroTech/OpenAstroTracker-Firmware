@@ -19,6 +19,8 @@ constexpr const char *kSpinner = "*+* ";
 
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 
@@ -30,7 +32,7 @@ void HaMenu::enter(bool hasGps)
     _spinnerPosition = 0;
 }
 
-bool HaMenu::applyFix(ports::IGps &gps, UiPorts &ports)
+bool HaMenu::applyFix(oat::ports::IGps &gps, UiPorts &ports)
 {
     if (!gps.hasLocation())
     {
@@ -38,7 +40,7 @@ bool HaMenu::applyFix(ports::IGps &gps, UiPorts &ports)
         return false;
     }
 
-    const ports::GpsFix fix = gps.fix();
+    const oat::ports::GpsFix fix = gps.fix();
     _satellites             = fix.satellites;
 
     if (!fix.locationValid || (fix.locationAgeMs >= kMaximumFixAgeMs) || (fix.longitude == 0.0))
@@ -46,18 +48,18 @@ bool HaMenu::applyFix(ports::IGps &gps, UiPorts &ports)
         return false;
     }
 
-    types::DayTime utcNow(fix.hour, fix.minute, fix.second);
+    oat::types::DayTime utcNow(fix.hour, fix.minute, fix.second);
     utcNow.addHours(ports.siteTime->getLocalUtcOffset());
     ports.siteTime->setLocalStartTime(utcNow);
     ports.siteTime->setLocalStartDate(fix.year, fix.month, fix.day);
-    ports.siteTime->setLatitude(types::Latitude(static_cast<float>(fix.latitude)));
-    ports.siteTime->setLongitude(types::Longitude(static_cast<float>(fix.longitude)));
+    ports.siteTime->setLatitude(oat::types::Latitude(static_cast<float>(fix.latitude)));
+    ports.siteTime->setLongitude(oat::types::Longitude(static_cast<float>(fix.longitude)));
     return true;
 }
 
 void HaMenu::adjustHourAngle(UiPorts &ports, int direction) const
 {
-    types::DayTime ha(ports.read->hourAngle());
+    oat::types::DayTime ha(ports.read->hourAngle());
     if (_field == 0)
     {
         ha.addHours(direction);
@@ -70,25 +72,25 @@ void HaMenu::adjustHourAngle(UiPorts &ports, int direction) const
 }
 
 MenuKeyResult HaMenu::handleKey(
-    const MenuKeyInput &input, UiPorts &ports, ports::IGps *gps, bool startupWaitingForHa, HaMenuOutcome &outcome)
+    const MenuKeyInput &input, UiPorts &ports, oat::ports::IGps *gps, bool startupWaitingForHa, HaMenuOutcome &outcome)
 {
     if (gps == nullptr)
     {
         // The plain editor: the arrows repeat while held, then a key change ends the repeat.
-        if ((input.held == types::Button::Up) || (input.held == types::Button::Down))
+        if ((input.held == oat::types::Button::Up) || (input.held == oat::types::Button::Down))
         {
-            adjustHourAngle(ports, (input.held == types::Button::Up) ? 1 : -1);
+            adjustHourAngle(ports, (input.held == oat::types::Button::Up) ? 1 : -1);
             ports.delay(static_cast<int>(kRepeatDelayMs));
             return MenuKeyResult::Ignored;
         }
 
         switch (input.edge)
         {
-            case types::Button::Left:
-                _field = static_cast<uint8_t>(types::adjustWrap(_field, 1, 0, 1));
+            case oat::types::Button::Left:
+                _field = static_cast<uint8_t>(oat::types::adjustWrap(_field, 1, 0, 1));
                 return MenuKeyResult::WaitForRelease;
 
-            case types::Button::Select:
+            case oat::types::Button::Select:
                 ports.settings->storeHATime(ports.read->hourAngle());
                 outcome.haStored = true;
                 if (startupWaitingForHa)
@@ -97,7 +99,7 @@ MenuKeyResult HaMenu::handleKey(
                 }
                 return MenuKeyResult::WaitForRelease;
 
-            case types::Button::Right:
+            case oat::types::Button::Right:
                 return startupWaitingForHa ? MenuKeyResult::WaitForRelease : MenuKeyResult::NextScreen;
 
             default:
@@ -128,7 +130,7 @@ MenuKeyResult HaMenu::handleKey(
         }
     }
 
-    if (input.edge == types::Button::None)
+    if (input.edge == oat::types::Button::None)
     {
         return MenuKeyResult::Ignored;
     }
@@ -136,41 +138,41 @@ MenuKeyResult HaMenu::handleKey(
     switch (_state)
     {
         case State::StartingGps:
-            if (input.edge == types::Button::Select)
+            if (input.edge == oat::types::Button::Select)
             {
                 gps->begin();  // start over
             }
-            else if ((input.edge == types::Button::Up) || (input.edge == types::Button::Down))
+            else if ((input.edge == oat::types::Button::Up) || (input.edge == oat::types::Button::Down))
             {
                 _state = State::ShowingSet;
             }
             break;
 
         case State::ShowingSync:
-            if (input.edge == types::Button::Select)
+            if (input.edge == oat::types::Button::Select)
             {
                 _state = State::StartingGps;
                 gps->begin();
             }
-            else if ((input.edge == types::Button::Up) || (input.edge == types::Button::Down))
+            else if ((input.edge == oat::types::Button::Up) || (input.edge == oat::types::Button::Down))
             {
                 _state = State::ShowingSet;
             }
             break;
 
         case State::ShowingSet:
-            if (input.edge == types::Button::Select)
+            if (input.edge == oat::types::Button::Select)
             {
                 _state = State::EnterManually;
             }
-            else if ((input.edge == types::Button::Up) || (input.edge == types::Button::Down))
+            else if ((input.edge == oat::types::Button::Up) || (input.edge == oat::types::Button::Down))
             {
                 _state = State::ShowingSync;
             }
             break;
 
         case State::EnterManually:
-            if (input.edge == types::Button::Select)
+            if (input.edge == oat::types::Button::Select)
             {
                 ports.settings->storeHATime(ports.read->hourAngle());
                 outcome.haStored = true;
@@ -180,17 +182,17 @@ MenuKeyResult HaMenu::handleKey(
                     outcome.resumeStartup = true;
                 }
             }
-            else if (input.edge == types::Button::Up)
+            else if (input.edge == oat::types::Button::Up)
             {
                 adjustHourAngle(ports, 1);
             }
-            else if (input.edge == types::Button::Down)
+            else if (input.edge == oat::types::Button::Down)
             {
                 adjustHourAngle(ports, -1);
             }
-            else if (input.edge == types::Button::Left)
+            else if (input.edge == oat::types::Button::Left)
             {
-                _field = static_cast<uint8_t>(types::adjustWrap(_field, 1, 0, 1));
+                _field = static_cast<uint8_t>(oat::types::adjustWrap(_field, 1, 0, 1));
             }
             break;
 
@@ -198,7 +200,7 @@ MenuKeyResult HaMenu::handleKey(
             break;
     }
 
-    if (input.edge == types::Button::Right)
+    if (input.edge == oat::types::Button::Right)
     {
         // The legacy screen treats RIGHT differently per state: it stops listening when the
         // receiver is still running, and otherwise leaves.
@@ -218,9 +220,9 @@ MenuKeyResult HaMenu::handleKey(
     return MenuKeyResult::WaitForRelease;
 }
 
-void HaMenu::render(ports::IMountReadModel &read, ports::IDisplay &display) const
+void HaMenu::render(oat::ports::IMountReadModel &read, oat::ports::IDisplay &display) const
 {
-    const types::DayTime hourAngle = read.hourAngle();
+    const oat::types::DayTime hourAngle = read.hourAngle();
     char row[20];
 
     switch (_state)
@@ -249,3 +251,4 @@ void HaMenu::render(ports::IMountReadModel &read, ports::IDisplay &display) cons
 }
 
 }  // namespace app
+}  // namespace oat

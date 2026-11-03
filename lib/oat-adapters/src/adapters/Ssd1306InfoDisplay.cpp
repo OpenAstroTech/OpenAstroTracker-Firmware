@@ -45,15 +45,17 @@ float sinLookup(float deg)
 
 }  // namespace
 
+namespace oat
+{
 namespace adapters
 {
 
-Ssd1306InfoDisplay::Ssd1306InfoDisplay(hal::IOledPanel &panel, ports::IClock &clock)
+Ssd1306InfoDisplay::Ssd1306InfoDisplay(oat::hal::IOledPanel &panel, oat::ports::IClock &clock)
     : _panel(panel), _clock(clock), _consoleMode(true), _commLetter(' '), _lastNumCmds(0)
 {
 }
 
-adapters::InfoDisplayScale Ssd1306InfoDisplay::scale() const
+oat::adapters::InfoDisplayScale Ssd1306InfoDisplay::scale() const
 {
     #if defined(OAM) || defined(OAE)
     constexpr float bottomDec = -180.0f;
@@ -85,7 +87,7 @@ void Ssd1306InfoDisplay::setConsoleMode(bool active)
     _consoleMode = active;
 }
 
-void Ssd1306InfoDisplay::render(const ports::InfoDisplayState &state)
+void Ssd1306InfoDisplay::render(const oat::ports::InfoDisplayState &state)
 {
     _panel.clear();
     if (_consoleMode)
@@ -124,11 +126,11 @@ void Ssd1306InfoDisplay::renderConsole()
 // Console-mode header, in the area 0,0 to 127,20: logo on the left, product name on the right.
 void Ssd1306InfoDisplay::drawHeader()
 {
-    _panel.setColor(hal::OledColor::White);
-    _panel.setFont(hal::OledFont::OatLogo);
+    _panel.setColor(oat::hal::OledColor::White);
+    _panel.setFont(oat::hal::OledFont::OatLogo);
     _panel.drawString(0, 0, "!");
 
-    _panel.setFont(hal::OledFont::Bitmap5x7);
+    _panel.setFont(oat::hal::OledFont::Bitmap5x7);
     #ifdef OAE
     _panel.drawString(32, 6, "OpenAstroExplorer");
     #elif defined(OAM)
@@ -141,7 +143,7 @@ void Ssd1306InfoDisplay::drawHeader()
 void Ssd1306InfoDisplay::drawConsole()
 {
     int y = 21;
-    _panel.setFont(hal::OledFont::Bitmap3x5);
+    _panel.setFont(oat::hal::OledFont::Bitmap3x5);
     const int first = _console.firstVisible();
     const int count = _console.visibleCount();
     for (int i = first; i < first + count; i++)
@@ -155,20 +157,20 @@ void Ssd1306InfoDisplay::drawConsole()
     }
 }
 
-void Ssd1306InfoDisplay::drawTime(const char *label, const types::DayTime &time)
+void Ssd1306InfoDisplay::drawTime(const char *label, const oat::types::DayTime &time)
 {
     char achTemp[24];
-    _panel.setColor(hal::OledColor::White);
-    _panel.setFont(hal::OledFont::Bitmap3x5);
+    _panel.setColor(oat::hal::OledColor::White);
+    _panel.setFont(oat::hal::OledFont::Bitmap3x5);
     sprintf(achTemp, "%s%02d:%02d", label, time.getHours(), time.getMinutes());
     _panel.drawString(55, 59, achTemp);
 }
 
-void Ssd1306InfoDisplay::drawIndicators(const ports::InfoDisplayState &state)
+void Ssd1306InfoDisplay::drawIndicators(const oat::ports::InfoDisplayState &state)
 {
     char scratchBuffer[24];
-    _panel.setFont(hal::OledFont::Bitmap5x7);
-    _panel.setColor(hal::OledColor::White);
+    _panel.setFont(oat::hal::OledFont::Bitmap5x7);
+    _panel.setColor(oat::hal::OledColor::White);
 
     drawStepperStates(state);
     // While a slew is in progress the progress bar takes the place of the safe time, version and
@@ -182,9 +184,9 @@ void Ssd1306InfoDisplay::drawIndicators(const ports::InfoDisplayState &state)
         const long timeSecs = _clock.now() / 2000;  // Change every 2 seconds
         const int index     = timeSecs % 5;         // Cycle through the data readouts
 
-        _panel.setFont(hal::OledFont::CommSymbols);
+        _panel.setFont(oat::hal::OledFont::CommSymbols);
         _panel.drawString(11, 59, "L");  // Memory chip icon
-        _panel.setFont(hal::OledFont::Bitmap3x5);
+        _panel.setFont(oat::hal::OledFont::Bitmap3x5);
         const long availMem = freeMemory();
         if (availMem > 999999)
         {
@@ -203,7 +205,7 @@ void Ssd1306InfoDisplay::drawIndicators(const ports::InfoDisplayState &state)
         {
             case 0:
                 {
-                    types::DayTime dt(state.hoursToLimit);
+                    oat::types::DayTime dt(state.hoursToLimit);
                     drawTime("REM ", dt);
                 }
                 break;
@@ -218,7 +220,7 @@ void Ssd1306InfoDisplay::drawIndicators(const ports::InfoDisplayState &state)
                     long msPerDay = 60L * 60 * 24 * 1000;
                     int days      = (int) (now / msPerDay);
                     now -= days * msPerDay;
-                    types::DayTime elapsed(1.0 * now / (1000.0 * 3600.0));
+                    oat::types::DayTime elapsed(1.0 * now / (1000.0 * 3600.0));
                     drawTime("UPT ", elapsed);
                 }
                 break;
@@ -252,15 +254,15 @@ void Ssd1306InfoDisplay::drawIndicators(const ports::InfoDisplayState &state)
 // Two 2-pixel high progress bars in the last four rows of the display.
 void Ssd1306InfoDisplay::drawProgressBar(int percRA, int percDEC)
 {
-    _panel.setColor(hal::OledColor::White);
+    _panel.setColor(oat::hal::OledColor::White);
     _panel.drawVerticalLine(127, 60, 4);
-    _panel.fillRect(0, 60, adapters::progressBarWidth(percRA), 2);
-    _panel.fillRect(0, 62, adapters::progressBarWidth(percDEC), 2);
+    _panel.fillRect(0, 60, oat::adapters::progressBarWidth(percRA), 2);
+    _panel.fillRect(0, 62, oat::adapters::progressBarWidth(percDEC), 2);
 }
 
 void Ssd1306InfoDisplay::drawStepperState(const char *name, bool active, int xoff, int width, int textOffX)
 {
-    _panel.setColor(hal::OledColor::White);
+    _panel.setColor(oat::hal::OledColor::White);
     if (active)
     {
         _panel.fillRect(xoff, 0, width, 11);
@@ -269,14 +271,14 @@ void Ssd1306InfoDisplay::drawStepperState(const char *name, bool active, int xof
     {
         _panel.drawRect(xoff, 0, width, 11);
     }
-    _panel.setColor(hal::OledColor::Inverse);
+    _panel.setColor(oat::hal::OledColor::Inverse);
     _panel.drawString(xoff + 2 + textOffX, 2, name);
 }
 
 // The focuser has no status rectangle: there is no room left in the header row.
-void Ssd1306InfoDisplay::drawStepperStates(const ports::InfoDisplayState &state)
+void Ssd1306InfoDisplay::drawStepperStates(const oat::ports::InfoDisplayState &state)
 {
-    _panel.setFont(hal::OledFont::Bitmap5x7);
+    _panel.setFont(oat::hal::OledFont::Bitmap5x7);
     drawStepperState("RA", state.raRunning, 0, 15);
     drawStepperState("DEC", state.decRunning, 16, 21);
     #if (ALT_STEPPER_TYPE != STEPPER_TYPE_NONE)
@@ -289,11 +291,11 @@ void Ssd1306InfoDisplay::drawStepperStates(const ports::InfoDisplayState &state)
     drawStepperState("TRK", state.trkRunning, 105, 23, 1);
 }
 
-void Ssd1306InfoDisplay::drawCommunicationStatus(const ports::InfoDisplayState &state)
+void Ssd1306InfoDisplay::drawCommunicationStatus(const oat::ports::InfoDisplayState &state)
 {
     if (_commLetter != ' ')
     {
-        _panel.setFont(hal::OledFont::CommSymbols);
+        _panel.setFont(oat::hal::OledFont::CommSymbols);
         _panel.drawString(1, 59, String(_commLetter).c_str());
         _commLetter++;
         if (_commLetter == 'G')  // Past the last communication animation frame (F)
@@ -352,12 +354,12 @@ void Ssd1306InfoDisplay::drawCoordinate(int x, int y, const char *coord)
         n++;
     }
     *n = 0;
-    _panel.setFont(hal::OledFont::Bitmap7x15);
-    _panel.setColor(hal::OledColor::White);
+    _panel.setFont(oat::hal::OledFont::Bitmap7x15);
+    _panel.setColor(oat::hal::OledColor::White);
     _panel.drawString(x, y, achCoord);
 }
 
-void Ssd1306InfoDisplay::drawCoordinates(const ports::InfoDisplayState &state)
+void Ssd1306InfoDisplay::drawCoordinates(const oat::ports::InfoDisplayState &state)
 {
     drawCoordinate(8, 24, state.raText);
     drawCoordinate(0, 42, state.decText);
@@ -365,19 +367,19 @@ void Ssd1306InfoDisplay::drawCoordinates(const ports::InfoDisplayState &state)
 
 int Ssd1306InfoDisplay::xRAPixel(float ra) const
 {
-    return adapters::xRAPixel(scale(), ra);
+    return oat::adapters::xRAPixel(scale(), ra);
 }
 
 int Ssd1306InfoDisplay::yDECPixel(float dec) const
 {
-    return adapters::yDECPixel(scale(), dec);
+    return oat::adapters::yDECPixel(scale(), dec);
 }
 
-void Ssd1306InfoDisplay::drawMountPosition(const ports::InfoDisplayState &state)
+void Ssd1306InfoDisplay::drawMountPosition(const oat::ports::InfoDisplayState &state)
 {
-    const adapters::InfoDisplayScale g = scale();
-    _panel.setColor(hal::OledColor::White);
-    _panel.setFont(hal::OledFont::Bitmap3x5);
+    const oat::adapters::InfoDisplayScale g = scale();
+    _panel.setColor(oat::hal::OledColor::White);
+    _panel.setFont(oat::hal::OledFont::Bitmap3x5);
 
     // DEC tick marks
     for (int p = g.topEdgeMount; p <= g.topEdgeMount + g.decSize; p += 2)
@@ -404,7 +406,7 @@ void Ssd1306InfoDisplay::drawMountPosition(const ports::InfoDisplayState &state)
     _panel.drawString(g.decScalePos + 3, yDECPixel(180.0f) - 2, "180");
 
     // DEC position marker
-    const int yMark = yDECPixel(adapters::markerDecDegrees(state.decSteps, state.decStepsPerDegree));
+    const int yMark = yDECPixel(oat::adapters::markerDecDegrees(state.decSteps, state.decStepsPerDegree));
     _panel.setPixel(g.decScalePos - 2, yMark);
     _panel.drawVerticalLine(g.decScalePos - 3, yMark - 1, 3);
     _panel.drawVerticalLine(g.decScalePos - 4, yMark - 2, 5);
@@ -431,16 +433,16 @@ void Ssd1306InfoDisplay::drawMountPosition(const ports::InfoDisplayState &state)
 
     // RA position marker
     const int xMark = xRAPixel(
-        adapters::markerRaHours(state.trkSteps, state.raSteps, state.raStepsPerDegree, RA_TRACKING_MICROSTEPPING, RA_SLEW_MICROSTEPPING));
+        oat::adapters::markerRaHours(state.trkSteps, state.raSteps, state.raStepsPerDegree, RA_TRACKING_MICROSTEPPING, RA_SLEW_MICROSTEPPING));
     _panel.setPixel(xMark, g.raScalePos - 2);
     _panel.drawHorizontalLine(xMark - 1, g.raScalePos - 3, 3);
     _panel.drawHorizontalLine(xMark - 2, g.raScalePos - 4, 5);
 }
 
-void Ssd1306InfoDisplay::drawStatus(const ports::InfoDisplayState &state)
+void Ssd1306InfoDisplay::drawStatus(const oat::ports::InfoDisplayState &state)
 {
-    _panel.setColor(hal::OledColor::White);
-    _panel.setFont(hal::OledFont::Bitmap5x7);
+    _panel.setColor(oat::hal::OledColor::White);
+    _panel.setFont(oat::hal::OledFont::Bitmap5x7);
     String text = (state.statusText != nullptr) ? state.statusText : "";
     text.toUpperCase();
     _panel.drawString(4, 14, text.c_str());
@@ -452,5 +454,6 @@ void Ssd1306InfoDisplay::drawStatus(const ports::InfoDisplayState &state)
 }
 
 }  // namespace adapters
+}  // namespace oat
 
 #endif

@@ -13,6 +13,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+namespace oat
+{
 namespace adapters
 {
 namespace meade
@@ -400,3 +402,4 @@ void handleMeadeExtra(MeadeResponse &r, const char *suffix, IMeadeExtraHandlers 
 
 }  // namespace meade
 }  // namespace adapters
+}  // namespace oat

@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -44,3 +46,4 @@ class IGpioPin
 };
 
 }  // namespace hal
+}  // namespace oat

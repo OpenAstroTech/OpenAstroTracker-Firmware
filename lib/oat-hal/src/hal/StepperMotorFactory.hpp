@@ -4,6 +4,8 @@
 
 #include "IStepperMotor.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -30,3 +32,4 @@ enum class AxisRole
 IStepperMotor *makeAxisMotor(AxisRole role, uint8_t pin1, uint8_t pin2);
 
 }  // namespace hal
+}  // namespace oat

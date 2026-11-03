@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace ports
 {
 
@@ -20,3 +22,4 @@ class IEndSwitch
 };
 
 }  // namespace ports
+}  // namespace oat

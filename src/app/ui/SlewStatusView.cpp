@@ -17,22 +17,24 @@ constexpr uint8_t kRowCapacity = 40;
 /// A move counts as planned once it is longer than a thousandth of a step — the legacy threshold.
 constexpr float kPlannedMoveEpsilon = 0.001F;
 
-bool hasRaMove(ports::IMountReadModel &read)
+bool hasRaMove(oat::ports::IMountReadModel &read)
 {
     return fabsf(read.plannedRaSteps()) > kPlannedMoveEpsilon;
 }
 
-bool hasDecMove(ports::IMountReadModel &read)
+bool hasDecMove(oat::ports::IMountReadModel &read)
 {
     return fabsf(read.plannedDecSteps()) > kPlannedMoveEpsilon;
 }
 
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 
-void SlewStatusView::render(ports::IMountReadModel &read, bool serialActive, ports::IDisplay &display)
+void SlewStatusView::render(oat::ports::IMountReadModel &read, bool serialActive, oat::ports::IDisplay &display)
 {
     // The percentages the mount already computes for the progress bar; asking twice would be two
     // more axis reads for the same answer.
@@ -79,7 +81,7 @@ void SlewStatusView::render(ports::IMountReadModel &read, bool serialActive, por
     display.writeLine(1, row);
 }
 
-void SlewStatusView::renderThrottled(ports::IMountReadModel &read, bool serialActive, unsigned long now, ports::IDisplay &display)
+void SlewStatusView::renderThrottled(oat::ports::IMountReadModel &read, bool serialActive, unsigned long now, oat::ports::IDisplay &display)
 {
     if ((now - _lastUpdate) > kUpdateInterval)
     {
@@ -89,3 +91,4 @@ void SlewStatusView::renderThrottled(ports::IMountReadModel &read, bool serialAc
 }
 
 }  // namespace app
+}  // namespace oat

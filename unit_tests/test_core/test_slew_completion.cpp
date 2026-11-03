@@ -2,10 +2,10 @@
 
 #include "core/SlewCompletion.hpp"
 
-using core::ArrivalFacts;
-using core::CompletionPlan;
-using core::SlewCompletion;
-using core::SlewIntent;
+using oat::core::ArrivalFacts;
+using oat::core::CompletionPlan;
+using oat::core::SlewCompletion;
+using oat::core::SlewIntent;
 
 namespace
 {
@@ -114,10 +114,10 @@ TEST(SlewCompletionTest, TheParkLegIsANoOpOnlyAfterItsTargetsAreProgrammed)
 {
     // The decision cannot be made from the pre-move distances (both are zero when the
     // axes are stopped), which is why it is a separate question about the post-move ones.
-    EXPECT_TRUE(core::SlewCompletion::parkLegIsNoOp(0, 0));
-    EXPECT_FALSE(core::SlewCompletion::parkLegIsNoOp(1, 0));
-    EXPECT_FALSE(core::SlewCompletion::parkLegIsNoOp(0, -1));
-    EXPECT_FALSE(core::SlewCompletion::parkLegIsNoOp(500, 500));
+    EXPECT_TRUE(oat::core::SlewCompletion::parkLegIsNoOp(0, 0));
+    EXPECT_FALSE(oat::core::SlewCompletion::parkLegIsNoOp(1, 0));
+    EXPECT_FALSE(oat::core::SlewCompletion::parkLegIsNoOp(0, -1));
+    EXPECT_FALSE(oat::core::SlewCompletion::parkLegIsNoOp(500, 500));
 }
 
 TEST(SlewCompletionTest, SecondParkLegCompletesThePark)

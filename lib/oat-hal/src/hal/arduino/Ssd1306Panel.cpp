@@ -2,6 +2,8 @@
 
 #if (INFO_DISPLAY_TYPE == INFO_DISPLAY_TYPE_I2C_SSD1306_128x64)
 
+namespace oat
+{
 namespace hal
 {
 
@@ -149,5 +151,6 @@ void Ssd1306Panel::fillRect(int16_t x, int16_t y, int16_t width, int16_t height)
 }
 
 }  // namespace hal
+}  // namespace oat
 
 #endif

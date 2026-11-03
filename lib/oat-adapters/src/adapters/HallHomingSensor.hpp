@@ -3,6 +3,8 @@
 #include "hal/IGpioPin.hpp"
 #include "ports/IHomingSensor.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -10,10 +12,10 @@ namespace adapters
 ///
 /// Like `GpioEndSwitch`, the wired polarity is an adapter detail: the homing controller only ever
 /// asks "does the sensor see the magnet".
-class HallHomingSensor final : public ports::IHomingSensor
+class HallHomingSensor final : public oat::ports::IHomingSensor
 {
   public:
-    HallHomingSensor(hal::IGpioPin &pin, hal::PinLevel activeLevel) : _pin(pin), _activeLevel(activeLevel)
+    HallHomingSensor(oat::hal::IGpioPin &pin, oat::hal::PinLevel activeLevel) : _pin(pin), _activeLevel(activeLevel)
     {
     }
 
@@ -23,8 +25,9 @@ class HallHomingSensor final : public ports::IHomingSensor
     }
 
   private:
-    hal::IGpioPin &_pin;
-    hal::PinLevel _activeLevel;
+    oat::hal::IGpioPin &_pin;
+    oat::hal::PinLevel _activeLevel;
 };
 
 }  // namespace adapters
+}  // namespace oat

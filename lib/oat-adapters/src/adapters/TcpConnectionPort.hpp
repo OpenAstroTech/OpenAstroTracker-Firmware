@@ -3,6 +3,8 @@
 #include "hal/ISerialPort.hpp"
 #include "hal/IWifiStack.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -11,10 +13,10 @@ namespace adapters
 /// The Wi-Fi command path frames exactly the same bytes as the serial one, so it reuses
 /// `adapters::SerialTransport`; all it needs is a byte port. That is this class: no framing, no
 /// buffering, no protocol.
-class TcpConnectionPort final : public hal::ISerialPort
+class TcpConnectionPort final : public oat::hal::ISerialPort
 {
   public:
-    explicit TcpConnectionPort(hal::ITcpConnection &connection);
+    explicit TcpConnectionPort(oat::hal::ITcpConnection &connection);
 
     int available() override;
 
@@ -30,7 +32,8 @@ class TcpConnectionPort final : public hal::ISerialPort
     void flush() override;
 
   private:
-    hal::ITcpConnection &_connection;
+    oat::hal::ITcpConnection &_connection;
 };
 
 }  // namespace adapters
+}  // namespace oat

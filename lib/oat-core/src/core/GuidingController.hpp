@@ -4,6 +4,8 @@
 
 #include "ports/IClock.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -44,7 +46,7 @@ struct DecPulse {
 class GuidingController
 {
   public:
-    explicit GuidingController(ports::IClock *clock) : _clock(clock)
+    explicit GuidingController(oat::ports::IClock *clock) : _clock(clock)
     {
     }
 
@@ -133,9 +135,10 @@ class GuidingController
         return (deadline != 0) && ((int32_t) (_clock->now() - deadline) > 0);
     }
 
-    ports::IClock *_clock;
+    oat::ports::IClock *_clock;
     uint32_t _raDeadline  = 0;
     uint32_t _decDeadline = 0;
 };
 
 }  // namespace core
+}  // namespace oat

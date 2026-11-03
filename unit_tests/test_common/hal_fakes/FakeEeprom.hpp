@@ -12,7 +12,7 @@ namespace fakes
 
 /// In-memory EEPROM. Cells start erased (0xFF) and `commit()` is counted so a test
 /// can tell a buffered write from a durable one.
-class FakeEeprom final : public hal::IEeprom
+class FakeEeprom final : public oat::hal::IEeprom
 {
   public:
     explicit FakeEeprom(size_t size = 4096) : _cells(size, 0xFF)

@@ -7,6 +7,8 @@
 #include "hal/CriticalSection.hpp"
 #include "../libs/MappedDict/MappedDict.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -15,24 +17,24 @@ namespace app
 // getHomingState
 //
 /////////////////////////////////
-String HallSensorHoming::getHomingState(core::HomingState state) const
+String HallSensorHoming::getHomingState(oat::core::HomingState state) const
 {
-    MappedDict<core::HomingState, String>::DictEntry_t lookupTable[] = {
-        {core::HomingState::MoveOff, F("MOVE_OFF")},
-        {core::HomingState::MovingOff, F("MOVING_OFF")},
-        {core::HomingState::StopAtTime, F("STOP_AT_TIME")},
-        {core::HomingState::WaitForStop, F("WAIT_FOR_STOP")},
-        {core::HomingState::StartFindStart, F("START_FIND_START")},
-        {core::HomingState::FindingStart, F("FINDING_START")},
-        {core::HomingState::FindingStartReverse, F("FINDING_START_REVERSE")},
-        {core::HomingState::FindingEnd, F("FINDING_END")},
-        {core::HomingState::RangeFound, F("RANGE_FOUND")},
-        {core::HomingState::Failed, F("FAILED")},
-        {core::HomingState::Successful, F("SUCCESSFUL")},
-        {core::HomingState::NotActive, F("NOT_ACTIVE")},
+    MappedDict<oat::core::HomingState, String>::DictEntry_t lookupTable[] = {
+        {oat::core::HomingState::MoveOff, F("MOVE_OFF")},
+        {oat::core::HomingState::MovingOff, F("MOVING_OFF")},
+        {oat::core::HomingState::StopAtTime, F("STOP_AT_TIME")},
+        {oat::core::HomingState::WaitForStop, F("WAIT_FOR_STOP")},
+        {oat::core::HomingState::StartFindStart, F("START_FIND_START")},
+        {oat::core::HomingState::FindingStart, F("FINDING_START")},
+        {oat::core::HomingState::FindingStartReverse, F("FINDING_START_REVERSE")},
+        {oat::core::HomingState::FindingEnd, F("FINDING_END")},
+        {oat::core::HomingState::RangeFound, F("RANGE_FOUND")},
+        {oat::core::HomingState::Failed, F("FAILED")},
+        {oat::core::HomingState::Successful, F("SUCCESSFUL")},
+        {oat::core::HomingState::NotActive, F("NOT_ACTIVE")},
     };
 
-    auto strLookup = MappedDict<core::HomingState, String>(lookupTable, types::arraySize(lookupTable));
+    auto strLookup = MappedDict<oat::core::HomingState, String>(lookupTable, oat::types::arraySize(lookupTable));
     String rtnStr;
     if (strLookup.tryGet(state, &rtnStr))
     {
@@ -46,7 +48,7 @@ String HallSensorHoming::getHomingState(core::HomingState state) const
 // getHomingState
 //
 /////////////////////////////////
-core::HomingState HallSensorHoming::getHomingState() const
+oat::core::HomingState HallSensorHoming::getHomingState() const
 {
     return _controller.state();
 }
@@ -56,23 +58,23 @@ core::HomingState HallSensorHoming::getHomingState() const
 // getLastResult
 //
 /////////////////////////////////
-core::HomingResult HallSensorHoming::homingResult() const
+oat::core::HomingResult HallSensorHoming::homingResult() const
 {
     return _controller.result();
 }
 
 String HallSensorHoming::getLastResult() const
 {
-    MappedDict<core::HomingResult, String>::DictEntry_t lookupTable[] = {
-        {core::HomingResult::Succeeded, F("SUCCEEDED")},
-        {core::HomingResult::NeverRun, F("NEVER RUN")},
-        {core::HomingResult::InProgress, F("IN PROGRESS")},
-        {core::HomingResult::CantMoveOffSensor, F("CANT MOVE OFF SENSOR")},
-        {core::HomingResult::CantFindSensorOnReverse, F("CANT FIND SENSOR ON REVERSE")},
-        {core::HomingResult::CantFindSensorEnd, F("CANT FIND SENSOR END")},
+    MappedDict<oat::core::HomingResult, String>::DictEntry_t lookupTable[] = {
+        {oat::core::HomingResult::Succeeded, F("SUCCEEDED")},
+        {oat::core::HomingResult::NeverRun, F("NEVER RUN")},
+        {oat::core::HomingResult::InProgress, F("IN PROGRESS")},
+        {oat::core::HomingResult::CantMoveOffSensor, F("CANT MOVE OFF SENSOR")},
+        {oat::core::HomingResult::CantFindSensorOnReverse, F("CANT FIND SENSOR ON REVERSE")},
+        {oat::core::HomingResult::CantFindSensorEnd, F("CANT FIND SENSOR END")},
     };
 
-    auto strLookup = MappedDict<core::HomingResult, String>(lookupTable, types::arraySize(lookupTable));
+    auto strLookup = MappedDict<oat::core::HomingResult, String>(lookupTable, oat::types::arraySize(lookupTable));
     String rtnStr;
     if (strLookup.tryGet(_controller.result(), &rtnStr))
     {
@@ -86,7 +88,7 @@ String HallSensorHoming::getLastResult() const
 // CTOR
 //
 /////////////////////////////////
-HallSensorHoming::HallSensorHoming(app::UiPorts &ports, core::MountState &state, StepperAxis axis, ports::IHomingSensor &sensor)
+HallSensorHoming::HallSensorHoming(oat::app::UiPorts &ports, oat::core::MountState &state, StepperAxis axis, oat::ports::IHomingSensor &sensor)
     : _ui(ports), _state(state), _axis(axis), _sensor(sensor), _savedRate(0), _wasTracking(ports.motion->isSlewingTRK())
 {
     // `_wasTracking` is re-read at the start of every run; see findHomeByHallSensor(), because one
@@ -100,13 +102,13 @@ HallSensorHoming::HallSensorHoming(app::UiPorts &ports, core::MountState &state,
 /////////////////////////////////
 void HallSensorHoming::setStatus(uint16_t bits)
 {
-    const hal::CriticalSection lock;
+    const oat::hal::CriticalSection lock;
     _state.set(bits);
 }
 
 void HallSensorHoming::clearStatus(uint16_t bits)
 {
-    const hal::CriticalSection lock;
+    const oat::hal::CriticalSection lock;
     _state.clear(bits);
 }
 
@@ -157,26 +159,26 @@ bool HallSensorHoming::findHomeByHallSensor(int initialDirection, int searchDist
 /////////////////////////////////
 void HallSensorHoming::processHomingProgress()
 {
-    const core::HomingState previous = _controller.state();
-    const core::HomingStep step      = _controller.update(
+    const oat::core::HomingState previous = _controller.state();
+    const oat::core::HomingStep step      = _controller.update(
         sensorIsActive(), _ui.read->isAxisRunning(_axis), _ui.read->getCurrentStepperPosition(_axis), _ui.clock->now());
 
     logTransition(previous, step);
 
     switch (step.action)
     {
-        case core::HomingAction::None:
+        case oat::core::HomingAction::None:
             break;
 
-        case core::HomingAction::MoveBy:
+        case oat::core::HomingAction::MoveBy:
             _ui.motion->moveStepperBy(_axis, step.steps);
             break;
 
-        case core::HomingAction::StopAxis:
+        case oat::core::HomingAction::StopAxis:
             _ui.motion->stopSlewing(_axis);
             break;
 
-        case core::HomingAction::Succeeded:
+        case oat::core::HomingAction::Succeeded:
             _ui.motion->setHome(false);
             _ui.config->setSlewRate(_savedRate);
             clearStatus(STATUS_FINDING_HOME);
@@ -186,7 +188,7 @@ void HallSensorHoming::processHomingProgress()
             }
             break;
 
-        case core::HomingAction::Failed:
+        case oat::core::HomingAction::Failed:
             _ui.config->setSlewRate(_savedRate);
             clearStatus(STATUS_FINDING_HOME);
             setStatus(STATUS_SLEWING | STATUS_SLEWING_TO_TARGET);
@@ -212,9 +214,9 @@ bool HallSensorHoming::sensorIsActive() const
 
 /// One line per state change, carrying the action that change produced. The state names
 /// and the move distances are the ones the previous per-state logging printed.
-void HallSensorHoming::logTransition(core::HomingState previous, const core::HomingStep &step)
+void HallSensorHoming::logTransition(oat::core::HomingState previous, const oat::core::HomingStep &step)
 {
-    const core::HomingState current = _controller.state();
+    const oat::core::HomingState current = _controller.state();
     if (current == previous)
     {
         return;
@@ -224,24 +226,25 @@ void HallSensorHoming::logTransition(core::HomingState previous, const core::Hom
 
     switch (step.action)
     {
-        case core::HomingAction::MoveBy:
+        case oat::core::HomingAction::MoveBy:
             LOG(DEBUG_STEPPERS, "[HOMING]: moving by %l steps", step.steps);
             break;
-        case core::HomingAction::StopAxis:
+        case oat::core::HomingAction::StopAxis:
             LOG(DEBUG_STEPPERS, "[HOMING]: stopping axis");
             break;
-        case core::HomingAction::Succeeded:
+        case oat::core::HomingAction::Succeeded:
             LOG(DEBUG_STEPPERS,
                 "[HOMING]: homed, sensor range [%l, %l]",
                 _controller.sensorStartPosition(),
                 _controller.sensorEndPosition());
             break;
-        case core::HomingAction::Failed:
+        case oat::core::HomingAction::Failed:
             LOG(DEBUG_STEPPERS, "[HOMING]: failed (%s), returning to %l", getLastResult().c_str(), _controller.startPosition());
             break;
-        case core::HomingAction::None:
+        case oat::core::HomingAction::None:
             break;
     }
 }
 
 }  // namespace app
+}  // namespace oat

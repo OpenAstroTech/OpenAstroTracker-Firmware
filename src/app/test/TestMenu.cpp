@@ -253,7 +253,7 @@ String getComponent(const String &comp)
         {F("ENDSW_DEC"), F("End switches on DEC")},
         {F("ENDSW_RA_DEC"), F("End switches on RA and DEC")},
     };
-    auto driverLookup = MappedDict<String, String>(lookupTable, types::arraySize(lookupTable));
+    auto driverLookup = MappedDict<String, String>(lookupTable, oat::types::arraySize(lookupTable));
 
     String rtn;
     if (driverLookup.tryGet(comp, &rtn))
@@ -290,7 +290,7 @@ void printStepperInfo(StepperAxis axis, String info)
         Serial.print(*stp);
         Serial.println(F(" steps/revolution"));
     }
-    const core::MountConfig motion = app::buildMountConfig();
+    const oat::core::MountConfig motion = oat::app::buildMountConfig();
 
     Serial.print(F("    Slew Microsteps: "));
     Serial.println(axis == RA_STEPS ? motion.raSlewMicrosteps : motion.decSlewMicrosteps);

@@ -2,6 +2,8 @@
 
 #include <stddef.h>
 
+namespace oat
+{
 namespace types
 {
 
@@ -130,3 +132,4 @@ inline float clamp(float value, float minimum, float maximum)
 }
 
 }  // namespace types
+}  // namespace oat

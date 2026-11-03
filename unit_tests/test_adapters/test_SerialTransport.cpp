@@ -5,13 +5,13 @@
 #include "../test_common/hal_fakes/FakeSerialPort.hpp"
 #include "adapters/SerialTransport.hpp"
 
-using SerialTransport = adapters::SerialTransport<>;
+using SerialTransport = oat::adapters::SerialTransport<>;
 using fakes::FakeSerialPort;
 
 namespace
 {
 /// Reads one command into a caller-sized buffer, or returns "<none>" when there is none.
-std::string nextCommand(ports::ITransport &transport, size_t capacity = 32)
+std::string nextCommand(oat::ports::ITransport &transport, size_t capacity = 32)
 {
     char buffer[32] = {0};
     if (!transport.hasCommand())

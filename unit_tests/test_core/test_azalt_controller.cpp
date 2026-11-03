@@ -2,8 +2,8 @@
 
 #include "core/AzAltController.hpp"
 
-using core::AzAltController;
-using core::AzAltUpdate;
+using oat::core::AzAltController;
+using oat::core::AzAltUpdate;
 
 TEST(AzAltControllerTest, StartsIdle)
 {

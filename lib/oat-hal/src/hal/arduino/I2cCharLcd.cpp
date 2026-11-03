@@ -17,6 +17,8 @@ constexpr uint8_t kBacklightOff = 0x0;
 
 }  // namespace
 
+namespace oat
+{
 namespace hal
 {
 
@@ -82,5 +84,6 @@ uint8_t I2cCharLcd::readExpanderButtons()
 }
 
 }  // namespace hal
+}  // namespace oat
 
 #endif

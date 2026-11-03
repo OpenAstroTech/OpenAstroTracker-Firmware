@@ -1,5 +1,7 @@
 #include "SlewStart.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -35,3 +37,4 @@ long homeRaTargetSteps(long trackingPositionSteps, uint16_t raSlewMicrosteps, ui
 }
 
 }  // namespace core
+}  // namespace oat

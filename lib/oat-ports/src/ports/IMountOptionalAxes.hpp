@@ -3,6 +3,8 @@
 #include "IMountConfiguration.hpp"
 #include "types/FocuserDirection.hpp"
 
+namespace oat
+{
 namespace ports
 {
 /// The axes a board may not have: the focuser and the AZ/ALT pair.
@@ -39,7 +41,7 @@ class IMountOptionalAxes : public IMountConfiguration
     virtual float getFocusSpeed() const = 0;
 
     /// Starts moving continuously in `direction` at the selected rate. `focusStop()` ends it.
-    virtual void focusContinuousMove(types::FocuserDirection direction) = 0;
+    virtual void focusContinuousMove(oat::types::FocuserDirection direction) = 0;
 
     /// Stops the focuser wherever it is.
     virtual void focusStop() = 0;
@@ -65,3 +67,4 @@ class IMountOptionalAxes : public IMountConfiguration
 };
 
 }  // namespace ports
+}  // namespace oat

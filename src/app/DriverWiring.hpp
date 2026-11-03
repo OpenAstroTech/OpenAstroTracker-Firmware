@@ -3,6 +3,8 @@
 #include "Configuration.hpp"
 #include "MountExecutor.hpp"
 
+namespace oat
+{
 namespace app
 {
 /// Builds this board's TMC2209 UART drivers and programs their registers.
@@ -11,7 +13,7 @@ namespace app
 /// seeding), so this is composition-root knowledge, not domain behaviour. The executor receives the
 /// finished drivers through `attachDrivers()` and only ever talks to them through
 /// `ports::IMotorDriver`.
-void attachDrivers(app::MountExecutor &mount);
+void attachDrivers(oat::app::MountExecutor &mount);
 
 /// The axes whose enable, microstep-select, DIAG and hardware-UART pins `setup()` brings up.
 /// Named after the axis, not its abbreviation: `DEC` is a macro in Arduino's `Print.h`.
@@ -34,3 +36,4 @@ enum class DriverAxis
 void initDriverPins(DriverAxis axis);
 
 }  // namespace app
+}  // namespace oat

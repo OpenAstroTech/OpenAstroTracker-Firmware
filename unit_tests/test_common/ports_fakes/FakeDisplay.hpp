@@ -9,7 +9,7 @@ namespace fakes
 {
 
 /// A `ports::IDisplay` that records the rows a screen writes.
-class FakeDisplay final : public ports::IDisplay
+class FakeDisplay final : public oat::ports::IDisplay
 {
   public:
     static constexpr uint8_t kMaxColumns = 24;

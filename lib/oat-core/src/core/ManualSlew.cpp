@@ -1,5 +1,7 @@
 #include "ManualSlew.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -64,3 +66,4 @@ ManualSlewTargets manualSlewTargets(uint8_t direction, const ManualSlewFacts &fa
 }
 
 }  // namespace core
+}  // namespace oat

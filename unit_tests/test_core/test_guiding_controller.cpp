@@ -10,20 +10,20 @@ constexpr float kSiderealDegreesPerHour = 14.95904348958f;
 constexpr float kRaStepsPerDegree       = 360.0f;
 constexpr float kDecStepsPerDegree      = 360.0f;
 
-core::GuideAxisGeometry raGeometry()
+oat::core::GuideAxisGeometry raGeometry()
 {
-    return core::GuideAxisGeometry {kRaStepsPerDegree, 256, 8, 1.5f};
+    return oat::core::GuideAxisGeometry {kRaStepsPerDegree, 256, 8, 1.5f};
 }
 
-core::GuideAxisGeometry decGeometry()
+oat::core::GuideAxisGeometry decGeometry()
 {
-    return core::GuideAxisGeometry {kDecStepsPerDegree, 256, 8, 0.5f};
+    return oat::core::GuideAxisGeometry {kDecStepsPerDegree, 256, 8, 0.5f};
 }
 }  // namespace
 
 TEST(GuidingControllerTest, RaPulseBaseSpeedUsesSiderealRateAndMicrostepRatio)
 {
-    const core::RaPulse pulse = core::GuidingController::raPulse(true, raGeometry(), kSiderealDegreesPerHour, 1.0f);
+    const oat::core::RaPulse pulse = oat::core::GuidingController::raPulse(true, raGeometry(), kSiderealDegreesPerHour, 1.0f);
 
     const float expected = kRaStepsPerDegree * (1.0 * 256 / 8) * kSiderealDegreesPerHour / 3600.0f;
     EXPECT_FLOAT_EQ(expected, pulse.baseSpeed);
@@ -31,7 +31,7 @@ TEST(GuidingControllerTest, RaPulseBaseSpeedUsesSiderealRateAndMicrostepRatio)
 
 TEST(GuidingControllerTest, WestPulseIsFasterThanSidereal)
 {
-    const core::RaPulse pulse = core::GuidingController::raPulse(true, raGeometry(), kSiderealDegreesPerHour, 1.0f);
+    const oat::core::RaPulse pulse = oat::core::GuidingController::raPulse(true, raGeometry(), kSiderealDegreesPerHour, 1.0f);
 
     EXPECT_FLOAT_EQ(pulse.adjustedSpeed * 1.5f, pulse.targetSpeed);
     EXPECT_GT(pulse.targetSpeed, pulse.adjustedSpeed);
@@ -39,7 +39,7 @@ TEST(GuidingControllerTest, WestPulseIsFasterThanSidereal)
 
 TEST(GuidingControllerTest, EastPulseIsSlowerThanSidereal)
 {
-    const core::RaPulse pulse = core::GuidingController::raPulse(false, raGeometry(), kSiderealDegreesPerHour, 1.0f);
+    const oat::core::RaPulse pulse = oat::core::GuidingController::raPulse(false, raGeometry(), kSiderealDegreesPerHour, 1.0f);
 
     EXPECT_FLOAT_EQ(pulse.adjustedSpeed * (2.0f - 1.5f), pulse.targetSpeed);
     EXPECT_LT(pulse.targetSpeed, pulse.adjustedSpeed);
@@ -47,8 +47,8 @@ TEST(GuidingControllerTest, EastPulseIsSlowerThanSidereal)
 
 TEST(GuidingControllerTest, RaPulseIsScaledByTheTrackingCalibration)
 {
-    const core::RaPulse nominal  = core::GuidingController::raPulse(true, raGeometry(), kSiderealDegreesPerHour, 1.0f);
-    const core::RaPulse adjusted = core::GuidingController::raPulse(true, raGeometry(), kSiderealDegreesPerHour, 1.04f);
+    const oat::core::RaPulse nominal  = oat::core::GuidingController::raPulse(true, raGeometry(), kSiderealDegreesPerHour, 1.0f);
+    const oat::core::RaPulse adjusted = oat::core::GuidingController::raPulse(true, raGeometry(), kSiderealDegreesPerHour, 1.04f);
 
     EXPECT_FLOAT_EQ(nominal.baseSpeed, adjusted.baseSpeed);
     EXPECT_FLOAT_EQ(nominal.targetSpeed * 1.04f, adjusted.targetSpeed);
@@ -56,8 +56,8 @@ TEST(GuidingControllerTest, RaPulseIsScaledByTheTrackingCalibration)
 
 TEST(GuidingControllerTest, DecPulseIsSiderealInBothDirections)
 {
-    const core::DecPulse north = core::GuidingController::decPulse(true, decGeometry(), kSiderealDegreesPerHour, 0, 0, 0);
-    const core::DecPulse south = core::GuidingController::decPulse(false, decGeometry(), kSiderealDegreesPerHour, 0, 0, 0);
+    const oat::core::DecPulse north = oat::core::GuidingController::decPulse(true, decGeometry(), kSiderealDegreesPerHour, 0, 0, 0);
+    const oat::core::DecPulse south = oat::core::GuidingController::decPulse(false, decGeometry(), kSiderealDegreesPerHour, 0, 0, 0);
 
     EXPECT_TRUE(north.allowed);
     EXPECT_TRUE(south.allowed);
@@ -70,25 +70,25 @@ TEST(GuidingControllerTest, DecPulseIsRefusedAtTheLimitItWouldPass)
     const long lowerLimit = -1000;
     const long upperLimit = 1000;
 
-    EXPECT_TRUE(core::GuidingController::decPulse(true, decGeometry(), kSiderealDegreesPerHour, 999, lowerLimit, upperLimit).allowed);
-    EXPECT_FALSE(core::GuidingController::decPulse(true, decGeometry(), kSiderealDegreesPerHour, 1000, lowerLimit, upperLimit).allowed);
-    EXPECT_TRUE(core::GuidingController::decPulse(false, decGeometry(), kSiderealDegreesPerHour, -999, lowerLimit, upperLimit).allowed);
-    EXPECT_FALSE(core::GuidingController::decPulse(false, decGeometry(), kSiderealDegreesPerHour, -1000, lowerLimit, upperLimit).allowed);
+    EXPECT_TRUE(oat::core::GuidingController::decPulse(true, decGeometry(), kSiderealDegreesPerHour, 999, lowerLimit, upperLimit).allowed);
+    EXPECT_FALSE(oat::core::GuidingController::decPulse(true, decGeometry(), kSiderealDegreesPerHour, 1000, lowerLimit, upperLimit).allowed);
+    EXPECT_TRUE(oat::core::GuidingController::decPulse(false, decGeometry(), kSiderealDegreesPerHour, -999, lowerLimit, upperLimit).allowed);
+    EXPECT_FALSE(oat::core::GuidingController::decPulse(false, decGeometry(), kSiderealDegreesPerHour, -1000, lowerLimit, upperLimit).allowed);
     // The pulse away from the limit is always allowed.
-    EXPECT_TRUE(core::GuidingController::decPulse(false, decGeometry(), kSiderealDegreesPerHour, 1000, lowerLimit, upperLimit).allowed);
-    EXPECT_TRUE(core::GuidingController::decPulse(true, decGeometry(), kSiderealDegreesPerHour, -1000, lowerLimit, upperLimit).allowed);
+    EXPECT_TRUE(oat::core::GuidingController::decPulse(false, decGeometry(), kSiderealDegreesPerHour, 1000, lowerLimit, upperLimit).allowed);
+    EXPECT_TRUE(oat::core::GuidingController::decPulse(true, decGeometry(), kSiderealDegreesPerHour, -1000, lowerLimit, upperLimit).allowed);
 }
 
 TEST(GuidingControllerTest, AConfiguredLimitOfZeroMeansNoLimit)
 {
-    EXPECT_TRUE(core::GuidingController::decPulse(true, decGeometry(), kSiderealDegreesPerHour, 1000000, 0, 0).allowed);
-    EXPECT_TRUE(core::GuidingController::decPulse(false, decGeometry(), kSiderealDegreesPerHour, -1000000, 0, 0).allowed);
+    EXPECT_TRUE(oat::core::GuidingController::decPulse(true, decGeometry(), kSiderealDegreesPerHour, 1000000, 0, 0).allowed);
+    EXPECT_TRUE(oat::core::GuidingController::decPulse(false, decGeometry(), kSiderealDegreesPerHour, -1000000, 0, 0).allowed);
 }
 
 TEST(GuidingControllerTest, PulseExpiresWhenItsTimeIsUp)
 {
     fakes::FakeClock clock;
-    core::GuidingController guiding(&clock);
+    oat::core::GuidingController guiding(&clock);
 
     guiding.startRa(500);
     EXPECT_FALSE(guiding.raExpired());
@@ -106,7 +106,7 @@ TEST(GuidingControllerTest, PulseExpiresWhenItsTimeIsUp)
 TEST(GuidingControllerTest, AxesExpireIndependently)
 {
     fakes::FakeClock clock;
-    core::GuidingController guiding(&clock);
+    oat::core::GuidingController guiding(&clock);
 
     guiding.startRa(100);
     clock.advance(50);
@@ -121,7 +121,7 @@ TEST(GuidingControllerTest, AxesExpireIndependently)
 TEST(GuidingControllerTest, AnUnarmedPulseNeverExpires)
 {
     fakes::FakeClock clock;
-    core::GuidingController guiding(&clock);
+    oat::core::GuidingController guiding(&clock);
     clock.set(100000);
 
     EXPECT_FALSE(guiding.raExpired());
@@ -133,7 +133,7 @@ TEST(GuidingControllerTest, AnUnarmedPulseNeverExpires)
 TEST(GuidingControllerTest, ClearingAPulseForgetsItsDeadline)
 {
     fakes::FakeClock clock;
-    core::GuidingController guiding(&clock);
+    oat::core::GuidingController guiding(&clock);
 
     guiding.startRa(100);
     guiding.startDec(100);
@@ -151,7 +151,7 @@ TEST(GuidingControllerTest, ClearingAPulseForgetsItsDeadline)
 TEST(GuidingControllerTest, PulseTimingSurvivesTheMillisecondCounterWrapping)
 {
     fakes::FakeClock clock;
-    core::GuidingController guiding(&clock);
+    oat::core::GuidingController guiding(&clock);
     clock.set(0xFFFFFF00u);
 
     guiding.startRa(500);  // deadline wraps to 0x000000F4
@@ -166,7 +166,7 @@ TEST(GuidingControllerTest, PulseTimingSurvivesTheMillisecondCounterWrapping)
 TEST(GuidingControllerTest, DeadlinesAreReportedForDiagnostics)
 {
     fakes::FakeClock clock;
-    core::GuidingController guiding(&clock);
+    oat::core::GuidingController guiding(&clock);
     clock.set(1000);
 
     guiding.startRa(250);

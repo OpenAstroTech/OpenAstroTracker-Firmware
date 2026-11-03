@@ -2,6 +2,8 @@
 
 #include "IEventSink.hpp"
 
+namespace oat
+{
 namespace ports
 {
 /// The mount's event stream, as the command layer sees it.
@@ -25,3 +27,4 @@ class IMountEvents
 };
 
 }  // namespace ports
+}  // namespace oat

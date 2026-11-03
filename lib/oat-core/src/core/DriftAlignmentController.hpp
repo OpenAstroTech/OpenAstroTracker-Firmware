@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -204,3 +206,4 @@ class DriftAlignmentController
 };
 
 }  // namespace core
+}  // namespace oat

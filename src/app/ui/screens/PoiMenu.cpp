@@ -16,7 +16,7 @@ namespace
 /// hemisphere, matching how a wire declination is parsed into an axis coordinate. The two only
 /// differ south of the equator, the legacy screen used this one, and changing it here would change
 /// where a southern mount slews. Recorded as a legacy quirk rather than fixed.
-types::Declination axisDeclinationFor(const app::PointOfInterest &point, bool northernHemisphere)
+oat::types::Declination axisDeclinationFor(const oat::app::PointOfInterest &point, bool northernHemisphere)
 {
     long celestialSeconds = ((60L * abs(point.decDegrees)) + point.decMinutes) * 60L + point.decSeconds;
     if (point.decDegrees < 0)
@@ -25,21 +25,23 @@ types::Declination axisDeclinationFor(const app::PointOfInterest &point, bool no
     }
 
     const long quarterTurn = 90L * 60L * 60L;
-    return types::Declination::fromTotalSeconds(northernHemisphere ? (quarterTurn - celestialSeconds) : (quarterTurn + celestialSeconds));
+    return oat::types::Declination::fromTotalSeconds(northernHemisphere ? (quarterTurn - celestialSeconds) : (quarterTurn + celestialSeconds));
 }
 
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 MenuKeyResult PoiMenu::handleKey(const MenuKeyInput &input,
-                                 ports::IMountReadModel &read,
-                                 ports::IMountMotion &motion,
+                                 oat::ports::IMountReadModel &read,
+                                 oat::ports::IMountMotion &motion,
                                  bool northernHemisphere)
 {
     switch (input.edge)
     {
-        case types::Button::Select:
+        case oat::types::Button::Select:
             {
                 const PointOfInterest &point = kPointsOfInterest[_selected];
 
@@ -65,16 +67,16 @@ MenuKeyResult PoiMenu::handleKey(const MenuKeyInput &input,
             }
             return MenuKeyResult::WaitForRelease;
 
-        case types::Button::Left:
-        case types::Button::Down:
-            _selected = static_cast<uint16_t>(types::adjustWrap(_selected, 1, 0, kParkPointOfInterest));
+        case oat::types::Button::Left:
+        case oat::types::Button::Down:
+            _selected = static_cast<uint16_t>(oat::types::adjustWrap(_selected, 1, 0, kParkPointOfInterest));
             return MenuKeyResult::WaitForRelease;
 
-        case types::Button::Up:
-            _selected = static_cast<uint16_t>(types::adjustWrap(_selected, -1, 0, kParkPointOfInterest));
+        case oat::types::Button::Up:
+            _selected = static_cast<uint16_t>(oat::types::adjustWrap(_selected, -1, 0, kParkPointOfInterest));
             return MenuKeyResult::WaitForRelease;
 
-        case types::Button::Right:
+        case oat::types::Button::Right:
             return MenuKeyResult::NextScreen;
 
         default:
@@ -82,7 +84,7 @@ MenuKeyResult PoiMenu::handleKey(const MenuKeyInput &input,
     }
 }
 
-void PoiMenu::render(ports::IMountReadModel &read, ports::IDisplay &display) const
+void PoiMenu::render(oat::ports::IMountReadModel &read, oat::ports::IDisplay &display) const
 {
     if (!read.isSlewingIdle())
     {
@@ -93,3 +95,4 @@ void PoiMenu::render(ports::IMountReadModel &read, ports::IDisplay &display) con
 }
 
 }  // namespace app
+}  // namespace oat

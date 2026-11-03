@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace core
 {
 /// The polarity and back-off tuning of the switches and homing sensors.
@@ -20,3 +22,4 @@ struct SensorConfig {
 };
 
 }  // namespace core
+}  // namespace oat

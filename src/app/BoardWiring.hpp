@@ -38,64 +38,64 @@
 // --- the display and menu singletons ---------------------------------------------------
 
 /// The menu model, or null on a board with no panel.
-extern core::MenuModel *menuModelPort;
+extern oat::core::MenuModel *menuModelPort;
 
 /// The debounced keys, or null on a board with no panel.
-extern ports::IButtons *menuButtons;
+extern oat::ports::IButtons *menuButtons;
 
 /// The menu display, which is also what the screens paint through (null on a headless board).
-extern ports::IDisplay *menuDisplayPort;
+extern oat::ports::IDisplay *menuDisplayPort;
 
 /// The retained log `:D#` dumps, or null when the build logs nothing.
-extern ports::ILogRetention *const logRetention;
+extern oat::ports::ILogRetention *const logRetention;
 
 // --- the infrastructure the domain runs on --------------------------------------------
 
-extern hal::ArduinoSystemClock arduinoSystemClock;
-extern adapters::ArduinoClock clockPort;
-extern adapters::ArduinoScheduler schedulerPort;
+extern oat::hal::ArduinoSystemClock arduinoSystemClock;
+extern oat::adapters::ArduinoClock clockPort;
+extern oat::adapters::ArduinoScheduler schedulerPort;
 
 // --- the optional levelling sensor ------------------------------------------------------
 //
 // Null when the board has none: the menus and the command layer ask it, and get a working
 // "not available" answer instead of a compile-time branch.
 
-extern ports::IGyro *gyro;
+extern oat::ports::IGyro *gyro;
 
 /// The GPS receiver, or null on a board with no receiver wired. The HA screen is the only consumer;
 /// a null receiver turns it into the manual hour-angle editor.
-extern ports::IGps *gpsPort;
+extern oat::ports::IGps *gpsPort;
 
 // --- persistence -----------------------------------------------------------------------
 
 /// The on-device settings format, and the `ports::IMountSettings` the domain consumes: the
 /// class implements that port directly, so there is no separate facade object.
-extern adapters::EepromSettingsFormat eepromStore;
+extern oat::adapters::EepromSettingsFormat eepromStore;
 
 /// The one log sink, so the wiring modules can log without owning a logger.
 
 // --- the mount and everything bound to it ---------------------------------------------
 
 #ifdef ESP32
-extern DRAM_ATTR app::MountExecutor mount;
+extern DRAM_ATTR oat::app::MountExecutor mount;
 #else
-extern app::MountExecutor mount;
+extern oat::app::MountExecutor mount;
 #endif
 
 /// The site/time port the menus and the command layer use. Reaching the mount only for its
 /// `SiteTime` and its settings store is what keeps those consumers off the facade.
 #ifdef ESP32
-extern DRAM_ATTR core::SiteTimeService siteTimePort;
+extern DRAM_ATTR oat::core::SiteTimeService siteTimePort;
 #else
-extern core::SiteTimeService siteTimePort;
+extern oat::core::SiteTimeService siteTimePort;
 #endif
 
 /// The controllers the mount drives, owned here so the rest of the firmware can reach the
 /// controller half without going through `mount`.
 #ifdef ESP32
-extern DRAM_ATTR app::MountExecutor::Coordinator mountCoordinator;
+extern DRAM_ATTR oat::app::MountExecutor::Coordinator mountCoordinator;
 #else
-extern app::MountExecutor::Coordinator mountCoordinator;
+extern oat::app::MountExecutor::Coordinator mountCoordinator;
 #endif
 
 #if defined(ESP32) || !defined(NEW_STEPPER_LIB)
@@ -103,9 +103,9 @@ extern app::MountExecutor::Coordinator mountCoordinator;
     /// driver-side step generator. It reads the axes through `mount.axes()`, so it needs no copy of
     /// them here.
     #ifdef ESP32
-extern DRAM_ATTR app::StepPump stepPump;
+extern DRAM_ATTR oat::app::StepPump stepPump;
     #else
-extern app::StepPump stepPump;
+extern oat::app::StepPump stepPump;
     #endif
 #endif
 
@@ -117,13 +117,16 @@ extern WifiControl wifiControl;
 
 #if (INFO_DISPLAY_TYPE != INFO_DISPLAY_TYPE_NONE)
     #if (INFO_DISPLAY_TYPE == INFO_DISPLAY_TYPE_I2C_SSD1306_128x64)
+namespace oat
+{
 namespace adapters
 {
 class Ssd1306InfoDisplay;
 }
-extern adapters::Ssd1306InfoDisplay *infoDisplay;
+}  // namespace oat
+extern oat::adapters::Ssd1306InfoDisplay *infoDisplay;
     #endif
-extern adapters::InfoDisplayPanel *infoDisplayPanel;
+extern oat::adapters::InfoDisplayPanel *infoDisplayPanel;
 
 /// Appends a line to the panel's console. Returns the line index, or -1 on a board
 /// without a panel, so callers need no `#if`.

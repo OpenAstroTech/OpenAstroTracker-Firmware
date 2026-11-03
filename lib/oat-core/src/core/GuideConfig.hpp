@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace core
 {
 /// How much faster than the tracking rate a guiding pulse moves each axis.
@@ -13,3 +15,4 @@ struct GuideConfig {
 };
 
 }  // namespace core
+}  // namespace oat

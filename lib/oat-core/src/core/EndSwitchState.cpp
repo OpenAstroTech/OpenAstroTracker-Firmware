@@ -1,5 +1,7 @@
 #include "core/EndSwitchState.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -77,3 +79,4 @@ long backOffDistance(long positionWhenTriggered, long currentPosition, long back
 }
 
 }  // namespace core
+}  // namespace oat

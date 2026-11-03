@@ -7,6 +7,8 @@
 class Stream;
 class TMC2209Stepper;
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -27,7 +29,7 @@ static constexpr uint8_t kTmc2209Toff = 1;
 /// Two constructors rather than a flag: a driver behind a shared `Stream` (hardware
 /// UART, or a `Stream` the caller already created) and one behind the library's own
 /// software serial. Both own the `TMC2209Stepper` they create.
-class Tmc2209Driver final : public ports::IMotorDriver
+class Tmc2209Driver final : public oat::ports::IMotorDriver
 {
   public:
     Tmc2209Driver(Stream *serial, float rsense, uint8_t address);
@@ -94,3 +96,4 @@ class Tmc2209Driver final : public ports::IMotorDriver
 };
 
 }  // namespace adapters
+}  // namespace oat

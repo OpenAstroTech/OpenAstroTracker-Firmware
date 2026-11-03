@@ -16,25 +16,27 @@
 #include "adapters/MeadeCommandAdapter.hpp"
 #include "SerialPump.hpp"
 
+namespace oat
+{
 namespace app
 {
 namespace
 {
 #if DISPLAY_TYPE > 0
     #if LCD_BUTTON_TEST == 1
-types::Button lastKey = types::Button::None;
+oat::types::Button lastKey = oat::types::Button::None;
     #endif
 
-types::Button lcd_key;
+oat::types::Button lcd_key;
 unsigned long lastTrackingStatusPrint = 0;
 
 /// The converted screens own their own selection and field cursor.
-app::HomeMenu homeMenu;
-app::RaMenu raMenu;
-app::DecMenu decMenu;
+oat::app::HomeMenu homeMenu;
+oat::app::RaMenu raMenu;
+oat::app::DecMenu decMenu;
 
     #if (FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE)
-app::FocusMenu focusMenu;
+oat::app::FocusMenu focusMenu;
     #endif
 
 /// True while the guided startup waits for the hour angle, which is the only state in which the HA
@@ -45,7 +47,7 @@ bool startupAwaitingHa()
     {
         return false;
     }
-    return app::startupWizard.step() == app::StartupWizard::Step::WaitForHaCompletion;
+    return oat::app::startupWizard.step() == oat::app::StartupWizard::Step::WaitForHaCompletion;
 }
 
 /// True while the guided startup waits for the level (roll) step, which is the only time the
@@ -56,7 +58,7 @@ bool startupAwaitingRoll()
     {
         return false;
     }
-    return app::startupWizard.step() == app::StartupWizard::Step::WaitForRollCompletion;
+    return oat::app::startupWizard.step() == oat::app::StartupWizard::Step::WaitForRollCompletion;
 }
 
 /// True while the guided startup waits for the pole alignment, which changes what SELECT means in
@@ -67,16 +69,16 @@ bool startupAwaitingPole()
     {
         return false;
     }
-    return app::startupWizard.step() == app::StartupWizard::Step::WaitForPoleCompletion;
+    return oat::app::startupWizard.step() == oat::app::StartupWizard::Step::WaitForPoleCompletion;
 }
 
 /// Applies what the startup wizard asked for. The wizard knows the sequence; the menu, the flags and
 /// the tracking toggle are the loop's, so it says what it wants and this does it.
-void applyStartupOutcome(const app::StartupOutcome &outcome)
+void applyStartupOutcome(const oat::app::StartupOutcome &outcome)
 {
     switch (outcome.action)
     {
-        case app::StartupAction::HandOverToControlMenu:
+        case oat::app::StartupAction::HandOverToControlMenu:
             loopState.inStartup      = false;
             loopState.okToUpdateMenu = false;
             if (outcome.caption != nullptr && menuDisplayPort != nullptr)
@@ -84,10 +86,10 @@ void applyStartupOutcome(const app::StartupOutcome &outcome)
                 menuDisplayPort->writeLine(0, outcome.caption);
             }
             menu.setActive(Control_Menu);
-            app::controlMenu.startManual();
+            oat::app::controlMenu.startManual();
             break;
 
-        case app::StartupAction::HandOverToCalibration:
+        case oat::app::StartupAction::HandOverToCalibration:
             loopState.inStartup = false;
             if (outcome.caption != nullptr && menuDisplayPort != nullptr)
             {
@@ -96,7 +98,7 @@ void applyStartupOutcome(const app::StartupOutcome &outcome)
             menu.setActive(Calibration_Menu);
             break;
 
-        case app::StartupAction::HandOverToHaMenu:
+        case oat::app::StartupAction::HandOverToHaMenu:
             loopState.inStartup = false;
             if (outcome.caption != nullptr && menuDisplayPort != nullptr)
             {
@@ -105,7 +107,7 @@ void applyStartupOutcome(const app::StartupOutcome &outcome)
             menu.setActive(HA_Menu);
             break;
 
-        case app::StartupAction::Completed:
+        case oat::app::StartupAction::Completed:
             loopState.inStartup      = false;
             loopState.okToUpdateMenu = true;
             if (kTrackOnBoot)
@@ -116,24 +118,27 @@ void applyStartupOutcome(const app::StartupOutcome &outcome)
             menu.updateDisplay();
             break;
 
-        case app::StartupAction::None:
+        case oat::app::StartupAction::None:
         default:
             break;
     }
 }
 
 /// What the loop hands a converted screen: the key that just settled and the key held now.
-app::MenuKeyInput screenInput()
+oat::app::MenuKeyInput screenInput()
 {
-    types::Button edgeKey    = types::Button::None;
+    oat::types::Button edgeKey    = oat::types::Button::None;
     const bool changed       = (menuButtons != nullptr) && menuButtons->keyChanged(&edgeKey);
-    const types::Button held = (menuButtons != nullptr) ? menuButtons->pressed() : types::Button::None;
-    return app::MenuKeyInput {changed ? edgeKey : types::Button::None, held};
+    const oat::types::Button held = (menuButtons != nullptr) ? menuButtons->pressed() : oat::types::Button::None;
+    return oat::app::MenuKeyInput {changed ? edgeKey : oat::types::Button::None, held};
 }
 
 }  // namespace
 }  // namespace app
+}  // namespace oat
 
+namespace oat
+{
 namespace app
 {
 void menuLoop()
@@ -143,7 +148,7 @@ void menuLoop()
 
     menu.setCursor(0, 0);
     menu.printMenu("Key Diagnostic");
-    lcd_key       = (menuButtons != nullptr) ? menuButtons->pressed() : types::Button::None;
+    lcd_key       = (menuButtons != nullptr) ? menuButtons->pressed() : oat::types::Button::None;
     const int key = static_cast<int>(lcd_key);
     bool changed  = (menuButtons != nullptr) && menuButtons->keyChanged(&lastKey);
 
@@ -155,22 +160,22 @@ void menuLoop()
     String state = String(buf);
     switch (lcd_key)
     {
-        case types::Button::None:
+        case oat::types::Button::None:
             state += "None";
             break;
-        case types::Button::Select:
+        case oat::types::Button::Select:
             state += "Select";
             break;
-        case types::Button::Left:
+        case oat::types::Button::Left:
             state += "Left";
             break;
-        case types::Button::Right:
+        case oat::types::Button::Right:
             state += "Right";
             break;
-        case types::Button::Up:
+        case oat::types::Button::Up:
             state += "Up";
             break;
-        case types::Button::Down:
+        case oat::types::Button::Down:
             state += "Down";
             break;
         default:
@@ -196,7 +201,7 @@ void menuLoop()
     // the menu draws it. This used to be a call from inside `Mount::loop()`.
     if ((ui.read->isAxisRunning(RA_STEPS) || ui.read->isAxisRunning(DEC_STEPS)) && (menuDisplayPort != nullptr))
     {
-        app::slewStatusView.renderThrottled(*ui.read, app::serialHostOwnsDisplay(), ui.clock->now(), *menuDisplayPort);
+        oat::app::slewStatusView.renderThrottled(*ui.read, oat::app::serialHostOwnsDisplay(), ui.clock->now(), *menuDisplayPort);
     }
 
     // Update the LCD display
@@ -225,15 +230,15 @@ void menuLoop()
     #endif
     if (uiSession.serialControl)
     {
-        types::Button serialKey = types::Button::None;
+        oat::types::Button serialKey = oat::types::Button::None;
         if ((menuButtons != nullptr) && menuButtons->keyChanged(&serialKey))
         {
             lcd_key = serialKey;
-            if (lcd_key == types::Button::Select)
+            if (lcd_key == oat::types::Button::Select)
             {
                 loopState.quitSerialOnNextButtonRelease = true;
             }
-            else if ((lcd_key == types::Button::None) && loopState.quitSerialOnNextButtonRelease)
+            else if ((lcd_key == oat::types::Button::None) && loopState.quitSerialOnNextButtonRelease)
             {
                 MeadeCommandAdapter::instance()->processCommand(":Qq#");
                 loopState.quitSerialOnNextButtonRelease = false;
@@ -248,9 +253,9 @@ void menuLoop()
         // Handle the keys
         if (kHasGuidedStartup && loopState.inStartup)
         {
-            const app::StartupOutcome outcome = app::startupWizard.handleKey(screenInput(), ui);
+            const oat::app::StartupOutcome outcome = oat::app::startupWizard.handleKey(screenInput(), ui);
             applyStartupOutcome(outcome);
-            if (outcome.result == app::MenuKeyResult::WaitForRelease)
+            if (outcome.result == oat::app::MenuKeyResult::WaitForRelease)
             {
                 waitForButtonRelease = true;
             }
@@ -261,12 +266,12 @@ void menuLoop()
             {
                 case RA_Menu:
                     {
-                        const app::MenuKeyResult result = raMenu.handleKey(screenInput(), ui);
-                        if (result == app::MenuKeyResult::NextScreen)
+                        const oat::app::MenuKeyResult result = raMenu.handleKey(screenInput(), ui);
+                        if (result == oat::app::MenuKeyResult::NextScreen)
                         {
                             menu.setNextActive();
                         }
-                        else if (result == app::MenuKeyResult::WaitForRelease)
+                        else if (result == oat::app::MenuKeyResult::WaitForRelease)
                         {
                             waitForButtonRelease = true;
                         }
@@ -274,12 +279,12 @@ void menuLoop()
                     break;
                 case DEC_Menu:
                     {
-                        const app::MenuKeyResult result = decMenu.handleKey(screenInput(), ui);
-                        if (result == app::MenuKeyResult::NextScreen)
+                        const oat::app::MenuKeyResult result = decMenu.handleKey(screenInput(), ui);
+                        if (result == oat::app::MenuKeyResult::NextScreen)
                         {
                             menu.setNextActive();
                         }
-                        else if (result == app::MenuKeyResult::WaitForRelease)
+                        else if (result == oat::app::MenuKeyResult::WaitForRelease)
                         {
                             waitForButtonRelease = true;
                         }
@@ -288,13 +293,13 @@ void menuLoop()
     #if SUPPORT_POINTS_OF_INTEREST == 1
                 case POI_Menu:
                     {
-                        const app::MenuKeyResult result
-                            = app::poiMenu.handleKey(screenInput(), *ui.read, *ui.motion, ui.read->isNorthernHemisphere());
-                        if (result == app::MenuKeyResult::NextScreen)
+                        const oat::app::MenuKeyResult result
+                            = oat::app::poiMenu.handleKey(screenInput(), *ui.read, *ui.motion, ui.read->isNorthernHemisphere());
+                        if (result == oat::app::MenuKeyResult::NextScreen)
                         {
                             menu.setNextActive();
                         }
-                        else if (result == app::MenuKeyResult::WaitForRelease)
+                        else if (result == oat::app::MenuKeyResult::WaitForRelease)
                         {
                             waitForButtonRelease = true;
                         }
@@ -303,15 +308,15 @@ void menuLoop()
     #else
                 case Home_Menu:
                     {
-                        types::Button homeKey = types::Button::None;
+                        oat::types::Button homeKey = oat::types::Button::None;
                         if ((menuButtons != nullptr) && menuButtons->keyChanged(&homeKey))
                         {
-                            const app::MenuKeyResult result = homeMenu.handleKey(homeKey, *ui.motion);
-                            if (result == app::MenuKeyResult::NextScreen)
+                            const oat::app::MenuKeyResult result = homeMenu.handleKey(homeKey, *ui.motion);
+                            if (result == oat::app::MenuKeyResult::NextScreen)
                             {
                                 menu.setNextActive();
                             }
-                            else if (result == app::MenuKeyResult::WaitForRelease)
+                            else if (result == oat::app::MenuKeyResult::WaitForRelease)
                             {
                                 waitForButtonRelease = true;
                             }
@@ -327,12 +332,12 @@ void menuLoop()
                         static bool haInitialised = false;
                         if (!haInitialised)
                         {
-                            app::haMenu.enter(gpsPort != nullptr);
+                            oat::app::haMenu.enter(gpsPort != nullptr);
                             haInitialised = true;
                         }
 
-                        app::HaMenuOutcome haOutcome;
-                        const app::MenuKeyResult result = app::haMenu.handleKey(screenInput(), ui, gpsPort, startupAwaitingHa(), haOutcome);
+                        oat::app::HaMenuOutcome haOutcome;
+                        const oat::app::MenuKeyResult result = oat::app::haMenu.handleKey(screenInput(), ui, gpsPort, startupAwaitingHa(), haOutcome);
 
                         if (haOutcome.haStored)
                         {
@@ -352,16 +357,16 @@ void menuLoop()
                         {
                             if (kHasGuidedStartup)
                             {
-                                app::startupWizard.haConfirmed();
+                                oat::app::startupWizard.haConfirmed();
                                 loopState.inStartup = true;
                             }
                         }
 
-                        if (result == app::MenuKeyResult::NextScreen)
+                        if (result == oat::app::MenuKeyResult::NextScreen)
                         {
                             menu.setNextActive();
                         }
-                        else if (result == app::MenuKeyResult::WaitForRelease)
+                        else if (result == oat::app::MenuKeyResult::WaitForRelease)
                         {
                             waitForButtonRelease = true;
                         }
@@ -370,10 +375,10 @@ void menuLoop()
 
                 case Calibration_Menu:
                     {
-                        app::CalibrationOutcome outcome;
+                        oat::app::CalibrationOutcome outcome;
                         if (menuDisplayPort != nullptr)
                         {
-                            outcome = app::calibrationMenu.handleKey(screenInput(), ui, gyro, *menuDisplayPort, startupAwaitingRoll());
+                            outcome = oat::app::calibrationMenu.handleKey(screenInput(), ui, gyro, *menuDisplayPort, startupAwaitingRoll());
                         }
 
                         if (outcome.suspendMenuUpdate)
@@ -395,7 +400,7 @@ void menuLoop()
                         {
                             if (kHasGuidedStartup)
                             {
-                                app::startupWizard.rollConfirmed();
+                                oat::app::startupWizard.rollConfirmed();
                                 loopState.inStartup = true;
                             }
                         }
@@ -410,11 +415,11 @@ void menuLoop()
                             ui.delay(static_cast<int>(outcome.messageDelays[i]));
                         }
 
-                        if (outcome.result == app::MenuKeyResult::NextScreen)
+                        if (outcome.result == oat::app::MenuKeyResult::NextScreen)
                         {
                             menu.setNextActive();
                         }
-                        else if (outcome.result == app::MenuKeyResult::WaitForRelease)
+                        else if (outcome.result == oat::app::MenuKeyResult::WaitForRelease)
                         {
                             waitForButtonRelease = true;
                         }
@@ -424,12 +429,12 @@ void menuLoop()
     #if FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE
                 case Focuser_Menu:
                     {
-                        const app::MenuKeyResult result = focusMenu.handleKey(screenInput(), *ui.axes);
-                        if (result == app::MenuKeyResult::NextScreen)
+                        const oat::app::MenuKeyResult result = focusMenu.handleKey(screenInput(), *ui.axes);
+                        if (result == oat::app::MenuKeyResult::NextScreen)
                         {
                             menu.setNextActive();
                         }
-                        else if (result == app::MenuKeyResult::WaitForRelease)
+                        else if (result == oat::app::MenuKeyResult::WaitForRelease)
                         {
                             waitForButtonRelease = true;
                         }
@@ -439,8 +444,8 @@ void menuLoop()
 
                 case Control_Menu:
                     {
-                        const app::ControlMenuOutcome outcome
-                            = app::controlMenu.handleKey(screenInput(), *ui.motion, app::serialHostOwnsDisplay(), startupAwaitingPole());
+                        const oat::app::ControlMenuOutcome outcome
+                            = oat::app::controlMenu.handleKey(screenInput(), *ui.motion, oat::app::serialHostOwnsDisplay(), startupAwaitingPole());
                         if (outcome.serialChanged)
                         {
                             uiSession.serialControl = outcome.serialActive;
@@ -457,15 +462,15 @@ void menuLoop()
                         {
                             if (kHasGuidedStartup)
                             {
-                                app::startupWizard.poleConfirmed();
+                                oat::app::startupWizard.poleConfirmed();
                                 loopState.inStartup = true;
                             }
                         }
-                        if (outcome.result == app::MenuKeyResult::NextScreen)
+                        if (outcome.result == oat::app::MenuKeyResult::NextScreen)
                         {
                             menu.setNextActive();
                         }
-                        else if (outcome.result == app::MenuKeyResult::WaitForRelease)
+                        else if (outcome.result == oat::app::MenuKeyResult::WaitForRelease)
                         {
                             waitForButtonRelease = true;
                         }
@@ -474,12 +479,12 @@ void menuLoop()
 
                 case Status_Menu:
                     {
-                        const app::MenuKeyResult result = app::infoMenu.handleKey(screenInput());
-                        if (result == app::MenuKeyResult::NextScreen)
+                        const oat::app::MenuKeyResult result = oat::app::infoMenu.handleKey(screenInput());
+                        if (result == oat::app::MenuKeyResult::NextScreen)
                         {
                             menu.setNextActive();
                         }
-                        else if (result == app::MenuKeyResult::WaitForRelease)
+                        else if (result == oat::app::MenuKeyResult::WaitForRelease)
                         {
                             waitForButtonRelease = true;
                         }
@@ -490,14 +495,14 @@ void menuLoop()
 
         if (waitForButtonRelease)
         {
-            if ((menuButtons != nullptr) && (menuButtons->pressed() != types::Button::None))
+            if ((menuButtons != nullptr) && (menuButtons->pressed() != oat::types::Button::None))
             {
                 do
                 {
-                    types::Button waitKey = types::Button::None;
+                    oat::types::Button waitKey = oat::types::Button::None;
                     if (menuButtons->keyChanged(&waitKey))
                     {
-                        if (waitKey == types::Button::None)
+                        if (waitKey == oat::types::Button::None)
                         {
                             break;
                         }
@@ -517,7 +522,7 @@ void menuLoop()
         {
             if (menuDisplayPort != nullptr)
             {
-                app::startupWizard.render(*menuDisplayPort);
+                oat::app::startupWizard.render(*menuDisplayPort);
             }
         }
         else
@@ -545,7 +550,7 @@ void menuLoop()
                 {
                     if (menuDisplayPort != nullptr)
                     {
-                        app::poiMenu.render(*ui.read, *menuDisplayPort);
+                        oat::app::poiMenu.render(*ui.read, *menuDisplayPort);
                     }
                 }
     #else
@@ -561,21 +566,21 @@ void menuLoop()
                 {
                     if (menuDisplayPort != nullptr)
                     {
-                        app::haMenu.render(*ui.read, *menuDisplayPort);
+                        oat::app::haMenu.render(*ui.read, *menuDisplayPort);
                     }
                 }
                 else if (activeMenu == Control_Menu)
                 {
                     if (menuDisplayPort != nullptr)
                     {
-                        app::controlMenu.render(*ui.read, app::serialHostOwnsDisplay(), ui.clock->now(), *menuDisplayPort);
+                        oat::app::controlMenu.render(*ui.read, oat::app::serialHostOwnsDisplay(), ui.clock->now(), *menuDisplayPort);
                     }
                 }
                 else if (activeMenu == Calibration_Menu)
                 {
                     if (menuDisplayPort != nullptr)
                     {
-                        app::calibrationMenu.render(ui, gyro, *menuDisplayPort);
+                        oat::app::calibrationMenu.render(ui, gyro, *menuDisplayPort);
                     }
                 }
 
@@ -593,8 +598,8 @@ void menuLoop()
                 {
                     if (menuDisplayPort != nullptr)
                     {
-                        const app::InfoMenuEnvironment environment = app::infoEnvironment();
-                        app::infoMenu.render(*ui.read, *ui.config, *ui.siteTime, environment, ui.clock->now(), *menuDisplayPort);
+                        const oat::app::InfoMenuEnvironment environment = oat::app::infoEnvironment();
+                        oat::app::infoMenu.render(*ui.read, *ui.config, *ui.siteTime, environment, ui.clock->now(), *menuDisplayPort);
                     }
                 }
             }
@@ -606,8 +611,11 @@ void menuLoop()
 
 // No display present.
 }  // namespace
+}  // namespace oat
 }  // namespace app
 
+namespace oat
+{
 namespace app
 {
 void menuLoop()
@@ -617,3 +625,4 @@ void menuLoop()
 
 #endif
 }  // namespace app
+}  // namespace oat

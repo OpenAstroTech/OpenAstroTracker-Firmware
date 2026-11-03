@@ -11,6 +11,8 @@ POP_NO_WARNINGS
 
 #include "hal/IEeprom.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -41,3 +43,4 @@ class ArduinoEeprom final : public IEeprom
 };
 
 }  // namespace hal
+}  // namespace oat

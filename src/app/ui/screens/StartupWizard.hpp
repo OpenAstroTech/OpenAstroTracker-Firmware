@@ -6,6 +6,8 @@
 #include "app/ui/MenuScreen.hpp"
 #include "ports/IDisplay.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -78,7 +80,7 @@ class StartupWizard
 
     void poleConfirmed();
 
-    void render(ports::IDisplay &display) const;
+    void render(oat::ports::IDisplay &display) const;
 
     Step step() const
     {
@@ -106,3 +108,4 @@ class StartupWizard
 };
 
 }  // namespace app
+}  // namespace oat

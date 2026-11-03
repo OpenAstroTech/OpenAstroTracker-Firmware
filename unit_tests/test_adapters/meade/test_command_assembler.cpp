@@ -2,7 +2,7 @@
 
 #include "adapters/meade/CommandAssembler.hpp"
 
-using adapters::meade::CommandAssembler;
+using oat::adapters::meade::CommandAssembler;
 
 namespace
 {

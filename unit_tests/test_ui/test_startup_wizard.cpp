@@ -7,16 +7,16 @@
 #include "../test_common/ports_fakes/FakeMountMotion.hpp"
 #include "../test_common/ports_fakes/FakeStatusSources.hpp"
 
-using app::MenuKeyInput;
-using app::MenuKeyResult;
-using app::StartupAction;
-using app::StartupOutcome;
-using app::StartupWizard;
+using oat::app::MenuKeyInput;
+using oat::app::MenuKeyResult;
+using oat::app::StartupAction;
+using oat::app::StartupOutcome;
+using oat::app::StartupWizard;
 using fakes::FakeDisplay;
 using fakes::FakeMountMotion;
 using fakes::FakeMountReadModel;
 using fakes::FakeSiteTime;
-using types::Button;
+using oat::types::Button;
 
 namespace
 {
@@ -36,7 +36,7 @@ struct Harness {
     FakeMountReadModel read;
     FakeMountMotion motion;
     FakeSiteTime siteTime;
-    app::UiPorts ports;
+    oat::app::UiPorts ports;
 
     Harness()
     {
@@ -47,7 +47,7 @@ struct Harness {
         ports.scheduler = &scheduler;
     }
 
-    struct Clock final : public ports::IClock {
+    struct Clock final : public oat::ports::IClock {
         uint32_t now() override
         {
             return 0;
@@ -57,7 +57,7 @@ struct Harness {
         }
     } clock;
 
-    struct Scheduler final : public ports::IScheduler {
+    struct Scheduler final : public oat::ports::IScheduler {
         void yield() override
         {
         }
@@ -175,8 +175,8 @@ TEST(StartupWizardTest, TheHourAngleConfirmationSetsHomeAndCopiesTheTarget)
     wizard.handleKey(pressed(Button::Select), harness.ports);                    // Yes -> SetHaTime
     wizard.handleKey(MenuKeyInput {Button::None, Button::None}, harness.ports);  // -> WaitForHaCompletion
 
-    harness.read.haTime         = types::DayTime(7, 15, 0);
-    harness.read.currentRaValue = types::DayTime(3, 4, 5);
+    harness.read.haTime         = oat::types::DayTime(7, 15, 0);
+    harness.read.currentRaValue = oat::types::DayTime(3, 4, 5);
 
     // The HA screen reports the confirmation; the wizard applies it on its next pass.
     wizard.haConfirmed();

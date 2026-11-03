@@ -4,6 +4,8 @@
 
 #include "types/Button.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -22,18 +24,19 @@ class ButtonDebounce
 
     /// Feeds one poll. `nowMs` is a free-running millisecond counter, so the comparison is an
     /// unsigned subtraction that survives the wrap.
-    void update(types::Button raw, uint32_t nowMs);
+    void update(oat::types::Button raw, uint32_t nowMs);
 
-    types::Button committed() const;
+    oat::types::Button committed() const;
 
     /// True once per change of the committed key, with the new key in `out`.
-    bool changed(types::Button *out);
+    bool changed(oat::types::Button *out);
 
   private:
-    types::Button _raw;
-    types::Button _committed;
-    types::Button _reported;
+    oat::types::Button _raw;
+    oat::types::Button _committed;
+    oat::types::Button _reported;
     uint32_t _rawSince;
 };
 
 }  // namespace adapters
+}  // namespace oat

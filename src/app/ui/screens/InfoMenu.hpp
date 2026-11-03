@@ -8,6 +8,8 @@
 #include "ports/IMountReadModel.hpp"
 #include "ports/IMountSiteTime.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -43,12 +45,12 @@ class InfoMenu
     ///
     /// Not `const`: the gyro entry is skipped in place when the board has no sensor, exactly as the
     /// legacy screen did, so one paint can move the selection.
-    void render(ports::IMountReadModel &read,
-                ports::IMountConfiguration &config,
-                ports::IMountSiteTime &siteTime,
+    void render(oat::ports::IMountReadModel &read,
+                oat::ports::IMountConfiguration &config,
+                oat::ports::IMountSiteTime &siteTime,
                 const InfoMenuEnvironment &environment,
                 unsigned long now,
-                ports::IDisplay &display);
+                oat::ports::IDisplay &display);
 
     static constexpr uint8_t kEntryCount = 15;  // entries 0..15
 
@@ -59,3 +61,4 @@ class InfoMenu
 };
 
 }  // namespace app
+}  // namespace oat

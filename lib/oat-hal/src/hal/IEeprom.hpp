@@ -3,6 +3,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -38,3 +40,4 @@ class IEeprom
 };
 
 }  // namespace hal
+}  // namespace oat

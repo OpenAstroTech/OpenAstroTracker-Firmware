@@ -26,6 +26,8 @@ uint8_t subPageCount(uint8_t index)
 
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 
@@ -40,20 +42,20 @@ MenuKeyResult InfoMenu::handleKey(const MenuKeyInput &input)
 {
     switch (input.edge)
     {
-        case types::Button::Down:
-            _index = static_cast<uint8_t>(types::adjustWrap(_index, 1, 0, kEntryCount));
+        case oat::types::Button::Down:
+            _index = static_cast<uint8_t>(oat::types::adjustWrap(_index, 1, 0, kEntryCount));
             break;
 
-        case types::Button::Up:
-            _index = static_cast<uint8_t>(types::adjustWrap(_index, -1, 0, kEntryCount));
+        case oat::types::Button::Up:
+            _index = static_cast<uint8_t>(oat::types::adjustWrap(_index, -1, 0, kEntryCount));
             break;
 
-        case types::Button::Select:
-        case types::Button::Left:
-            _subIndex = static_cast<uint8_t>(types::adjustWrap(_subIndex, 1, 0, subPageCount(_index) - 1));
+        case oat::types::Button::Select:
+        case oat::types::Button::Left:
+            _subIndex = static_cast<uint8_t>(oat::types::adjustWrap(_subIndex, 1, 0, subPageCount(_index) - 1));
             break;
 
-        case types::Button::Right:
+        case oat::types::Button::Right:
             return MenuKeyResult::NextScreen;
 
         default:
@@ -64,12 +66,12 @@ MenuKeyResult InfoMenu::handleKey(const MenuKeyInput &input)
     return MenuKeyResult::WaitForRelease;
 }
 
-void InfoMenu::render(ports::IMountReadModel &read,
-                      ports::IMountConfiguration &config,
-                      ports::IMountSiteTime &siteTime,
+void InfoMenu::render(oat::ports::IMountReadModel &read,
+                      oat::ports::IMountConfiguration &config,
+                      oat::ports::IMountSiteTime &siteTime,
                       const InfoMenuEnvironment &environment,
                       unsigned long now,
-                      ports::IDisplay &display)
+                      oat::ports::IDisplay &display)
 {
     if ((now - _lastUpdate) <= kUpdateInterval)
     {
@@ -146,7 +148,7 @@ void InfoMenu::render(ports::IMountReadModel &read,
             {
                 // No sensor on this board: step over the entry instead of painting an empty row,
                 // which is what the legacy screen did.
-                _index = static_cast<uint8_t>(types::adjustWrap(_index, 1, 0, kEntryCount));
+                _index = static_cast<uint8_t>(oat::types::adjustWrap(_index, 1, 0, kEntryCount));
                 return;
             }
             break;
@@ -178,7 +180,7 @@ void InfoMenu::render(ports::IMountReadModel &read,
                 const unsigned long msPerDay = 60UL * 60UL * 24UL * 1000UL;
                 const int days               = static_cast<int>(now / msPerDay);
                 const unsigned long today    = now - (static_cast<unsigned long>(days) * msPerDay);
-                const types::DayTime elapsed(static_cast<double>(today) / (1000.0 * 3600.0));
+                const oat::types::DayTime elapsed(static_cast<double>(today) / (1000.0 * 3600.0));
                 OAT_SNPRINTF(
                     row, sizeof(row), "Up: %dd %02d:%02d:%02d", days, elapsed.getHours(), elapsed.getMinutes(), elapsed.getSeconds());
             }
@@ -193,14 +195,14 @@ void InfoMenu::render(ports::IMountReadModel &read,
 
         case 10:
             {
-                const types::DayTime utc = siteTime.getUtcTime();
+                const oat::types::DayTime utc = siteTime.getUtcTime();
                 OAT_SNPRINTF(row, sizeof(row), "UTC: %02d:%02d:%02d", utc.getHours(), utc.getMinutes(), utc.getSeconds());
             }
             break;
 
         case 11:
             {
-                const types::DayTime local = siteTime.getLocalTime();
+                const oat::types::DayTime local = siteTime.getLocalTime();
                 OAT_SNPRINTF(row, sizeof(row), "Time: %02d:%02d:%02d", local.getHours(), local.getMinutes(), local.getSeconds());
             }
             break;
@@ -211,14 +213,14 @@ void InfoMenu::render(ports::IMountReadModel &read,
 
         case 13:
             {
-                const types::DayTime lst = read.calculateLst();
+                const oat::types::DayTime lst = read.calculateLst();
                 OAT_SNPRINTF(row, sizeof(row), "LST: %02d:%02d:%02d", lst.getHours(), lst.getMinutes(), lst.getSeconds());
             }
             break;
 
         case 14:
             {
-                const types::DayTime ha = read.calculateHa();
+                const oat::types::DayTime ha = read.calculateHa();
                 OAT_SNPRINTF(row, sizeof(row), "HA: %02d:%02d:%02d", ha.getHours(), ha.getMinutes(), ha.getSeconds());
             }
             break;
@@ -233,3 +235,4 @@ void InfoMenu::render(ports::IMountReadModel &read,
 }
 
 }  // namespace app
+}  // namespace oat

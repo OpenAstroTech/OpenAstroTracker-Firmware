@@ -7,15 +7,15 @@
 #include "../test_common/ports_fakes/FakeMountSettings.hpp"
 #include "../test_common/ports_fakes/FakeStatusSources.hpp"
 
-using app::HaMenu;
-using app::HaMenuOutcome;
-using app::MenuKeyInput;
-using app::MenuKeyResult;
+using oat::app::HaMenu;
+using oat::app::HaMenuOutcome;
+using oat::app::MenuKeyInput;
+using oat::app::MenuKeyResult;
 using fakes::FakeDisplay;
 using fakes::FakeMountReadModel;
 using fakes::FakeMountSettings;
 using fakes::FakeSiteTime;
-using types::Button;
+using oat::types::Button;
 
 namespace
 {
@@ -31,7 +31,7 @@ MenuKeyInput heldOnly(Button key)
 }
 
 /// A receiver the test drives: no fix until `hasFix` is set.
-class FakeGps final : public ports::IGps
+class FakeGps final : public oat::ports::IGps
 {
   public:
     bool begin() override
@@ -50,7 +50,7 @@ class FakeGps final : public ports::IGps
         return hasFix;
     }
 
-    ports::GpsFix fix() override
+    oat::ports::GpsFix fix() override
     {
         return currentFix;
     }
@@ -58,7 +58,7 @@ class FakeGps final : public ports::IGps
     bool hasFix    = false;
     int beginCalls = 0;
     int pollCalls  = 0;
-    ports::GpsFix currentFix {};
+    oat::ports::GpsFix currentFix {};
 };
 
 /// The ports the screen needs, wired to the fakes and to a clock the test controls.
@@ -67,7 +67,7 @@ struct Harness {
     FakeMountSettings settings;
     FakeSiteTime siteTime;
     FakeDisplay display;
-    app::UiPorts ports;
+    oat::app::UiPorts ports;
 
     Harness()
     {
@@ -83,7 +83,7 @@ struct Harness {
 
     /// A clock that moves a millisecond per read, so `UiPorts::delay()` — which spins on the clock
     /// and yields — always terminates.
-    struct TestClock final : public ports::IClock {
+    struct TestClock final : public oat::ports::IClock {
         uint32_t nowValue = 10000;
 
         uint32_t now() override
@@ -97,7 +97,7 @@ struct Harness {
         }
     } clock;
 
-    struct TestScheduler final : public ports::IScheduler {
+    struct TestScheduler final : public oat::ports::IScheduler {
         void yield() override
         {
         }
@@ -114,7 +114,7 @@ TEST(HaMenuTest, WithoutAReceiverTheScreenIsTheManualEditor)
 
     menu.render(harness.read, harness.display);
 
-    EXPECT_EQ(app::HaMenu::State::EnterManually, menu.state());
+    EXPECT_EQ(oat::app::HaMenu::State::EnterManually, menu.state());
     EXPECT_EQ(">00h 00m        ", std::string(harness.display.row(1)));
 }
 
@@ -169,7 +169,7 @@ TEST(HaMenuTest, TheReceiverStartsInTheFoundSatsState)
 
     menu.render(harness.read, harness.display);
 
-    EXPECT_EQ(app::HaMenu::State::StartingGps, menu.state());
+    EXPECT_EQ(oat::app::HaMenu::State::StartingGps, menu.state());
     EXPECT_EQ("* Found 0 sats  ", std::string(harness.display.row(1)));
 }
 
@@ -196,7 +196,7 @@ TEST(HaMenuTest, AFreshFixSetsTheSiteAndTheClock)
 
     EXPECT_EQ(MenuKeyResult::WaitForRelease,
               menu.handleKey(MenuKeyInput {Button::None, Button::None}, harness.ports, &gps, false, outcome));
-    EXPECT_EQ(app::HaMenu::State::ShowingSync, menu.state());
+    EXPECT_EQ(oat::app::HaMenu::State::ShowingSync, menu.state());
     EXPECT_EQ(1, gps.pollCalls);
     EXPECT_NEAR(52.5, static_cast<double>(harness.siteTime.latitude().getTotalHours()), 0.001);
     EXPECT_NEAR(-1.25, static_cast<double>(harness.siteTime.longitude().getTotalHours()), 0.001);
@@ -221,7 +221,7 @@ TEST(HaMenuTest, AStaleFixIsNotApplied)
 
     menu.handleKey(MenuKeyInput {Button::None, Button::None}, harness.ports, &gps, false, outcome);
 
-    EXPECT_EQ(app::HaMenu::State::StartingGps, menu.state());
+    EXPECT_EQ(oat::app::HaMenu::State::StartingGps, menu.state());
     EXPECT_EQ(0.0, static_cast<double>(harness.siteTime.latitude().getTotalHours() - 52.5));
 }
 
@@ -234,13 +234,13 @@ TEST(HaMenuTest, UpAndDownWalkTheThreeGpsStates)
     menu.enter(true);
 
     menu.handleKey(pressed(Button::Down), harness.ports, &gps, false, outcome);
-    EXPECT_EQ(app::HaMenu::State::ShowingSet, menu.state());
+    EXPECT_EQ(oat::app::HaMenu::State::ShowingSet, menu.state());
 
     menu.handleKey(pressed(Button::Down), harness.ports, &gps, false, outcome);
-    EXPECT_EQ(app::HaMenu::State::ShowingSync, menu.state());
+    EXPECT_EQ(oat::app::HaMenu::State::ShowingSync, menu.state());
 
     menu.handleKey(pressed(Button::Up), harness.ports, &gps, false, outcome);
-    EXPECT_EQ(app::HaMenu::State::ShowingSet, menu.state());
+    EXPECT_EQ(oat::app::HaMenu::State::ShowingSet, menu.state());
 }
 
 TEST(HaMenuTest, TheSyncAndSetRowsSayWhichOneIsShowing)
@@ -266,14 +266,14 @@ TEST(HaMenuTest, ManualEntryAdjustsTheHourOrTheMinuteOnEachPress)
     Harness harness;
     FakeGps gps;
     HaMenuOutcome outcome;
-    harness.read.haTime     = types::DayTime(5, 30, 0);
+    harness.read.haTime     = oat::types::DayTime(5, 30, 0);
     harness.siteTime.lastHa = harness.read.haTime;
     menu.enter(true);
 
     // StartingGps -> ShowingSet -> EnterManually.
     menu.handleKey(pressed(Button::Down), harness.ports, &gps, false, outcome);
     menu.handleKey(pressed(Button::Select), harness.ports, &gps, false, outcome);
-    EXPECT_EQ(app::HaMenu::State::EnterManually, menu.state());
+    EXPECT_EQ(oat::app::HaMenu::State::EnterManually, menu.state());
 
     menu.handleKey(pressed(Button::Up), harness.ports, &gps, false, outcome);
     EXPECT_EQ(6, harness.siteTime.lastHa.getHours());
@@ -296,7 +296,7 @@ TEST(HaMenuTest, StoringFromManualEntryKeepsTheScreenOnTheSetState)
     menu.handleKey(pressed(Button::Select), harness.ports, &gps, false, outcome);
 
     EXPECT_TRUE(outcome.haStored);
-    EXPECT_EQ(app::HaMenu::State::ShowingSet, menu.state());
+    EXPECT_EQ(oat::app::HaMenu::State::ShowingSet, menu.state());
     EXPECT_EQ(1, harness.settings.storeHaCalls);
 }
 
@@ -309,7 +309,7 @@ TEST(HaMenuTest, RightStopsListeningWhileTheReceiverIsStillRunning)
     menu.enter(true);
 
     EXPECT_EQ(MenuKeyResult::WaitForRelease, menu.handleKey(pressed(Button::Right), harness.ports, &gps, false, outcome));
-    EXPECT_EQ(app::HaMenu::State::ShowingSync, menu.state());
+    EXPECT_EQ(oat::app::HaMenu::State::ShowingSync, menu.state());
 }
 
 TEST(HaMenuTest, WithoutAReceiverTheArrowsRepeatWhileHeld)
@@ -317,7 +317,7 @@ TEST(HaMenuTest, WithoutAReceiverTheArrowsRepeatWhileHeld)
     HaMenu menu;
     Harness harness;
     HaMenuOutcome outcome;
-    harness.read.haTime = types::DayTime(5, 30, 0);
+    harness.read.haTime = oat::types::DayTime(5, 30, 0);
     menu.enter(false);
 
     // A held key repeats the step; the edge is what the released / changed key produces.

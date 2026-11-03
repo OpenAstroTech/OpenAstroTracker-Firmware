@@ -6,6 +6,8 @@ POP_NO_WARNINGS
 
 #include "hal/arduino/ArduinoSystemClock.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -30,3 +32,4 @@ void ArduinoSystemClock::delayMicroseconds(uint16_t microseconds) const
 }
 
 }  // namespace hal
+}  // namespace oat

@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace core
 {
 /// The driver-side decisions a build makes that are *not* register values.
@@ -22,3 +24,4 @@ struct DriverConfig {
 };
 
 }  // namespace core
+}  // namespace oat

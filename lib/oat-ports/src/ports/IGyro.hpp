@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace ports
 {
 
@@ -41,3 +43,4 @@ class IGyro
 };
 
 }  // namespace ports
+}  // namespace oat

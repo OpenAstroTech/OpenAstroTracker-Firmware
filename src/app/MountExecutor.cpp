@@ -13,19 +13,19 @@
 
 // The menu screens pass the historical `B0xxx` constants through `ports::IMountReadModel`; core
 // owns the format vocabulary, so the two must not drift.
-static_assert(static_cast<uint8_t>(core::CoordinateFormat::LcdMenu) == LCDMENU_STRING, "format value drift: LcdMenu");
-static_assert(static_cast<uint8_t>(core::CoordinateFormat::Meade) == MEADE_STRING, "format value drift: Meade");
-static_assert(static_cast<uint8_t>(core::CoordinateFormat::Print) == PRINT_STRING, "format value drift: Print");
-static_assert(static_cast<uint8_t>(core::CoordinateFormat::Lcd) == LCD_STRING, "format value drift: Lcd");
-static_assert(static_cast<uint8_t>(core::CoordinateFormat::Compact) == COMPACT_STRING, "format value drift: Compact");
-static_assert(core::kCoordinateFormatMask == FORMAT_STRING_MASK, "format mask drift");
-static_assert(core::kTargetFlag == TARGET_STRING, "target flag drift");
+static_assert(static_cast<uint8_t>(oat::core::CoordinateFormat::LcdMenu) == LCDMENU_STRING, "format value drift: LcdMenu");
+static_assert(static_cast<uint8_t>(oat::core::CoordinateFormat::Meade) == MEADE_STRING, "format value drift: Meade");
+static_assert(static_cast<uint8_t>(oat::core::CoordinateFormat::Print) == PRINT_STRING, "format value drift: Print");
+static_assert(static_cast<uint8_t>(oat::core::CoordinateFormat::Lcd) == LCD_STRING, "format value drift: Lcd");
+static_assert(static_cast<uint8_t>(oat::core::CoordinateFormat::Compact) == COMPACT_STRING, "format value drift: Compact");
+static_assert(oat::core::kCoordinateFormatMask == FORMAT_STRING_MASK, "format mask drift");
+static_assert(oat::core::kTargetFlag == TARGET_STRING, "target flag drift");
 
-static_assert(static_cast<uint8_t>(core::SlewDirection::North) == NORTH, "direction value drift: North");
-static_assert(static_cast<uint8_t>(core::SlewDirection::East) == EAST, "direction value drift: East");
-static_assert(static_cast<uint8_t>(core::SlewDirection::South) == SOUTH, "direction value drift: South");
-static_assert(static_cast<uint8_t>(core::SlewDirection::West) == WEST, "direction value drift: West");
-static_assert(static_cast<uint8_t>(core::SlewDirection::Tracking) == TRACKING, "direction value drift: Tracking");
+static_assert(static_cast<uint8_t>(oat::core::SlewDirection::North) == NORTH, "direction value drift: North");
+static_assert(static_cast<uint8_t>(oat::core::SlewDirection::East) == EAST, "direction value drift: East");
+static_assert(static_cast<uint8_t>(oat::core::SlewDirection::South) == SOUTH, "direction value drift: South");
+static_assert(static_cast<uint8_t>(oat::core::SlewDirection::West) == WEST, "direction value drift: West");
+static_assert(static_cast<uint8_t>(oat::core::SlewDirection::Tracking) == TRACKING, "direction value drift: Tracking");
 #include "core/CoordinateMath.hpp"
 #include "core/ActivityState.hpp"
 #include "adapters/meade/MountStatusReport.hpp"
@@ -61,6 +61,8 @@ static_assert(static_cast<uint8_t>(core::SlewDirection::Tracking) == TRACKING, "
 
 const float siderealDegreesInHour = 14.95904348958;
 
+namespace oat
+{
 namespace app
 {
 /////////////////////////////////
@@ -85,7 +87,7 @@ bool isTrackingThunk(void *context)
 }
 }  // namespace
 
-MountExecutor::MountExecutor(const MountDeps &deps, const core::MountConfig &config, Coordinator &coordinator)
+MountExecutor::MountExecutor(const MountDeps &deps, const oat::core::MountConfig &config, Coordinator &coordinator)
     : _deps(deps), _config(config), _coordinator(coordinator), _readout(_axes,
                                                                         coordinator,
                                                                         _settings,
@@ -124,8 +126,8 @@ void MountExecutor::initializeVariables()
     _coordinator.tracking().detach();
     _coordinator.focus().detach();
 
-    _siteTime.setLatitude(types::Latitude(_coordinator.state().isNorthernHemisphere() ? 45.0f : -45.0f));
-    _siteTime.setLongitude(types::Longitude(100.0));
+    _siteTime.setLatitude(oat::types::Latitude(_coordinator.state().isNorthernHemisphere() ? 45.0f : -45.0f));
+    _siteTime.setLongitude(oat::types::Longitude(100.0));
     _zeroPosDEC = 0.0f;
 
     _coordinator.slew().clearTotalMove();
@@ -137,15 +139,15 @@ void MountExecutor::initializeVariables()
 
     _siteTime.setLocalUtcOffset(0);
     _siteTime.setLocalStartDate({2021, 1, 1});
-    _siteTime.setLocalStartTime(types::DayTime(0), static_cast<unsigned long>(-1));
+    _siteTime.setLocalStartTime(oat::types::DayTime(0), static_cast<unsigned long>(-1));
     _lastTRKCheck = 0;
 }
 
 /// Records a fact for the tick boundary. The next `loop()` delivers it, so a subscriber
 /// is never called from inside the code that just changed the mount's state.
-void MountExecutor::publishEvent(types::MountEventType type, bool succeeded)
+void MountExecutor::publishEvent(oat::types::MountEventType type, bool succeeded)
 {
-    types::MountEvent event;
+    oat::types::MountEvent event;
     event.type      = type;
     event.succeeded = succeeded;
     _coordinator.events().publish(event);
@@ -155,7 +157,7 @@ void MountExecutor::setStatus(int state)
 {
     // The bitfield is a read-modify-write; hal's guard is what makes it safe against the step
     // generator. See hal/CriticalSection.hpp.
-    const hal::CriticalSection lock;
+    const oat::hal::CriticalSection lock;
     _coordinator.state().reset((uint16_t) state);
 }
 
@@ -163,7 +165,7 @@ void MountExecutor::setStatusFlag(int flag)
 {
     // The bitfield is a read-modify-write; hal's guard is what makes it safe against the step
     // generator. See hal/CriticalSection.hpp.
-    const hal::CriticalSection lock;
+    const oat::hal::CriticalSection lock;
     _coordinator.state().set((uint16_t) flag);
 }
 
@@ -171,7 +173,7 @@ void MountExecutor::clearStatusFlag(int flag)
 {
     // The bitfield is a read-modify-write; hal's guard is what makes it safe against the step
     // generator. See hal/CriticalSection.hpp.
-    const hal::CriticalSection lock;
+    const oat::hal::CriticalSection lock;
     _coordinator.state().clear((uint16_t) flag);
 }
 
@@ -185,14 +187,14 @@ bool MountExecutor::isSlewingRAorDEC() const
 void MountExecutor::applyParkingStatus()
 {
     clearStatusFlag(STATUS_PARKING | STATUS_PARKING_POS);
-    const uint16_t bit = core::ParkingController::statusBitFor(_coordinator.parking().phase());
+    const uint16_t bit = oat::core::ParkingController::statusBitFor(_coordinator.parking().phase());
     if (bit != 0)
     {
         setStatusFlag(bit);
     }
 }
 
-core::MountActivityFacts MountExecutor::activityFacts() const
+oat::core::MountActivityFacts MountExecutor::activityFacts() const
 {
     return _coordinator.activityFacts();
 }
@@ -208,20 +210,20 @@ float MountExecutor::checkRALimit()
 {
     // The arithmetic and the folding live in core::RaTrackingLimit; the side effect — stopping the
     // tracker — stays here, because it owns the axes.
-    core::RaLimitFacts facts;
-    facts.homeRaHours        = types::DayTime(_siteTime.raZeroPoint()).getTotalHours() + getTrackedHours();
+    oat::core::RaLimitFacts facts;
+    facts.homeRaHours        = oat::types::DayTime(_siteTime.raZeroPoint()).getTotalHours() + getTrackedHours();
     facts.currentRaHours     = currentRA().getTotalHours();
     facts.decAxisDegrees     = (_axes.dec()->currentPosition() / _settings.stepsPerDegree(DEC_STEPS)) + _zeroPosDEC;
     facts.northernHemisphere = _coordinator.state().isNorthernHemisphere();
     facts.limitHours         = buildLimitConfig().raTrackingLimitHours;
 
-    const core::RaLimitResult result = core::RaTrackingLimit::evaluate(facts);
+    const oat::core::RaLimitResult result = oat::core::RaTrackingLimit::evaluate(facts);
 
     OAT_LOG(_deps.logger,
             DEBUG_MOUNT_VERBOSE,
             "[MOUNT]: checkRALimit: homeRA: %f (ZeroPos: %f + TrkHrs: %f), remaining: %f",
             facts.homeRaHours,
-            types::DayTime(_siteTime.raZeroPoint()).getTotalHours(),
+            oat::types::DayTime(_siteTime.raZeroPoint()).getTotalHours(),
             getTrackedHours(),
             result.remainingHours);
 
@@ -241,12 +243,12 @@ float MountExecutor::checkRALimit()
 }
 
 /////////////////////////////////
-types::DayTime MountExecutor::currentRA() const
+oat::types::DayTime MountExecutor::currentRA() const
 {
     return _readout.currentRA();
 }
 
-types::Declination MountExecutor::currentDEC() const
+oat::types::Declination MountExecutor::currentDEC() const
 {
     return _readout.currentDEC();
 }
@@ -341,17 +343,17 @@ long MountExecutor::getCurrentStepperPosition(int direction)
     return _readout.getCurrentStepperPosition(direction);
 }
 
-types::DayTime MountExecutor::calculateLst()
+oat::types::DayTime MountExecutor::calculateLst()
 {
     return _readout.calculateLst();
 }
 
-types::DayTime &MountExecutor::targetRA()
+oat::types::DayTime &MountExecutor::targetRA()
 {
     return _readout.targetRA();
 }
 
-types::Declination &MountExecutor::targetDEC()
+oat::types::Declination &MountExecutor::targetDEC()
 {
     return _readout.targetDEC();
 }
@@ -463,3 +465,4 @@ void MountExecutor::getDecLimitPositions(float &lowerLimit, float &upperLimit)
 }
 
 }  // namespace app
+}  // namespace oat

@@ -8,13 +8,13 @@
 #include "../test_common/ports_fakes/FakeMountMotion.hpp"
 #include "../test_common/ports_fakes/FakeStatusSources.hpp"
 
-using app::MenuKeyInput;
-using app::MenuKeyResult;
-using app::PoiMenu;
+using oat::app::MenuKeyInput;
+using oat::app::MenuKeyResult;
+using oat::app::PoiMenu;
 using fakes::FakeDisplay;
 using fakes::FakeMountMotion;
 using fakes::FakeMountReadModel;
-using types::Button;
+using oat::types::Button;
 
 namespace
 {
@@ -61,7 +61,7 @@ TEST(PoiMenuTest, TheListWrapsOntoTheParkCommandAndBack)
     FakeMountMotion motion;
 
     menu.handleKey(pressed(Button::Up), read, motion, kNorth);
-    EXPECT_EQ(app::kParkPointOfInterest, menu.selected());
+    EXPECT_EQ(oat::app::kParkPointOfInterest, menu.selected());
 
     menu.handleKey(pressed(Button::Down), read, motion, kNorth);
     EXPECT_EQ(0, menu.selected());
@@ -131,11 +131,11 @@ TEST(PoiMenuTest, TheThreeTrailingEntriesAreCommands)
     FakeMountMotion motion;
 
     // Home.
-    for (int i = 0; i < app::kHomePointOfInterest; i++)
+    for (int i = 0; i < oat::app::kHomePointOfInterest; i++)
     {
         menu.handleKey(pressed(Button::Down), read, motion, kNorth);
     }
-    EXPECT_EQ(app::kHomePointOfInterest, menu.selected());
+    EXPECT_EQ(oat::app::kHomePointOfInterest, menu.selected());
     menu.handleKey(pressed(Button::Select), read, motion, kNorth);
     EXPECT_EQ(1, motion.slewToHomeCalls);
     EXPECT_EQ(0, motion.slewToTargetCalls);

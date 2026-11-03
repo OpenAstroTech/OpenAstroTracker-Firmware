@@ -10,6 +10,8 @@
 
     #include "hal/IButtonMatrix.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -33,5 +35,6 @@ class I2cExpanderButtons final : public IButtonMatrix
 };
 
 }  // namespace hal
+}  // namespace oat
 
 #endif

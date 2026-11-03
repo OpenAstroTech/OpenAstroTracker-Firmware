@@ -2,6 +2,8 @@
 
 #include "hal/IWifiStack.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -41,3 +43,4 @@ class Esp32WifiStack final : public IWifiStack
 };
 
 }  // namespace hal
+}  // namespace oat

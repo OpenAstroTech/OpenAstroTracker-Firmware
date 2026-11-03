@@ -6,6 +6,8 @@ POP_NO_WARNINGS
 
 #include "hal/rp2040/Rp2040TimerService.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -83,3 +85,4 @@ int64_t Rp2040TimerService::onOneShot(alarm_id_t id, void *context)
 }
 
 }  // namespace hal
+}  // namespace oat

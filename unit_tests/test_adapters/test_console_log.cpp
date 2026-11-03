@@ -5,7 +5,7 @@
 
 #include "adapters/ConsoleLog.hpp"
 
-using adapters::ConsoleLog;
+using oat::adapters::ConsoleLog;
 
 TEST(ConsoleLogTest, StartsEmpty)
 {

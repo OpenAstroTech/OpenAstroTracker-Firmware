@@ -13,7 +13,7 @@ namespace fakes
 /// The coordinate readouts are driven by the `TARGET_STRING` / `CURRENT_STRING` flag the caller
 /// passes, because that is the only distinction the screens make; the fake records the exact flag
 /// word so a test can assert what was asked for.
-class FakeMountReadModel : public ports::IMountReadModel
+class FakeMountReadModel : public oat::ports::IMountReadModel
 {
   public:
     long raStepperPosition  = 0;
@@ -37,40 +37,40 @@ class FakeMountReadModel : public ports::IMountReadModel
     int raPercentValue  = 100;
     int decPercentValue = 100;
 
-    types::DayTime lstTime;
-    types::DayTime haTime;
+    oat::types::DayTime lstTime;
+    oat::types::DayTime haTime;
 
     /// What the screen last asked for, so a test can assert the flag words.
     mutable uint8_t lastRaType    = 0;
     mutable uint8_t lastDecType   = 0;
     mutable long lastPositionAxis = 0;
 
-    types::DayTime currentRA() const override
+    oat::types::DayTime currentRA() const override
     {
         return currentRaValue;
     }
 
-    types::Declination currentDEC() const override
+    oat::types::Declination currentDEC() const override
     {
-        return types::Declination();
+        return oat::types::Declination();
     }
 
-    types::DayTime &targetRA() override
+    oat::types::DayTime &targetRA() override
     {
         return targetRaValue;
     }
 
-    types::Declination &targetDEC() override
+    oat::types::Declination &targetDEC() override
     {
         return targetDecValue;
     }
 
-    types::DayTime calculateHa() override
+    oat::types::DayTime calculateHa() override
     {
         return haTime;
     }
 
-    types::DayTime calculateLst() override
+    oat::types::DayTime calculateLst() override
     {
         return lstTime;
     }
@@ -86,7 +86,7 @@ class FakeMountReadModel : public ports::IMountReadModel
         return 0.0F;
     }
 
-    types::DayTime hourAngle() override
+    oat::types::DayTime hourAngle() override
     {
         return haTime;
     }
@@ -196,14 +196,14 @@ class FakeMountReadModel : public ports::IMountReadModel
     }
 
     /// The target the screen writes, and the current position it reads.
-    types::DayTime targetRaValue;
-    types::DayTime currentRaValue;
-    types::Declination targetDecValue;
+    oat::types::DayTime targetRaValue;
+    oat::types::DayTime currentRaValue;
+    oat::types::Declination targetDecValue;
 };
 
 /// A `ports::IMountConfiguration` whose only interesting answers are the four the status screen
 /// reads: the tracking speed, the two DEC soft limits and — via the inherited motion face — nothing.
-class FakeMountConfiguration final : public ports::IMountConfiguration
+class FakeMountConfiguration final : public oat::ports::IMountConfiguration
 {
   public:
     float trackingSpeed = 1.002738F;
@@ -265,7 +265,7 @@ class FakeMountConfiguration final : public ports::IMountConfiguration
     void setHome(bool) override
     {
     }
-    void syncPosition(const types::DayTime &, const types::Declination &) override
+    void syncPosition(const oat::types::DayTime &, const oat::types::Declination &) override
     {
     }
     void setTrackingStepperPos(long) override
@@ -383,41 +383,41 @@ class FakeMountConfiguration final : public ports::IMountConfiguration
 };
 
 /// A `ports::IMountSiteTime` holding fixed site and clock values.
-class FakeSiteTime final : public ports::IMountSiteTime
+class FakeSiteTime final : public oat::ports::IMountSiteTime
 {
   public:
-    types::Latitude siteLatitude   = types::Latitude(52.5F);
-    types::Longitude siteLongitude = types::Longitude(-1.25F);
-    types::DayTime localTime       = types::DayTime(21, 30, 15);
-    types::DayTime utcTime         = types::DayTime(20, 30, 15);
+    oat::types::Latitude siteLatitude   = oat::types::Latitude(52.5F);
+    oat::types::Longitude siteLongitude = oat::types::Longitude(-1.25F);
+    oat::types::DayTime localTime       = oat::types::DayTime(21, 30, 15);
+    oat::types::DayTime utcTime         = oat::types::DayTime(20, 30, 15);
     LocalDate localDate            = {2024, 7, 9};
     int utcOffset                  = 1;
 
     /// The last hour angle written, and how many times it was written.
-    types::DayTime lastHa;
+    oat::types::DayTime lastHa;
     int setHaCalls = 0;
 
-    types::Latitude latitude() const override
+    oat::types::Latitude latitude() const override
     {
         return siteLatitude;
     }
-    types::Longitude longitude() const override
+    oat::types::Longitude longitude() const override
     {
         return siteLongitude;
     }
-    void setLatitude(const types::Latitude &value) override
+    void setLatitude(const oat::types::Latitude &value) override
     {
         siteLatitude = value;
     }
-    void setLongitude(const types::Longitude &value) override
+    void setLongitude(const oat::types::Longitude &value) override
     {
         siteLongitude = value;
     }
-    types::DayTime getLocalTime() override
+    oat::types::DayTime getLocalTime() override
     {
         return localTime;
     }
-    types::DayTime getUtcTime() override
+    oat::types::DayTime getUtcTime() override
     {
         return utcTime;
     }
@@ -433,16 +433,16 @@ class FakeSiteTime final : public ports::IMountSiteTime
     {
         utcOffset = offset;
     }
-    void setLocalStartTime(const types::DayTime &) override
+    void setLocalStartTime(const oat::types::DayTime &) override
     {
     }
     void setLocalStartDate(int, int, int) override
     {
     }
-    void setLST(const types::DayTime &) override
+    void setLST(const oat::types::DayTime &) override
     {
     }
-    void setHA(const types::DayTime &value) override
+    void setHA(const oat::types::DayTime &value) override
     {
         lastHa = value;
         setHaCalls++;

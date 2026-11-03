@@ -4,14 +4,14 @@
 #include "../test_common/hal_fakes/FakeSystemClock.hpp"
 #include "core/MountCoordinator.hpp"
 
-using core::Admission;
-using core::MountCoordinator;
-using core::MountRequest;
-using core::ParkingPhase;
-using core::SlewIntent;
-using core::StatusBit;
-using types::MountEvent;
-using types::MountEventType;
+using oat::core::Admission;
+using oat::core::MountCoordinator;
+using oat::core::MountRequest;
+using oat::core::ParkingPhase;
+using oat::core::SlewIntent;
+using oat::core::StatusBit;
+using oat::types::MountEvent;
+using oat::types::MountEventType;
 
 namespace
 {
@@ -36,7 +36,7 @@ struct Fixture {
 };
 
 /// Collects what the coordinator's event bus delivers.
-class RecordingSink final : public ports::IEventSink
+class RecordingSink final : public oat::ports::IEventSink
 {
   public:
     void onMountEvent(const MountEvent &event) override
@@ -77,7 +77,7 @@ TEST(MountCoordinatorTest, StartsIdle)
 {
     Fixture f;
 
-    core::MountActivityFacts facts = f.coordinator.activityFacts();
+    oat::core::MountActivityFacts facts = f.coordinator.activityFacts();
     EXPECT_FALSE(facts.parking);
     EXPECT_FALSE(facts.tracking);
     EXPECT_FALSE(facts.guiding);
@@ -96,7 +96,7 @@ TEST(MountCoordinatorTest, ActivityFactsMirrorTheMountsOwnAccessors)
     f.coordinator.state().set(mask(StatusBit::Slewing));
     f.coordinator.state().set(mask(StatusBit::FindingHome));
 
-    core::MountActivityFacts facts = f.coordinator.activityFacts();
+    oat::core::MountActivityFacts facts = f.coordinator.activityFacts();
     EXPECT_TRUE(facts.tracking);
     EXPECT_TRUE(facts.slewing);
     EXPECT_TRUE(facts.findingHome);
@@ -196,7 +196,7 @@ TEST(MountCoordinatorTest, TickDeliversQueuedEventsBeforePolling)
     f.coordinator.events().subscribe(&sink);
     f.coordinator.events().publish(MountEvent {MountEventType::TrackingStarted, false});
 
-    const core::TickOutcome outcome = f.coordinator.tick(false);
+    const oat::core::TickOutcome outcome = f.coordinator.tick(false);
 
     EXPECT_EQ(1, sink.count);
     EXPECT_FALSE(outcome.azAltJustStopped);
@@ -246,7 +246,7 @@ TEST(MountCoordinatorTest, GuidingTickReportsTheExpiredAxes)
     // A pulse with a deadline still in the future is not expiring yet.
     f.coordinator.state().set(mask(StatusBit::GuidePulse));
     f.coordinator.guiding().startRa(50);
-    core::TickOutcome outcome = f.coordinator.tick(false);
+    oat::core::TickOutcome outcome = f.coordinator.tick(false);
     EXPECT_TRUE(outcome.guiding);
     EXPECT_FALSE(outcome.guidingRaExpired);
     EXPECT_FALSE(outcome.guidingDecExpired);  // no DEC pulse was started
@@ -279,7 +279,7 @@ TEST(MountCoordinatorTest, ArrivalFactsComeFromTheOwnedControllers)
 {
     Fixture f;
 
-    core::ArrivalFacts idle = f.coordinator.arrivalFacts();
+    oat::core::ArrivalFacts idle = f.coordinator.arrivalFacts();
     EXPECT_EQ(SlewIntent::None, idle.intent);
     EXPECT_FALSE(idle.parking);
     EXPECT_FALSE(idle.headingToParkPosition);
@@ -293,7 +293,7 @@ TEST(MountCoordinatorTest, ArrivalFactsComeFromTheOwnedControllers)
     f.coordinator.parking().beginHoming();
     f.coordinator.state().set(mask(StatusBit::FindingHome));
 
-    core::ArrivalFacts facts = f.coordinator.arrivalFacts();
+    oat::core::ArrivalFacts facts = f.coordinator.arrivalFacts();
     EXPECT_EQ(SlewIntent::Park, facts.intent);
     EXPECT_TRUE(facts.parking);
     EXPECT_FALSE(facts.headingToParkPosition);  // still on the homing leg
@@ -310,7 +310,7 @@ TEST(MountCoordinatorTest, CompletionPlanFollowsTheArrivalFacts)
     Fixture f;
 
     f.coordinator.slew().begin(SlewIntent::Target);
-    const core::CompletionPlan plan = f.coordinator.completionPlan();
+    const oat::core::CompletionPlan plan = f.coordinator.completionPlan();
     EXPECT_TRUE(plan.startTracking);  // a finished go-to resumes tracking
     EXPECT_TRUE(plan.decGuideMicrosteps);
 

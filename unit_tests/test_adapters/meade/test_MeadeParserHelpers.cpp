@@ -11,7 +11,7 @@
 
 #include "adapters/meade/MeadeParserHelpers.hpp"
 
-namespace meade = adapters::meade;
+namespace meade = oat::adapters::meade;
 
 namespace
 {

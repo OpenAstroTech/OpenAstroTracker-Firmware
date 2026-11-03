@@ -18,6 +18,8 @@ constexpr uint8_t kDriverInterface = 1;
     #include "arduino/AccelStepperMotor.hpp"
 #endif
 
+namespace oat
+{
 namespace hal
 {
 
@@ -55,3 +57,4 @@ IStepperMotor *makeAxisMotor(AxisRole role, uint8_t pin1, uint8_t pin2)
 }
 
 }  // namespace hal
+}  // namespace oat

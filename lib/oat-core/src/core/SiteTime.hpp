@@ -5,6 +5,8 @@
 #include "types/Latitude.hpp"
 #include "types/Longitude.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -20,28 +22,28 @@ namespace core
 class SiteTime
 {
   public:
-    types::Latitude latitude() const
+    oat::types::Latitude latitude() const
     {
         return _latitude;
     }
 
-    types::Longitude longitude() const
+    oat::types::Longitude longitude() const
     {
         return _longitude;
     }
 
-    void setLatitude(const types::Latitude &latitude)
+    void setLatitude(const oat::types::Latitude &latitude)
     {
         _latitude = latitude;
     }
 
-    void setLongitude(const types::Longitude &longitude)
+    void setLongitude(const oat::types::Longitude &longitude)
     {
         _longitude = longitude;
     }
 
     /// Local sidereal time.
-    types::DayTime lst() const
+    oat::types::DayTime lst() const
     {
         return _lst;
     }
@@ -49,7 +51,7 @@ class SiteTime
     /// Sets the sidereal time **and** the right-ascension zero point, which is what the mount has
     /// always done: home RA is "wherever the sky was when the session was set up". A sync moves
     /// the zero point on its own, which is why the two are separate fields.
-    void setLst(const types::DayTime &lst)
+    void setLst(const oat::types::DayTime &lst)
     {
         _lst         = lst;
         _raZeroPoint = lst;
@@ -57,12 +59,12 @@ class SiteTime
 
     /// Right ascension of the home position, in hours. Offset from `lst()` by whatever syncs have
     /// applied.
-    types::DayTime raZeroPoint() const
+    oat::types::DayTime raZeroPoint() const
     {
         return _raZeroPoint;
     }
 
-    void setRaZeroPoint(const types::DayTime &zeroPoint)
+    void setRaZeroPoint(const oat::types::DayTime &zeroPoint)
     {
         _raZeroPoint = zeroPoint;
     }
@@ -81,7 +83,7 @@ class SiteTime
     }
 
     /// The local time the session started at, and the millisecond tick it was set on.
-    types::DayTime localStartTime() const
+    oat::types::DayTime localStartTime() const
     {
         return _localStartTime;
     }
@@ -91,7 +93,7 @@ class SiteTime
         return _startSetMillis;
     }
 
-    void setLocalStartTime(const types::DayTime &localTime, unsigned long nowMillis);
+    void setLocalStartTime(const oat::types::DayTime &localTime, unsigned long nowMillis);
 
     CalendarDate localStartDate() const
     {
@@ -104,10 +106,10 @@ class SiteTime
     }
 
     /// Local time `nowMillis` milliseconds after the start time.
-    types::DayTime localTimeAt(unsigned long nowMillis) const;
+    oat::types::DayTime localTimeAt(unsigned long nowMillis) const;
 
     /// Local time `nowMillis` milliseconds after the start time, less the UTC offset.
-    types::DayTime utcTimeAt(unsigned long nowMillis) const;
+    oat::types::DayTime utcTimeAt(unsigned long nowMillis) const;
 
     /// The local calendar date `nowMillis` milliseconds after the start time. A day rolls over at
     /// local midnight, so a partial day still counts as one.
@@ -117,17 +119,18 @@ class SiteTime
     ///
     /// The sidereal formula wants the *UTC* calendar date, which differs from the local date for
     /// |UTC offset| hours each day, so the local date is converted before it is used.
-    types::DayTime lstAt(unsigned long nowMillis) const;
+    oat::types::DayTime lstAt(unsigned long nowMillis) const;
 
   private:
-    types::Latitude _latitude;
-    types::Longitude _longitude;
-    types::DayTime _lst;
-    types::DayTime _raZeroPoint;
-    types::DayTime _localStartTime;
+    oat::types::Latitude _latitude;
+    oat::types::Longitude _longitude;
+    oat::types::DayTime _lst;
+    oat::types::DayTime _raZeroPoint;
+    oat::types::DayTime _localStartTime;
     unsigned long _startSetMillis = 0;
     CalendarDate _localStartDate  = {0, 0, 0};
     int _localUtcOffset           = 0;
 };
 
 }  // namespace core
+}  // namespace oat

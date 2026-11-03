@@ -11,7 +11,7 @@
 
 #include "adapters/meade/MeadeParser.hpp"
 
-namespace meade = adapters::meade;
+namespace meade = oat::adapters::meade;
 
 namespace
 {
@@ -520,7 +520,7 @@ TEST(MeadeGet, unknown_suffix_returns_empty)
 // empty string.
 TEST(MeadeResponseDeferralTest, DeferralIsVisibleAndClearedByAFreshAssignment)
 {
-    adapters::meade::MeadeResponse response;
+    oat::adapters::meade::MeadeResponse response;
 
     EXPECT_FALSE(response.deferred());
 

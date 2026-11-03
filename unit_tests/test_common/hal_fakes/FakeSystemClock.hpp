@@ -11,7 +11,7 @@ namespace fakes
 /// A clock the test moves by hand. `delay()` does not block; it records the request
 /// and advances the clock by the same amount, which is what a real delay would do to
 /// a subsequent `millis()`.
-class FakeSystemClock final : public hal::ISystemClock
+class FakeSystemClock final : public oat::hal::ISystemClock
 {
   public:
     uint32_t millis() const override
@@ -67,7 +67,7 @@ class FakeSystemClock final : public hal::ISystemClock
 };
 
 /// The domain-side clock (`ports::IClock`) backed by a hand-moved counter.
-class FakeClock final : public ports::IClock
+class FakeClock final : public oat::ports::IClock
 {
   public:
     uint32_t now() override

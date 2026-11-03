@@ -2,6 +2,8 @@
 
 #include "ports/PortVocabulary.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -32,3 +34,4 @@ struct RelativeMovePlan {
 RelativeMovePlan planRelativeMove(StepperAxis axis, long steps, bool tracking);
 
 }  // namespace core
+}  // namespace oat

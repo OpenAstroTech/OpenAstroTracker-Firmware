@@ -5,7 +5,7 @@
 namespace
 {
 
-using hal::CharSymbol;
+using oat::hal::CharSymbol;
 
 /// The custom glyphs, for the panels that have user-defined character slots.
 struct SymbolBitmap {
@@ -58,7 +58,7 @@ bool symbolFor(char glyph, CharSymbol &symbol)
     }
 }
 
-uint8_t clampLevel(uint8_t level, const adapters::LcdMenuDisplay::BacklightRange &range)
+uint8_t clampLevel(uint8_t level, const oat::adapters::LcdMenuDisplay::BacklightRange &range)
 {
     if (level < range.minimum)
     {
@@ -73,10 +73,12 @@ uint8_t clampLevel(uint8_t level, const adapters::LcdMenuDisplay::BacklightRange
 
 }  // namespace
 
+namespace oat
+{
 namespace adapters
 {
 
-LcdMenuDisplay::LcdMenuDisplay(hal::ICharLcd &panel, ports::IMountSettings *settings, uint8_t columns, uint8_t rows, BacklightRange range)
+LcdMenuDisplay::LcdMenuDisplay(oat::hal::ICharLcd &panel, oat::ports::IMountSettings *settings, uint8_t columns, uint8_t rows, BacklightRange range)
     : _panel(panel), _settings(settings), _columns(columns), _rows(rows), _range(range), _brightness(range.minimum)
 {
     for (uint8_t row = 0; row < 2; row++)
@@ -219,3 +221,4 @@ void LcdMenuDisplay::applyBacklight(uint8_t level)
 }
 
 }  // namespace adapters
+}  // namespace oat

@@ -6,6 +6,8 @@
 #include "types/Latitude.hpp"
 #include "types/Longitude.hpp"
 
+namespace oat
+{
 namespace ports
 {
 /// The mount's durable settings: the values the firmware remembers across boots.
@@ -26,8 +28,8 @@ class IMountSettings
 
     /// The hour angle the mount was calibrated at, restored at boot so the alignment survives a
     /// power cycle.
-    virtual types::DayTime getHATime()                 = 0;
-    virtual void storeHATime(const types::DayTime &ha) = 0;
+    virtual oat::types::DayTime getHATime()                 = 0;
+    virtual void storeHATime(const oat::types::DayTime &ha) = 0;
 
     /// Timezone offset from UTC, same sign as `IMountSiteTime::getLocalUtcOffset`
     /// (`local = UTC + offset`).
@@ -61,11 +63,11 @@ class IMountSettings
     virtual void storeBacklashCorrectionSteps(int16_t steps) = 0;
 
     /// The site, as the operator or the GPS set it.
-    virtual types::Latitude getLatitude()                       = 0;
-    virtual void storeLatitude(const types::Latitude &latitude) = 0;
+    virtual oat::types::Latitude getLatitude()                       = 0;
+    virtual void storeLatitude(const oat::types::Latitude &latitude) = 0;
 
-    virtual types::Longitude getLongitude()                        = 0;
-    virtual void storeLongitude(const types::Longitude &longitude) = 0;
+    virtual oat::types::Longitude getLongitude()                        = 0;
+    virtual void storeLongitude(const oat::types::Longitude &longitude) = 0;
 
     /// The level-sensor calibration angles, in degrees.
     virtual float getPitchCalibrationAngle()             = 0;
@@ -105,3 +107,4 @@ class IMountSettings
 };
 
 }  // namespace ports
+}  // namespace oat

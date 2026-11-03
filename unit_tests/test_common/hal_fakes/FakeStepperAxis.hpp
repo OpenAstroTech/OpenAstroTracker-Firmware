@@ -10,12 +10,12 @@ namespace fakes
 /// A stepper axis that records what was asked of it. Position bookkeeping follows the
 /// stepper libraries: `moveTo`/`move` set the target, `runToNewPosition` moves the
 /// current position there immediately, and `stop` freezes the axis in place.
-class FakeStepperAxis final : public ports::IStepperAxis
+class FakeStepperAxis final : public oat::ports::IStepperAxis
 {
   public:
-    ports::AxisSnapshot snapshot() const override
+    oat::ports::AxisSnapshot snapshot() const override
     {
-        ports::AxisSnapshot state;
+        oat::ports::AxisSnapshot state;
         state.currentPosition = _current;
         state.targetPosition  = _target;
         state.distanceToGo    = _target - _current;

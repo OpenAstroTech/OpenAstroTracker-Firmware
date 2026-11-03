@@ -6,6 +6,8 @@ POP_NO_WARNINGS
 
 #include "hal/esp32/Esp32TimerService.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -83,3 +85,4 @@ void Esp32TimerService::onTimer(void *argument)
 }
 
 }  // namespace hal
+}  // namespace oat

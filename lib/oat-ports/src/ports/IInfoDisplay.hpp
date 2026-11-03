@@ -4,6 +4,8 @@
 
 #include "types/DayTime.hpp"
 
+namespace oat
+{
 namespace ports
 {
 
@@ -53,7 +55,7 @@ struct InfoDisplayState {
     /// Hours of tracking left before the RA limit, as a decimal hour count.
     float hoursToLimit;
     /// Local sidereal time.
-    types::DayTime lst;
+    oat::types::DayTime lst;
 
     /// Pre-formatted coordinate strings, in the display's own wire shape.
     char raText[24];
@@ -111,3 +113,4 @@ class IInfoDisplay
 };
 
 }  // namespace ports
+}  // namespace oat

@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include "types/Latitude.hpp"
 
-using types::Latitude;
+using oat::types::Latitude;
 
 TEST(LatitudeTest, DefaultConstructor)
 {

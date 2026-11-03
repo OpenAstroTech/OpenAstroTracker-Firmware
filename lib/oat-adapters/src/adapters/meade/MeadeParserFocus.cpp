@@ -8,6 +8,8 @@
 
 #include <stdlib.h>
 
+namespace oat
+{
 namespace adapters
 {
 namespace meade
@@ -75,3 +77,4 @@ void handleMeadeFocus(MeadeResponse &r, const char *suffix, IMeadeFocusHandlers 
 
 }  // namespace meade
 }  // namespace adapters
+}  // namespace oat

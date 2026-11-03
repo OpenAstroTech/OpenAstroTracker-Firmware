@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -14,3 +16,4 @@ namespace core
 int16_t firmwareVersionCode(const char *version);
 
 }  // namespace core
+}  // namespace oat

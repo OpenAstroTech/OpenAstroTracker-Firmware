@@ -3,6 +3,8 @@
 #include "hal/IStepperMotor.hpp"
 #include "ports/IStepperAxis.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -13,12 +15,12 @@ namespace adapters
 /// `run()`/`runSpeed()` are stubs, while on ESP32/RP2040 the main loop (or the
 /// stepping task) has to call them. This adapter only forwards, so there is
 /// deliberately no `AccelStepperAxis` and no `InterruptAccelStepperAxis`.
-class StepperAxis final : public ports::IStepperAxis
+class StepperAxis final : public oat::ports::IStepperAxis
 {
   public:
-    explicit StepperAxis(hal::IStepperMotor &motor);
+    explicit StepperAxis(oat::hal::IStepperMotor &motor);
 
-    ports::AxisSnapshot snapshot() const override;
+    oat::ports::AxisSnapshot snapshot() const override;
 
     long currentPosition() override;
 
@@ -57,7 +59,8 @@ class StepperAxis final : public ports::IStepperAxis
     void setPinsInverted(bool directionInvert, bool stepInvert, bool enableInvert) override;
 
   private:
-    hal::IStepperMotor &_motor;
+    oat::hal::IStepperMotor &_motor;
 };
 
 }  // namespace adapters
+}  // namespace oat

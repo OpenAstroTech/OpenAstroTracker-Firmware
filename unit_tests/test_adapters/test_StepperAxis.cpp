@@ -6,7 +6,7 @@
 TEST(StepperAxisTest, ForwardsMotionRequestsToTheEngine)
 {
     fakes::FakeStepperMotor motor;
-    adapters::StepperAxis axis(motor);
+    oat::adapters::StepperAxis axis(motor);
 
     axis.setMaxSpeed(1200.0f);
     axis.setAcceleration(800.0f);
@@ -21,7 +21,7 @@ TEST(StepperAxisTest, ForwardsMotionRequestsToTheEngine)
 TEST(StepperAxisTest, RelativeMoveIsRelativeToTheEnginePosition)
 {
     fakes::FakeStepperMotor motor;
-    adapters::StepperAxis axis(motor);
+    oat::adapters::StepperAxis axis(motor);
     motor.setPosition(100);
 
     axis.move(-30);
@@ -33,12 +33,12 @@ TEST(StepperAxisTest, RelativeMoveIsRelativeToTheEnginePosition)
 TEST(StepperAxisTest, SnapshotDescribesTheEngine)
 {
     fakes::FakeStepperMotor motor;
-    adapters::StepperAxis axis(motor);
+    oat::adapters::StepperAxis axis(motor);
     motor.setPosition(10);
     axis.setSpeed(3.5f);
     axis.moveTo(25);
 
-    const ports::AxisSnapshot state = axis.snapshot();
+    const oat::ports::AxisSnapshot state = axis.snapshot();
 
     EXPECT_EQ(10, state.currentPosition);
     EXPECT_EQ(25, state.targetPosition);
@@ -50,7 +50,7 @@ TEST(StepperAxisTest, SnapshotDescribesTheEngine)
 TEST(StepperAxisTest, StopFreezesTheAxisWhereItIs)
 {
     fakes::FakeStepperMotor motor;
-    adapters::StepperAxis axis(motor);
+    oat::adapters::StepperAxis axis(motor);
     axis.moveTo(400);
 
     axis.stop();
@@ -63,7 +63,7 @@ TEST(StepperAxisTest, StopFreezesTheAxisWhereItIs)
 TEST(StepperAxisTest, RunAndRunSpeedAreForwardedNotSimulated)
 {
     fakes::FakeStepperMotor motor;
-    adapters::StepperAxis axis(motor);
+    oat::adapters::StepperAxis axis(motor);
 
     axis.run();
     axis.runSpeed();
@@ -76,7 +76,7 @@ TEST(StepperAxisTest, RunAndRunSpeedAreForwardedNotSimulated)
 TEST(StepperAxisTest, RunToPositionCompletesAtTheTarget)
 {
     fakes::FakeStepperMotor motor;
-    adapters::StepperAxis axis(motor);
+    oat::adapters::StepperAxis axis(motor);
 
     axis.runToNewPosition(-12);
 
@@ -88,7 +88,7 @@ TEST(StepperAxisTest, RunToPositionCompletesAtTheTarget)
 TEST(StepperAxisTest, PinInversionIsPassedThrough)
 {
     fakes::FakeStepperMotor motor;
-    adapters::StepperAxis axis(motor);
+    oat::adapters::StepperAxis axis(motor);
 
     axis.setPinsInverted(true, false, false);
 
@@ -99,7 +99,7 @@ TEST(StepperAxisTest, PinInversionIsPassedThrough)
 TEST(StepperAxisTest, RunToPositionBlocksInTheEngineUntilDone)
 {
     fakes::FakeStepperMotor motor;
-    adapters::StepperAxis axis(motor);
+    oat::adapters::StepperAxis axis(motor);
     axis.moveTo(90);
 
     axis.runToPosition();
@@ -111,7 +111,7 @@ TEST(StepperAxisTest, RunToPositionBlocksInTheEngineUntilDone)
 TEST(StepperAxisTest, SpeedAndLimitReadBackFromTheEngine)
 {
     fakes::FakeStepperMotor motor;
-    adapters::StepperAxis axis(motor);
+    oat::adapters::StepperAxis axis(motor);
 
     axis.setMaxSpeed(1500.0f);
     axis.setSpeed(-42.0f);
@@ -123,7 +123,7 @@ TEST(StepperAxisTest, SpeedAndLimitReadBackFromTheEngine)
 TEST(StepperAxisTest, CurrentPositionCanBeSeeded)
 {
     fakes::FakeStepperMotor motor;
-    adapters::StepperAxis axis(motor);
+    oat::adapters::StepperAxis axis(motor);
 
     axis.setCurrentPosition(50000);
 

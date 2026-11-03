@@ -6,6 +6,8 @@
 #include "types/Latitude.hpp"
 #include "types/Longitude.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -22,8 +24,8 @@ struct PersistedSettings {
     float speedFactor           = 0.0f;
     int backlashCorrectionSteps = 0;
 
-    types::Latitude latitude;
-    types::Longitude longitude;
+    oat::types::Latitude latitude;
+    oat::types::Longitude longitude;
     int utcOffset = 0;
 
     float pitchCalibrationAngle = 0.0f;
@@ -40,7 +42,7 @@ struct PersistedSettings {
 
 /// Reads the stored settings. Runs at boot, so it reads every field in one pass rather than
 /// making each consumer ask the store again.
-PersistedSettings loadPersistedSettings(ports::IMountSettings &store);
+PersistedSettings loadPersistedSettings(oat::ports::IMountSettings &store);
 
 /// What the boot-time "a different firmware is running" check decided.
 struct MigrationOutcome {
@@ -60,7 +62,7 @@ constexpr int16_t kFirstFirmwareWithAzAltHome = 11307;
 ///
 /// Always records the running version. Kept separate from `loadPersistedSettings()` because it
 /// writes, and because the order matters: the positions it may zero are read afterwards.
-MigrationOutcome applyVersionMigration(ports::IMountSettings &store, int16_t currentVersion);
+MigrationOutcome applyVersionMigration(oat::ports::IMountSettings &store, int16_t currentVersion);
 
 /// A declination travel limit in slewing microsteps.
 struct DecLimits {
@@ -78,3 +80,4 @@ DecLimits decLimitsFromStored(
     float storedLowerDegrees, float storedUpperDegrees, float decStepsPerDegree, float defaultLowerDegrees, float defaultUpperDegrees);
 
 }  // namespace core
+}  // namespace oat

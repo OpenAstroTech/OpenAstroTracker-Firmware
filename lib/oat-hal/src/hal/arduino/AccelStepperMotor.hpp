@@ -10,6 +10,8 @@ POP_NO_WARNINGS
 
 #include "hal/IStepperMotor.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -71,3 +73,4 @@ class AccelStepperMotor final : public IStepperMotor
 };
 
 }  // namespace hal
+}  // namespace oat

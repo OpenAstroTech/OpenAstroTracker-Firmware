@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace app
 {
 
@@ -13,3 +15,4 @@ namespace app
 void bootstrap();
 
 }  // namespace app
+}  // namespace oat

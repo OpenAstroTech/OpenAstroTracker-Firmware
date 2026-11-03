@@ -11,6 +11,8 @@ POP_NO_WARNINGS
 #include "core/MountState.hpp"
 #include "ports/IHomingSensor.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -23,17 +25,17 @@ namespace app
 class HallSensorHoming
 {
   public:
-    HallSensorHoming(UiPorts &ports, core::MountState &state, StepperAxis axis, ports::IHomingSensor &sensor);
+    HallSensorHoming(UiPorts &ports, oat::core::MountState &state, StepperAxis axis, oat::ports::IHomingSensor &sensor);
 
     bool findHomeByHallSensor(int initialDirection, int searchDistanceDegrees);
 
     void processHomingProgress();
 
-    String getHomingState(core::HomingState state) const;
+    String getHomingState(oat::core::HomingState state) const;
 
-    core::HomingState getHomingState() const;
+    oat::core::HomingState getHomingState() const;
 
-    core::HomingResult homingResult() const;
+    oat::core::HomingResult homingResult() const;
 
     bool isIdleOrComplete() const;
 
@@ -49,15 +51,16 @@ class HallSensorHoming
 
     void clearStatus(uint16_t bits);
 
-    void logTransition(core::HomingState previous, const core::HomingStep &step);
+    void logTransition(oat::core::HomingState previous, const oat::core::HomingStep &step);
 
-    core::HomingController _controller;
+    oat::core::HomingController _controller;
     UiPorts &_ui;
-    core::MountState &_state;
+    oat::core::MountState &_state;
     StepperAxis _axis;
-    ports::IHomingSensor &_sensor;
+    oat::ports::IHomingSensor &_sensor;
     uint8_t _savedRate;
     bool _wasTracking;
 };
 
 }  // namespace app
+}  // namespace oat

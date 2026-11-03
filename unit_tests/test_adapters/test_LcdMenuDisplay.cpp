@@ -4,7 +4,7 @@
 #include "../test_common/ports_fakes/FakeMountSettings.hpp"
 #include "adapters/LcdMenuDisplay.hpp"
 
-using adapters::LcdMenuDisplay;
+using oat::adapters::LcdMenuDisplay;
 using fakes::FakeCharLcd;
 
 namespace

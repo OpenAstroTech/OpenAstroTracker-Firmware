@@ -1,5 +1,7 @@
 #include "DecLimitClamp.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -24,3 +26,4 @@ DecLimitResult clampDecStepsToLimits(float targetSteps, long lowerLimitSteps, lo
 }
 
 }  // namespace core
+}  // namespace oat

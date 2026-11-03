@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -57,3 +59,4 @@ class AzAltController
 };
 
 }  // namespace core
+}  // namespace oat

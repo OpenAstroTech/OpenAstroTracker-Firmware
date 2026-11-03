@@ -13,11 +13,11 @@ POP_NO_WARNINGS
 #include <stdarg.h>
 #include <string.h>
 
-namespace meade = adapters::meade;
+namespace meade = oat::adapters::meade;
 
 MeadeCommandAdapter *MeadeCommandAdapter::_instance = nullptr;
 
-const char *MeadeCommandAdapter::store(adapters::meade::MeadeResponse &response)
+const char *MeadeCommandAdapter::store(oat::adapters::meade::MeadeResponse &response)
 {
     _response = response;
     return _response.c_str();
@@ -26,7 +26,7 @@ const char *MeadeCommandAdapter::store(adapters::meade::MeadeResponse &response)
 /////////////////////////////
 // Create the processor
 /////////////////////////////
-MeadeCommandAdapter *MeadeCommandAdapter::createProcessor(const MeadeCommandPorts &ports, ports::IDisplay *display)
+MeadeCommandAdapter *MeadeCommandAdapter::createProcessor(const MeadeCommandPorts &ports, oat::ports::IDisplay *display)
 {
     _instance = new MeadeCommandAdapter(ports, display);
     return _instance;
@@ -43,7 +43,7 @@ MeadeCommandAdapter *MeadeCommandAdapter::instance()
 /////////////////////////////
 // Constructor
 /////////////////////////////
-MeadeCommandAdapter::MeadeCommandAdapter(const MeadeCommandPorts &ports, ports::IDisplay *display)
+MeadeCommandAdapter::MeadeCommandAdapter(const MeadeCommandPorts &ports, oat::ports::IDisplay *display)
 {
     _config               = ports.configuration;
     _motion               = ports.configuration;  // IMountConfiguration extends IMountMotion
@@ -77,7 +77,7 @@ MeadeCommandAdapter::~MeadeCommandAdapter()
     }
 }
 
-void MeadeCommandAdapter::deferReply(adapters::meade::ReplyKind kind, ::types::MountEventType completesOn, uint32_t timeoutMs)
+void MeadeCommandAdapter::deferReply(oat::adapters::meade::ReplyKind kind, oat::types::MountEventType completesOn, uint32_t timeoutMs)
 {
     if (_origin == nullptr)
     {
@@ -95,7 +95,7 @@ void MeadeCommandAdapter::deferReply(adapters::meade::ReplyKind kind, ::types::M
     LOG(DEBUG_MEADE, "[MEADE]: Reply deferred, %lu ms budget", static_cast<unsigned long>(timeoutMs));
 }
 
-void MeadeCommandAdapter::sendPendingReply(const adapters::meade::PendingReply &reply, bool succeeded)
+void MeadeCommandAdapter::sendPendingReply(const oat::adapters::meade::PendingReply &reply, bool succeeded)
 {
     if (reply.out == nullptr)
     {
@@ -104,23 +104,23 @@ void MeadeCommandAdapter::sendPendingReply(const adapters::meade::PendingReply &
 
     switch (reply.kind)
     {
-        case adapters::meade::ReplyKind::SuccessFlag:
+        case oat::adapters::meade::ReplyKind::SuccessFlag:
             reply.out->writeResponse(succeeded ? "1" : "0");
             break;
 
-        case adapters::meade::ReplyKind::Silent:
+        case oat::adapters::meade::ReplyKind::Silent:
             break;  // the slot existed to hold the transport and the deadline, not to say anything
     }
 }
 
-void MeadeCommandAdapter::onMountEvent(const ::types::MountEvent &event)
+void MeadeCommandAdapter::onMountEvent(const oat::types::MountEvent &event)
 {
-    adapters::meade::PendingReply reply;
+    oat::adapters::meade::PendingReply reply;
     while (_pending.takeCompleted(event.type, reply))
     {
         // A homing failure is the one event that reports its own outcome; the rest completing at
         // all is the success.
-        const bool succeeded = (event.type == ::types::MountEventType::HomingFinished) ? event.succeeded : true;
+        const bool succeeded = (event.type == oat::types::MountEventType::HomingFinished) ? event.succeeded : true;
         LOG(DEBUG_MEADE, "[MEADE]: Deferred reply %u due (%s)", static_cast<unsigned>(reply.correlation), succeeded ? "ok" : "failed");
         sendPendingReply(reply, succeeded);
     }
@@ -133,7 +133,7 @@ void MeadeCommandAdapter::tick()
         return;
     }
 
-    adapters::meade::PendingReply reply;
+    oat::adapters::meade::PendingReply reply;
     while (_pending.takeExpired(_clock->now(), reply))
     {
         LOG(DEBUG_MEADE, "[MEADE]: Deferred reply %u timed out", static_cast<unsigned>(reply.correlation));
@@ -141,7 +141,7 @@ void MeadeCommandAdapter::tick()
     }
 }
 
-void MeadeCommandAdapter::transportGone(ports::ITransport *transport)
+void MeadeCommandAdapter::transportGone(oat::ports::ITransport *transport)
 {
     _pending.clearFor(transport);
 }
@@ -195,7 +195,7 @@ const char *MeadeCommandAdapter::onProductName()
 
 namespace
 {
-meade::RaCoordinate raFrom(const types::DayTime &t)
+meade::RaCoordinate raFrom(const oat::types::DayTime &t)
 {
     return meade::RaCoordinate {
         static_cast<uint8_t>(t.getHours()),
@@ -204,7 +204,7 @@ meade::RaCoordinate raFrom(const types::DayTime &t)
     };
 }
 
-meade::DecCoordinate decFrom(const types::Declination &d, bool northernHemisphere)
+meade::DecCoordinate decFrom(const oat::types::Declination &d, bool northernHemisphere)
 {
     // The mount stores DEC as an axis coordinate (0 = pole above the mount);
     // Meade clients expect celestial declination. Apply the hemisphere
@@ -212,9 +212,9 @@ meade::DecCoordinate decFrom(const types::Declination &d, bool northernHemispher
     //
     // The split folds the sign into `deg`, where anything between 0 and -1
     // degrees comes back as +0. Read the sign off the undivided total.
-    const long celestialSeconds = types::Declination::axisToCelestialSeconds(d.getTotalSeconds(), northernHemisphere);
+    const long celestialSeconds = oat::types::Declination::axisToCelestialSeconds(d.getTotalSeconds(), northernHemisphere);
     int deg, min, sec;
-    types::DayTime::splitSeconds(celestialSeconds, deg, min, sec);
+    oat::types::DayTime::splitSeconds(celestialSeconds, deg, min, sec);
     return meade::DecCoordinate {
         static_cast<uint16_t>(deg < 0 ? -deg : deg),
         static_cast<uint8_t>(min),
@@ -223,14 +223,14 @@ meade::DecCoordinate decFrom(const types::Declination &d, bool northernHemispher
     };
 }
 
-types::Declination decFromWire(meade::DecCoordinate const &d, bool northernHemisphere)
+oat::types::Declination decFromWire(meade::DecCoordinate const &d, bool northernHemisphere)
 {
     // The parser keeps sign and magnitude apart, and they stay apart all the way
     // into the join. Flattening `negative` back into a signed degrees component
     // here would lose it again for "-00*30:00", which is the whole point of the
     // separate flag. celestialSecondsFrom is the declination counterpart of
     // siteSecondsFrom below.
-    return adapters::decFromCelestialSeconds(types::Declination::celestialSecondsFrom(d.degrees, d.minutes, d.seconds, d.negative),
+    return oat::adapters::decFromCelestialSeconds(oat::types::Declination::celestialSecondsFrom(d.degrees, d.minutes, d.seconds, d.negative),
                                              northernHemisphere);
 }
 
@@ -286,7 +286,7 @@ bool MeadeCommandAdapter::onIsGuiding()
 
 meade::MeadeLatitude MeadeCommandAdapter::onSiteLatitude()
 {
-    const types::Latitude lat = _siteTime->latitude();
+    const oat::types::Latitude lat = _siteTime->latitude();
     // getHours() folds the sign into the degrees component, so a site between
     // 0 and -1 degrees reports as +0. Read the sign off the total instead.
     const int degrees = lat.getHours();
@@ -299,7 +299,7 @@ meade::MeadeLatitude MeadeCommandAdapter::onSiteLatitude()
 
 meade::MeadeLongitude MeadeCommandAdapter::onSiteLongitude()
 {
-    const types::Longitude lon = _siteTime->longitude();
+    const oat::types::Longitude lon = _siteTime->longitude();
     const int degrees          = lon.getHours();
     return meade::MeadeLongitude {
         static_cast<uint16_t>(degrees < 0 ? -degrees : degrees),
@@ -315,7 +315,7 @@ int MeadeCommandAdapter::onUtcOffset()
 
 meade::MeadeLocalTime MeadeCommandAdapter::onLocalTime()
 {
-    types::DayTime time = _siteTime->getLocalTime();
+    oat::types::DayTime time = _siteTime->getLocalTime();
     return meade::MeadeLocalTime {
         static_cast<uint8_t>(time.getHours()),
         static_cast<uint8_t>(time.getMinutes()),
@@ -360,7 +360,7 @@ bool MeadeCommandAdapter::acquireGpsFix()
     }
 
     _gps->poll();
-    const ports::GpsFix fix = _gps->fix();
+    const oat::ports::GpsFix fix = _gps->fix();
 
     // The same window the HA screen uses: a fix is usable when the location is valid, recent and
     // not the null island.
@@ -370,12 +370,12 @@ bool MeadeCommandAdapter::acquireGpsFix()
         return false;
     }
 
-    types::DayTime utcNow(fix.hour, fix.minute, fix.second);
+    oat::types::DayTime utcNow(fix.hour, fix.minute, fix.second);
     utcNow.addHours(_siteTime->getLocalUtcOffset());
     _siteTime->setLocalStartTime(utcNow);
     _siteTime->setLocalStartDate(fix.year, fix.month, fix.day);
-    _siteTime->setLatitude(types::Latitude(static_cast<float>(fix.latitude)));
-    _siteTime->setLongitude(types::Longitude(static_cast<float>(fix.longitude)));
+    _siteTime->setLatitude(oat::types::Latitude(static_cast<float>(fix.latitude)));
+    _siteTime->setLongitude(oat::types::Longitude(static_cast<float>(fix.longitude)));
     return true;
 }
 
@@ -437,21 +437,21 @@ bool MeadeCommandAdapter::onSetTargetDec(meade::DecCoordinate dec)
     _read->targetDEC() = decFromWire(dec, _read->isNorthernHemisphere());
     LOG(DEBUG_MEADE,
         "[MEADE]: SetInfo: Received Target DEC: %s",
-        adapters::formatDeclination(_read->targetDEC(), _read->isNorthernHemisphere()));
+        oat::adapters::formatDeclination(_read->targetDEC(), _read->isNorthernHemisphere()));
     return true;
 }
 
 bool MeadeCommandAdapter::onSetTargetRa(meade::RaCoordinate ra)
 {
     _read->targetRA().set(static_cast<int>(ra.hours), static_cast<int>(ra.minutes), static_cast<int>(ra.seconds));
-    LOG(DEBUG_MEADE, "[MEADE]: SetInfo: Received Target RA: %s", adapters::formatDayTime(_read->targetRA()));
+    LOG(DEBUG_MEADE, "[MEADE]: SetInfo: Received Target RA: %s", oat::adapters::formatDayTime(_read->targetRA()));
     return true;
 }
 
 bool MeadeCommandAdapter::onSetLocalSiderealTime(meade::MeadeLocalTime lst)
 {
     LOG(DEBUG_MEADE, "[MEADE]: SetInfo: Received LST: %u:%u:%u", lst.hours, lst.minutes, lst.seconds);
-    _siteTime->setLST(types::DayTime(static_cast<int>(lst.hours), static_cast<int>(lst.minutes), static_cast<int>(lst.seconds)));
+    _siteTime->setLST(oat::types::DayTime(static_cast<int>(lst.hours), static_cast<int>(lst.minutes), static_cast<int>(lst.seconds)));
     return true;
 }
 
@@ -464,21 +464,21 @@ bool MeadeCommandAdapter::onSetHomePoint()
 bool MeadeCommandAdapter::onSetHourAngle(uint8_t hours, uint8_t minutes)
 {
     LOG(DEBUG_MEADE, "[MEADE]: SetInfo: Received HA: %u:%u:0", hours, minutes);
-    _siteTime->setHA(types::DayTime(static_cast<int>(hours), static_cast<int>(minutes), 0));
+    _siteTime->setHA(oat::types::DayTime(static_cast<int>(hours), static_cast<int>(minutes), 0));
     return true;
 }
 
 bool MeadeCommandAdapter::onSyncCoordinates(meade::DecCoordinate dec, meade::RaCoordinate ra)
 {
-    types::Declination decValue = decFromWire(dec, _read->isNorthernHemisphere());
-    types::DayTime raValue(static_cast<int>(ra.hours), static_cast<int>(ra.minutes), static_cast<int>(ra.seconds));
+    oat::types::Declination decValue = decFromWire(dec, _read->isNorthernHemisphere());
+    oat::types::DayTime raValue(static_cast<int>(ra.hours), static_cast<int>(ra.minutes), static_cast<int>(ra.seconds));
     _motion->syncPosition(raValue, decValue);
     return true;
 }
 
 bool MeadeCommandAdapter::onSetSiteLatitude(meade::MeadeLatitude lat)
 {
-    types::Latitude value;
+    oat::types::Latitude value;
     value.addSeconds(siteSecondsFrom(lat.degrees, lat.minutes, lat.negative));
     _siteTime->setLatitude(value);
     return true;
@@ -486,7 +486,7 @@ bool MeadeCommandAdapter::onSetSiteLatitude(meade::MeadeLatitude lat)
 
 bool MeadeCommandAdapter::onSetSiteLongitude(meade::MeadeLongitude lon)
 {
-    types::Longitude value;
+    oat::types::Longitude value;
     value.addSeconds(siteSecondsFrom(lon.degrees, lon.minutes, lon.negative));
     _siteTime->setLongitude(value);
     return true;
@@ -502,7 +502,7 @@ bool MeadeCommandAdapter::onSetUtcOffset(int hours)
 
 bool MeadeCommandAdapter::onSetLocalTime(meade::MeadeLocalTime t)
 {
-    _siteTime->setLocalStartTime(types::DayTime(static_cast<int>(t.hours), static_cast<int>(t.minutes), static_cast<int>(t.seconds)));
+    _siteTime->setLocalStartTime(oat::types::DayTime(static_cast<int>(t.hours), static_cast<int>(t.minutes), static_cast<int>(t.seconds)));
     return true;
 }
 
@@ -596,9 +596,9 @@ float MeadeCommandAdapter::onGetAzStepsPerDegree()
     return _config->getStepsPerDegree(AZIMUTH_STEPS);
 }
 
-adapters::meade::ExtraDecLimits MeadeCommandAdapter::onGetDecLimits()
+oat::adapters::meade::ExtraDecLimits MeadeCommandAdapter::onGetDecLimits()
 {
-    adapters::meade::ExtraDecLimits lim;
+    oat::adapters::meade::ExtraDecLimits lim;
     _config->getDecLimitPositions(lim.lo, lim.hi);
     return lim;
 }
@@ -624,16 +624,16 @@ const char *MeadeCommandAdapter::onGetAutoHomingStates()
     return _read->getAutoHomingStates();
 }
 
-adapters::meade::ExtraAzAltPositions MeadeCommandAdapter::onGetAzAltPositions()
+oat::adapters::meade::ExtraAzAltPositions MeadeCommandAdapter::onGetAzAltPositions()
 {
-    adapters::meade::ExtraAzAltPositions p;
+    oat::adapters::meade::ExtraAzAltPositions p;
     _axes->getAZALTPositions(p.az, p.alt);
     return p;
 }
 
-adapters::meade::ExtraStepperCoords MeadeCommandAdapter::onGetTargetCoordinatePositions(float raCoord, float decCoord)
+oat::adapters::meade::ExtraStepperCoords MeadeCommandAdapter::onGetTargetCoordinatePositions(float raCoord, float decCoord)
 {
-    adapters::meade::ExtraStepperCoords pos;
+    oat::adapters::meade::ExtraStepperCoords pos;
     _read->calculateStepperPositions(raCoord, decCoord, pos.raPos, pos.decPos);
     return pos;
 }
@@ -672,20 +672,20 @@ bool MeadeCommandAdapter::onGetHemisphere()
     return _read->isNorthernHemisphere();
 }
 
-adapters::meade::ExtraHms MeadeCommandAdapter::onGetHourAngle()
+oat::adapters::meade::ExtraHms MeadeCommandAdapter::onGetHourAngle()
 {
-    types::DayTime ha = _read->calculateHa();
-    adapters::meade::ExtraHms t;
+    oat::types::DayTime ha = _read->calculateHa();
+    oat::adapters::meade::ExtraHms t;
     t.hours   = ha.getHours();
     t.minutes = ha.getMinutes();
     t.seconds = ha.getSeconds();
     return t;
 }
 
-adapters::meade::ExtraHms MeadeCommandAdapter::onGetLocalSiderealTime()
+oat::adapters::meade::ExtraHms MeadeCommandAdapter::onGetLocalSiderealTime()
 {
-    types::DayTime lst = _read->calculateLst();
-    adapters::meade::ExtraHms t;
+    oat::types::DayTime lst = _read->calculateLst();
+    oat::adapters::meade::ExtraHms t;
     t.hours   = lst.getHours();
     t.minutes = lst.getMinutes();
     t.seconds = lst.getSeconds();
@@ -791,9 +791,9 @@ bool MeadeCommandAdapter::onLevelIsAvailable()
 #endif
 }
 
-adapters::meade::ExtraPitchRoll MeadeCommandAdapter::onLevelGetReferenceAngles()
+oat::adapters::meade::ExtraPitchRoll MeadeCommandAdapter::onLevelGetReferenceAngles()
 {
-    adapters::meade::ExtraPitchRoll pr;
+    oat::adapters::meade::ExtraPitchRoll pr;
 #if USE_GYRO_LEVEL == 1
     pr.pitch = _config->getPitchCalibrationAngle();
     pr.roll  = _config->getRollCalibrationAngle();
@@ -801,11 +801,11 @@ adapters::meade::ExtraPitchRoll MeadeCommandAdapter::onLevelGetReferenceAngles()
     return pr;
 }
 
-adapters::meade::ExtraPitchRoll MeadeCommandAdapter::onLevelGetCurrentAngles()
+oat::adapters::meade::ExtraPitchRoll MeadeCommandAdapter::onLevelGetCurrentAngles()
 {
-    adapters::meade::ExtraPitchRoll pr;
+    oat::adapters::meade::ExtraPitchRoll pr;
 #if USE_GYRO_LEVEL == 1
-    const ports::GyroAngles angles = _gyro->angles();
+    const oat::ports::GyroAngles angles = _gyro->angles();
     pr.pitch                       = angles.pitch;
     pr.roll                        = angles.roll;
 #endif
@@ -910,7 +910,7 @@ void MeadeCommandAdapter::onFocusContinuousIn()
 {
 #if (FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE)
     LOG(DEBUG_MEADE, "[MEADE]: Focus focusContinuousMove IN");
-    _axes->focusContinuousMove(types::FOCUS_BACKWARD);
+    _axes->focusContinuousMove(oat::types::FOCUS_BACKWARD);
 #endif
 }
 
@@ -918,7 +918,7 @@ void MeadeCommandAdapter::onFocusContinuousOut()
 {
 #if (FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE)
     LOG(DEBUG_MEADE, "[MEADE]: Focus focusContinuousMove OUT");
-    _axes->focusContinuousMove(types::FOCUS_FORWARD);
+    _axes->focusContinuousMove(oat::types::FOCUS_FORWARD);
 #endif
 }
 
@@ -997,17 +997,17 @@ bool MeadeCommandAdapter::onFocusGetState()
 
 namespace
 {
-byte toMountDirection(adapters::meade::MoveDirection dir)
+byte toMountDirection(oat::adapters::meade::MoveDirection dir)
 {
     switch (dir)
     {
-        case adapters::meade::MoveDirection::North:
+        case oat::adapters::meade::MoveDirection::North:
             return NORTH;
-        case adapters::meade::MoveDirection::South:
+        case oat::adapters::meade::MoveDirection::South:
             return SOUTH;
-        case adapters::meade::MoveDirection::West:
+        case oat::adapters::meade::MoveDirection::West:
             return WEST;
-        case adapters::meade::MoveDirection::East:
+        case oat::adapters::meade::MoveDirection::East:
         default:
             return EAST;
     }
@@ -1029,7 +1029,7 @@ void MeadeCommandAdapter::onTrackingOff()
     _motion->stopSlewing(TRACKING);
 }
 
-void MeadeCommandAdapter::onGuidePulse(adapters::meade::MoveDirection dir, int durationMs)
+void MeadeCommandAdapter::onGuidePulse(oat::adapters::meade::MoveDirection dir, int durationMs)
 {
     _motion->guidePulse(toMountDirection(dir), durationMs);
 }
@@ -1080,24 +1080,24 @@ void MeadeCommandAdapter::onSlewSouth()
     _motion->startSlewing(SOUTH);
 }
 
-void MeadeCommandAdapter::onMoveStepper(adapters::meade::MovementAxis axis, long steps)
+void MeadeCommandAdapter::onMoveStepper(oat::adapters::meade::MovementAxis axis, long steps)
 {
     LOG(DEBUG_MEADE, "[MEADE]: MoveStepper: %l steps on axis %d", steps, static_cast<int>(axis));
     switch (axis)
     {
-        case adapters::meade::MovementAxis::Ra:
+        case oat::adapters::meade::MovementAxis::Ra:
             _motion->moveStepperBy(RA_STEPS, steps);
             break;
-        case adapters::meade::MovementAxis::Dec:
+        case oat::adapters::meade::MovementAxis::Dec:
             _motion->moveStepperBy(DEC_STEPS, steps);
             break;
-        case adapters::meade::MovementAxis::Azimuth:
+        case oat::adapters::meade::MovementAxis::Azimuth:
             _motion->moveStepperBy(AZIMUTH_STEPS, steps);
             break;
-        case adapters::meade::MovementAxis::Altitude:
+        case oat::adapters::meade::MovementAxis::Altitude:
             _motion->moveStepperBy(ALTITUDE_STEPS, steps);
             break;
-        case adapters::meade::MovementAxis::Focus:
+        case oat::adapters::meade::MovementAxis::Focus:
             _motion->moveStepperBy(FOCUS_STEPS, steps);
             break;
     }
@@ -1109,7 +1109,7 @@ bool MeadeCommandAdapter::onHomeRa(int direction, const char *distancePayload)
     int distance = RA_HOMING_SENSOR_SEARCH_DEGREES;
     if (distancePayload != nullptr && distancePayload[0] != '\0')
     {
-        distance = types::clamp(static_cast<int>(strtol(distancePayload, nullptr, 10)), 5, 75);
+        distance = oat::types::clamp(static_cast<int>(strtol(distancePayload, nullptr, 10)), 5, 75);
         LOG(DEBUG_MEADE, "[MEADE]: RA AutoHome by %dh", distance);
     }
     return _motion->findHomeByHallSensor(StepperAxis::RA_STEPS, direction, distance);
@@ -1126,7 +1126,7 @@ bool MeadeCommandAdapter::onHomeDec(int direction, const char *distancePayload)
     int distance = DEC_HOMING_SENSOR_SEARCH_DEGREES;
     if (distancePayload != nullptr && distancePayload[0] != '\0')
     {
-        distance = types::clamp(static_cast<int>(strtol(distancePayload, nullptr, 10)), 5, 75);
+        distance = oat::types::clamp(static_cast<int>(strtol(distancePayload, nullptr, 10)), 5, 75);
         LOG(DEBUG_MEADE, "[MEADE]: DEC AutoHome by %dh", distance);
     }
     return _motion->findHomeByHallSensor(StepperAxis::DEC_STEPS, direction, distance);
@@ -1137,7 +1137,7 @@ bool MeadeCommandAdapter::onHomeDec(int direction, const char *distancePayload)
 #endif
 }
 
-const char *MeadeCommandAdapter::processCommand(String inCmd, ports::ITransport *origin)
+const char *MeadeCommandAdapter::processCommand(String inCmd, oat::ports::ITransport *origin)
 {
     LOG(DEBUG_MEADE, "[MEADE]: Received command   '%s'", inCmd.c_str());
     _read->commandReceived();

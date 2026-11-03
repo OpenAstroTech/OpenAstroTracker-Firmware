@@ -5,6 +5,8 @@
 
 #include "MeadeParser.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 namespace meade
@@ -38,3 +40,4 @@ void handleMeadeSetSlewRate(MeadeResponse &r, const char *suffix, IMeadeSlewRate
 
 }  // namespace meade
 }  // namespace adapters
+}  // namespace oat

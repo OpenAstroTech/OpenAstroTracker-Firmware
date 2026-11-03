@@ -2,6 +2,8 @@
 
 #include <math.h>
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -76,9 +78,9 @@ void Mpu6050Gyro::collectSample()
     }
 }
 
-ports::GyroAngles Mpu6050Gyro::angles()
+oat::ports::GyroAngles Mpu6050Gyro::angles()
 {
-    ports::GyroAngles result {0.0f, 0.0f};
+    oat::ports::GyroAngles result {0.0f, 0.0f};
 
     if (!_present)
     {
@@ -127,3 +129,4 @@ float Mpu6050Gyro::temperature()
 }
 
 }  // namespace adapters
+}  // namespace oat

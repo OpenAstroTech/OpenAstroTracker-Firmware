@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace ports
 {
 
@@ -115,3 +117,4 @@ class IStepperAxis
 };
 
 }  // namespace ports
+}  // namespace oat

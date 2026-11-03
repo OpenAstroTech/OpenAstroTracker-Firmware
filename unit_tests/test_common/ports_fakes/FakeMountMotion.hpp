@@ -9,7 +9,7 @@ namespace fakes
 ///
 /// The screens only ever decide *which* command to send, so counting the calls is enough to pin the
 /// behaviour down without a stepper anywhere near the test.
-class FakeMountMotion final : public ports::IMountMotion
+class FakeMountMotion final : public oat::ports::IMountMotion
 {
   public:
     void startSlewing(int direction) override
@@ -71,7 +71,7 @@ class FakeMountMotion final : public ports::IMountMotion
         lastSetHomeClearsZeroPos = clearZeroPos;
     }
 
-    void syncPosition(const types::DayTime &, const types::Declination &) override
+    void syncPosition(const oat::types::DayTime &, const oat::types::Declination &) override
     {
         syncCalls++;
     }

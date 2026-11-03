@@ -1,5 +1,7 @@
 #include "CoordinateText.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -57,3 +59,4 @@ void insertLcdMenuCursor(char *buffer, uint8_t active, bool hasSignColumn)
 }
 
 }  // namespace core
+}  // namespace oat

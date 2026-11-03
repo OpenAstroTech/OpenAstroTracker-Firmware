@@ -4,6 +4,8 @@
 
 #include "SlewController.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -88,3 +90,4 @@ class SlewCompletion
 };
 
 }  // namespace core
+}  // namespace oat

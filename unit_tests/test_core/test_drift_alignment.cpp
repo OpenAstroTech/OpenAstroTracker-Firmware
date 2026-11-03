@@ -4,9 +4,9 @@
 
 #include "core/DriftAlignmentController.hpp"
 
-using core::DriftAction;
-using core::DriftAlignmentController;
-using core::DriftPhase;
+using oat::core::DriftAction;
+using oat::core::DriftAlignmentController;
+using oat::core::DriftPhase;
 
 namespace
 {

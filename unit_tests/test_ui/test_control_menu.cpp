@@ -7,11 +7,11 @@
 #include "../test_common/ports_fakes/FakeMountMotion.hpp"
 #include "../test_common/ports_fakes/FakeStatusSources.hpp"
 
-using app::ControlMenu;
-using app::ControlMenuOutcome;
-using app::MenuKeyInput;
-using app::MenuKeyResult;
-using types::Button;
+using oat::app::ControlMenu;
+using oat::app::ControlMenuOutcome;
+using oat::app::MenuKeyInput;
+using oat::app::MenuKeyResult;
+using oat::types::Button;
 using fakes::FakeDisplay;
 using fakes::FakeMountMotion;
 using fakes::FakeMountReadModel;

@@ -1,9 +1,11 @@
 #include "adapters/TcpConnectionPort.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
-TcpConnectionPort::TcpConnectionPort(hal::ITcpConnection &connection) : _connection(connection)
+TcpConnectionPort::TcpConnectionPort(oat::hal::ITcpConnection &connection) : _connection(connection)
 {
 }
 
@@ -37,3 +39,4 @@ void TcpConnectionPort::flush()
 }
 
 }  // namespace adapters
+}  // namespace oat

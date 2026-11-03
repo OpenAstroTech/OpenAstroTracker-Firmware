@@ -4,6 +4,8 @@
 
 #include "hal/ISystemClock.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -21,3 +23,4 @@ class ArduinoSystemClock final : public ISystemClock
 };
 
 }  // namespace hal
+}  // namespace oat

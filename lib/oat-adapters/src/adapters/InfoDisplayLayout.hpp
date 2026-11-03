@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -44,3 +46,4 @@ float markerRaHours(long trackingSteps, long slewSteps, float raStepsPerDegree, 
 float markerDecDegrees(long decSteps, float decStepsPerDegree);
 
 }  // namespace adapters
+}  // namespace oat

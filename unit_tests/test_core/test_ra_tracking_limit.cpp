@@ -2,9 +2,9 @@
 
 #include "core/RaTrackingLimit.hpp"
 
-using core::RaLimitFacts;
-using core::RaLimitResult;
-using core::RaTrackingLimit;
+using oat::core::RaLimitFacts;
+using oat::core::RaLimitResult;
+using oat::core::RaTrackingLimit;
 
 namespace
 {

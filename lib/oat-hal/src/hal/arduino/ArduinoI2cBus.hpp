@@ -11,6 +11,8 @@ POP_NO_WARNINGS
 
 #include "hal/II2cBus.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -33,3 +35,4 @@ class ArduinoI2cBus final : public II2cBus
 };
 
 }  // namespace hal
+}  // namespace oat

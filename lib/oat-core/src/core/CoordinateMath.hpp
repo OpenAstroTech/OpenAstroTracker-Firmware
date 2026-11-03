@@ -1,5 +1,7 @@
 #pragma once
 
+namespace oat
+{
 namespace core
 {
 
@@ -69,3 +71,4 @@ struct SlewResult {
 SlewResult calculateStepperPositions(const SlewGeometry &geo);
 
 }  // namespace core
+}  // namespace oat

@@ -4,6 +4,8 @@
 #include "core/ActivityState.hpp"
 #include "core/SlewCompletion.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -60,7 +62,7 @@ void MountExecutor::loop()
     // The controller half of a tick: dispatch published facts, poll the axes, then the guide
     // pulse. Everything it decides is reported back, because the pins and the EEPROM live
     // here. See `core::MountCoordinator::tick()`.
-    const core::TickOutcome tick = _coordinator.tick(oneIsRunning);
+    const oat::core::TickOutcome tick = _coordinator.tick(oneIsRunning);
 
     if (tick.azAltJustStopped)
     {
@@ -81,7 +83,7 @@ void MountExecutor::loop()
         OAT_LOG(_deps.logger, DEBUG_FOCUS, "[MOUNT]: Loop: Focuser is stopped, but was running ");
         OAT_LOG(_deps.logger, DEBUG_FOCUS, "[MOUNT]: Loop: Focuser is stopped, but was running, disabling");
         disableFocusMotor();
-        publishEvent(types::MountEventType::FocusStopped);
+        publishEvent(oat::types::MountEventType::FocusStopped);
     }
 
     if (tick.guiding)
@@ -124,7 +126,7 @@ void MountExecutor::loop()
 
         if (_coordinator.slew().wasRunning())
         {
-            publishEvent(types::MountEventType::SlewArrived);
+            publishEvent(oat::types::MountEventType::SlewArrived);
             OAT_LOG(_deps.logger,
                     DEBUG_MOUNT | DEBUG_STEPPERS,
                     "[MOUNT]: Loop: Reached target. RA:%ld, DEC:%ld",
@@ -134,7 +136,7 @@ void MountExecutor::loop()
             // The rules for what happens at the end of a slew live in
             // core/SlewCompletion.hpp, as a plan this loop executes in order. The facts they
             // are decided from belong to the controllers, so the coordinator assembles them.
-            const core::CompletionPlan plan = _coordinator.completionPlan();
+            const oat::core::CompletionPlan plan = _coordinator.completionPlan();
 
             // Set once the park leg is programmed: true when there is nowhere to go.
             bool parkLegIsNoOp = false;
@@ -149,11 +151,11 @@ void MountExecutor::loop()
             {
                 // setHome() resets the slew, and the rest of this block still needs to
                 // know what the slew was for.
-                const core::SlewSnapshot savedSlew = _coordinator.slew().snapshot();
+                const oat::core::SlewSnapshot savedSlew = _coordinator.slew().snapshot();
                 OAT_LOG(_deps.logger,
                         DEBUG_MOUNT | DEBUG_STEPPERS,
                         "[MOUNT]: Loop:   Was Parking, not slewing to park so stop tracking and set home. SlewToHome: %d",
-                        _coordinator.slew().intent() == core::SlewIntent::Home);
+                        _coordinator.slew().intent() == oat::core::SlewIntent::Home);
                 setHome(false);
                 _coordinator.slew().restore(savedSlew);
             }
@@ -239,7 +241,7 @@ void MountExecutor::loop()
                         -getHomingOffset(StepperAxis::DEC_STEPS),
                         _coordinator.slew().totalRaSteps(),
                         _coordinator.slew().totalDecSteps());
-                parkLegIsNoOp = core::SlewCompletion::parkLegIsNoOp(_axes.ra()->distanceToGo(), _axes.dec()->distanceToGo());
+                parkLegIsNoOp = oat::core::SlewCompletion::parkLegIsNoOp(_axes.ra()->distanceToGo(), _axes.dec()->distanceToGo());
                 if (parkLegIsNoOp)
                 {
                     OAT_LOG(_deps.logger, DEBUG_MOUNT | DEBUG_STEPPERS, "[MOUNT]: Loop:   Already at Parking pos, so done.");
@@ -275,7 +277,7 @@ void MountExecutor::loop()
                 noInterrupts();
                 setStatus(STATUS_PARKED);
                 interrupts();
-                publishEvent(types::MountEventType::Parked);
+                publishEvent(oat::types::MountEventType::Parked);
                 _coordinator.parking().markParked();
                 applyParkingStatus();
             }
@@ -303,3 +305,4 @@ void MountExecutor::loop()
 }
 
 }  // namespace app
+}  // namespace oat

@@ -26,6 +26,8 @@ POP_NO_WARNINGS
         #define pgm_read_byte(addr) (*(addr))
     #endif
 
+namespace oat
+{
 namespace hal
 {
 
@@ -72,5 +74,6 @@ class Ssd1306Panel final : public IOledPanel
 };
 
 }  // namespace hal
+}  // namespace oat
 
 #endif

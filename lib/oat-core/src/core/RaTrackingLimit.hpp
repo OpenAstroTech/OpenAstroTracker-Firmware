@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 /// What the RA tracking limit needs to know, gathered by the caller.
@@ -71,3 +73,4 @@ class RaTrackingLimit
 };
 
 }  // namespace core
+}  // namespace oat

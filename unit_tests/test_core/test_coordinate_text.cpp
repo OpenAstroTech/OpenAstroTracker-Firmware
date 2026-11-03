@@ -6,42 +6,42 @@
 
 TEST(CoordinateTextTest, RaFormatsAreTheHistoricalStrings)
 {
-    EXPECT_STREQ(" %02dh %02dm %02ds", core::raFormat(core::CoordinateFormat::LcdMenu));
-    EXPECT_STREQ("%02d:%02d:%02d#", core::raFormat(core::CoordinateFormat::Meade));
-    EXPECT_STREQ("%02dh %02dm %02ds", core::raFormat(core::CoordinateFormat::Print));
-    EXPECT_STREQ("%02dh%02dm%02ds", core::raFormat(core::CoordinateFormat::Lcd));
-    EXPECT_STREQ("%02d%02d%02d", core::raFormat(core::CoordinateFormat::Compact));
+    EXPECT_STREQ(" %02dh %02dm %02ds", oat::core::raFormat(oat::core::CoordinateFormat::LcdMenu));
+    EXPECT_STREQ("%02d:%02d:%02d#", oat::core::raFormat(oat::core::CoordinateFormat::Meade));
+    EXPECT_STREQ("%02dh %02dm %02ds", oat::core::raFormat(oat::core::CoordinateFormat::Print));
+    EXPECT_STREQ("%02dh%02dm%02ds", oat::core::raFormat(oat::core::CoordinateFormat::Lcd));
+    EXPECT_STREQ("%02d%02d%02d", oat::core::raFormat(oat::core::CoordinateFormat::Compact));
 }
 
 TEST(CoordinateTextTest, DecFormatsAreTheHistoricalStrings)
 {
-    EXPECT_STREQ(" {d}@ {m}' {s}\"", core::decFormat(core::CoordinateFormat::LcdMenu));
-    EXPECT_STREQ("{d}*{m}'{s}#", core::decFormat(core::CoordinateFormat::Meade));
-    EXPECT_STREQ("{d} {m}'{s}\"", core::decFormat(core::CoordinateFormat::Print));
-    EXPECT_STREQ("{d}@{m}'{s}\"", core::decFormat(core::CoordinateFormat::Lcd));
-    EXPECT_STREQ("{d}{m}{s}", core::decFormat(core::CoordinateFormat::Compact));
+    EXPECT_STREQ(" {d}@ {m}' {s}\"", oat::core::decFormat(oat::core::CoordinateFormat::LcdMenu));
+    EXPECT_STREQ("{d}*{m}'{s}#", oat::core::decFormat(oat::core::CoordinateFormat::Meade));
+    EXPECT_STREQ("{d} {m}'{s}\"", oat::core::decFormat(oat::core::CoordinateFormat::Print));
+    EXPECT_STREQ("{d}@{m}'{s}\"", oat::core::decFormat(oat::core::CoordinateFormat::Lcd));
+    EXPECT_STREQ("{d}{m}{s}", oat::core::decFormat(oat::core::CoordinateFormat::Compact));
 }
 
 TEST(CoordinateTextTest, OnlyTheMeadeFormatCarriesTheTerminator)
 {
-    EXPECT_EQ('#', core::raFormat(core::CoordinateFormat::Meade)[std::strlen(core::raFormat(core::CoordinateFormat::Meade)) - 1]);
-    EXPECT_EQ('#', core::decFormat(core::CoordinateFormat::Meade)[std::strlen(core::decFormat(core::CoordinateFormat::Meade)) - 1]);
-    EXPECT_EQ(nullptr, std::strchr(core::raFormat(core::CoordinateFormat::Print), '#'));
+    EXPECT_EQ('#', oat::core::raFormat(oat::core::CoordinateFormat::Meade)[std::strlen(oat::core::raFormat(oat::core::CoordinateFormat::Meade)) - 1]);
+    EXPECT_EQ('#', oat::core::decFormat(oat::core::CoordinateFormat::Meade)[std::strlen(oat::core::decFormat(oat::core::CoordinateFormat::Meade)) - 1]);
+    EXPECT_EQ(nullptr, std::strchr(oat::core::raFormat(oat::core::CoordinateFormat::Print), '#'));
 }
 
 TEST(CoordinateTextTest, TypeByteDecodesToItsFormat)
 {
-    EXPECT_EQ(core::CoordinateFormat::Compact, core::coordinateFormat(core::kTargetFlag | 5));
-    EXPECT_EQ(core::CoordinateFormat::LcdMenu, core::coordinateFormat(1));
-    EXPECT_EQ(core::CoordinateFormat::Meade, core::coordinateFormat(core::kTargetFlag | 2));
+    EXPECT_EQ(oat::core::CoordinateFormat::Compact, oat::core::coordinateFormat(oat::core::kTargetFlag | 5));
+    EXPECT_EQ(oat::core::CoordinateFormat::LcdMenu, oat::core::coordinateFormat(1));
+    EXPECT_EQ(oat::core::CoordinateFormat::Meade, oat::core::coordinateFormat(oat::core::kTargetFlag | 2));
 }
 
 TEST(CoordinateTextTest, OutOfRangeFormatsFallBackToTheEmptyString)
 {
-    EXPECT_STREQ("", core::raFormat(core::CoordinateFormat {0}));
-    EXPECT_STREQ("", core::decFormat(core::CoordinateFormat {0}));
-    EXPECT_STREQ("", core::raFormat(core::CoordinateFormat {9}));
-    EXPECT_STREQ("", core::decFormat(core::CoordinateFormat {9}));
+    EXPECT_STREQ("", oat::core::raFormat(oat::core::CoordinateFormat {0}));
+    EXPECT_STREQ("", oat::core::decFormat(oat::core::CoordinateFormat {0}));
+    EXPECT_STREQ("", oat::core::raFormat(oat::core::CoordinateFormat {9}));
+    EXPECT_STREQ("", oat::core::decFormat(oat::core::CoordinateFormat {9}));
 }
 
 TEST(CoordinateTextTest, RaCursorLandsOnTheStartOfEachField)
@@ -52,7 +52,7 @@ TEST(CoordinateTextTest, RaCursorLandsOnTheStartOfEachField)
     {
         char copy[sizeof(line)];
         std::memcpy(copy, line, sizeof(line));
-        core::insertLcdMenuCursor(copy, active, /*hasSignColumn=*/false);
+        oat::core::insertLcdMenuCursor(copy, active, /*hasSignColumn=*/false);
         EXPECT_EQ('>', copy[active * 4]) << "active=" << int(active);
     }
 }
@@ -64,17 +64,17 @@ TEST(CoordinateTextTest, DecCursorSkipsTheSignColumnAfterTheFirstField)
 
     char copy[sizeof(line)];
     std::memcpy(copy, line, sizeof(line));
-    core::insertLcdMenuCursor(copy, 0, /*hasSignColumn=*/true);
+    oat::core::insertLcdMenuCursor(copy, 0, /*hasSignColumn=*/true);
     EXPECT_EQ('>', copy[0]);
 
     // Field 1 begins at 4 with the '@' separator, so the cursor takes the space after it.
     std::memcpy(copy, line, sizeof(line));
-    core::insertLcdMenuCursor(copy, 1, /*hasSignColumn=*/true);
+    oat::core::insertLcdMenuCursor(copy, 1, /*hasSignColumn=*/true);
     EXPECT_EQ('>', copy[5]);
     EXPECT_EQ('@', copy[4]);
 
     std::memcpy(copy, line, sizeof(line));
-    core::insertLcdMenuCursor(copy, 2, /*hasSignColumn=*/true);
+    oat::core::insertLcdMenuCursor(copy, 2, /*hasSignColumn=*/true);
     EXPECT_EQ('>', copy[9]);
 }
 
@@ -84,7 +84,7 @@ TEST(CoordinateTextTest, CursorTouchesOnlyOneCharacter)
     char copy[sizeof(line)];
     std::memcpy(copy, line, sizeof(line));
 
-    core::insertLcdMenuCursor(copy, 1, false);
+    oat::core::insertLcdMenuCursor(copy, 1, false);
 
     int differences = 0;
     for (size_t i = 0; i < sizeof(line); ++i)
@@ -99,5 +99,5 @@ TEST(CoordinateTextTest, CursorTouchesOnlyOneCharacter)
 
 TEST(CoordinateTextTest, ANullBufferIsIgnored)
 {
-    core::insertLcdMenuCursor(nullptr, 1, true);  // must not crash
+    oat::core::insertLcdMenuCursor(nullptr, 1, true);  // must not crash
 }

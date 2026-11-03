@@ -8,13 +8,15 @@
 #include "core/SlewStart.hpp"
 #include "core/SyncAdjustment.hpp"
 
+namespace oat
+{
 namespace app
 {
-void MountExecutor::syncPosition(const types::DayTime &ra, const types::Declination &dec)
+void MountExecutor::syncPosition(const oat::types::DayTime &ra, const oat::types::Declination &dec)
 {
     long solutions[6];
-    _targetDEC = types::Declination(dec);
-    _targetRA  = types::DayTime(ra);
+    _targetDEC = oat::types::Declination(dec);
+    _targetRA  = oat::types::DayTime(ra);
     OAT_LOG(_deps.logger,
             DEBUG_COORD_CALC,
             "[MOUNT]: syncPosition: Target Sync is RA: %f  and DEC: %f",
@@ -28,7 +30,7 @@ void MountExecutor::syncPosition(const types::DayTime &ra, const types::Declinat
     OAT_LOG(_deps.logger,
             DEBUG_COORD_CALC,
             "[MOUNT]: syncPosition: ZeroPos values RA: %f  and DEC: %f)",
-            types::DayTime(_siteTime.raZeroPoint()).getTotalHours(),
+            oat::types::DayTime(_siteTime.raZeroPoint()).getTotalHours(),
             _zeroPosDEC);
 
     // The declination the stepper position maps to, before the correction: negative when the
@@ -37,14 +39,14 @@ void MountExecutor::syncPosition(const types::DayTime &ra, const types::Declinat
         = (_axes.dec()->currentPosition() / _settings.stepsPerDegree(DEC_STEPS)) + _zeroPosDEC;  // u-steps / u-steps/deg = deg
     OAT_LOG(_deps.logger, DEBUG_COORD_CALC, "[MOUNT]: syncPosition: DEC degreePos is: %f", degreePos);
 
-    const core::SyncAdjustment adjustment = core::syncAdjustment(
+    const oat::core::SyncAdjustment adjustment = oat::core::syncAdjustment(
         ra.getTotalHours(), currentRA().getTotalHours(), dec.getTotalDegrees(), currentDEC().getTotalDegrees(), degreePos);
     OAT_LOG(_deps.logger, DEBUG_COORD_CALC, "[MOUNT]: syncPosition: AdjustRA is %f", adjustment.raHours);
     _siteTime.adjustRaZeroPoint(adjustment.raHours);
     OAT_LOG(_deps.logger,
             DEBUG_COORD_CALC,
             "[MOUNT]: syncPosition: ZeroPosRA is now %f",
-            types::DayTime(_siteTime.raZeroPoint()).getTotalHours());
+            oat::types::DayTime(_siteTime.raZeroPoint()).getTotalHours());
 
     _zeroPosDEC += adjustment.decDegrees;
     OAT_LOG(_deps.logger, DEBUG_COORD_CALC, "[MOUNT]: syncPosition: _zeroPosDEC adjusted by: %f", adjustment.decDegrees);
@@ -61,7 +63,7 @@ void MountExecutor::syncPosition(const types::DayTime &ra, const types::Declinat
 
 void MountExecutor::startSlewingToTarget()
 {
-    if (!admit(core::MountRequest::GoTo))
+    if (!admit(oat::core::MountRequest::GoTo))
     {
         // A go-to used to reprogram both axes underneath a park sequence that was still
         // homing. PLAN.md lists this refusal as the one intentional behaviour change.
@@ -77,9 +79,9 @@ void MountExecutor::startSlewingToTarget()
     long targetRAPosition, targetDECPosition;
     calculateRAandDECSteppers(targetRAPosition, targetDECPosition);
 
-    const core::SlewStartPlan plan
-        = core::planSlewStart(core::SlewStartKind::Target, {_axes.ra()->currentPosition(), targetRAPosition, isSlewingTRK()});
-    beginSlew(plan, core::SlewIntent::Target, targetRAPosition, targetDECPosition);
+    const oat::core::SlewStartPlan plan
+        = oat::core::planSlewStart(oat::core::SlewStartKind::Target, {_axes.ra()->currentPosition(), targetRAPosition, isSlewingTRK()});
+    beginSlew(plan, oat::core::SlewIntent::Target, targetRAPosition, targetDECPosition);
 }
 
 void MountExecutor::startSlewingToHome()
@@ -91,19 +93,19 @@ void MountExecutor::startSlewingToHome()
 
     const long targetDECPosition = 0;
     const long targetRAPosition
-        = core::homeRaTargetSteps(_axes.tracking()->currentPosition(), _config.raSlewMicrosteps, _config.raTrackingMicrosteps());
+        = oat::core::homeRaTargetSteps(_axes.tracking()->currentPosition(), _config.raSlewMicrosteps, _config.raTrackingMicrosteps());
     OAT_LOG(_deps.logger,
             DEBUG_STEPPERS,
             "[STEPPERS]: startSlewingToHome: Adjusted with tracking distance: %ld, result: %ld",
             _axes.tracking()->currentPosition(),
             targetRAPosition);
 
-    const core::SlewStartPlan plan
-        = core::planSlewStart(core::SlewStartKind::Home, {_axes.ra()->currentPosition(), targetRAPosition, isSlewingTRK()});
-    beginSlew(plan, core::SlewIntent::Home, targetRAPosition, targetDECPosition);
+    const oat::core::SlewStartPlan plan
+        = oat::core::planSlewStart(oat::core::SlewStartKind::Home, {_axes.ra()->currentPosition(), targetRAPosition, isSlewingTRK()});
+    beginSlew(plan, oat::core::SlewIntent::Home, targetRAPosition, targetDECPosition);
 }
 
-void MountExecutor::beginSlew(const core::SlewStartPlan &plan, core::SlewIntent intent, long raTarget, long decTarget)
+void MountExecutor::beginSlew(const oat::core::SlewStartPlan &plan, oat::core::SlewIntent intent, long raTarget, long decTarget)
 {
     if (plan.stopTracking)
     {
@@ -123,7 +125,7 @@ void MountExecutor::beginSlew(const core::SlewStartPlan &plan, core::SlewIntent 
 
     _coordinator.slew().begin(intent);
     setStatusFlag(STATUS_SLEWING | STATUS_SLEWING_TO_TARGET);
-    publishEvent(types::MountEventType::SlewStarted);
+    publishEvent(oat::types::MountEventType::SlewStarted);
     // Normal state for DEC is guide microstepping, so switch to slew microstepping here.
     setDecMicrosteps(_config.decSlewMicrosteps);
     _coordinator.slew().noteRunning(true);
@@ -230,7 +232,7 @@ void MountExecutor::setSpeed(StepperAxis which, float speedDegsPerSec)
                     speedDegsPerSec);
             enableFocusMotor();
             _coordinator.focus().runAtSpeed(speedDegsPerSec);
-            publishEvent(types::MountEventType::FocusMoving);
+            publishEvent(oat::types::MountEventType::FocusMoving);
         }
         else
         {
@@ -246,21 +248,21 @@ void MountExecutor::setTrackingStepperPos(long stepPos)
     _axes.tracking()->setCurrentPosition(stepPos);
 }
 
-bool MountExecutor::admit(core::MountRequest request) const
+bool MountExecutor::admit(oat::core::MountRequest request) const
 {
-    return _coordinator.admit(request) == core::Admission::Allowed;
+    return _coordinator.admit(request) == oat::core::Admission::Allowed;
 }
 
 void MountExecutor::setRaMicrosteps(int microsteps)
 {
     OAT_LOG(_deps.logger, DEBUG_STEPPERS, "[STEPPERS]: RA driver setMicrosteps(%d)", microsteps);
-    _axes.raDriver()->microsteps(core::microstepRegisterValue(microsteps));
+    _axes.raDriver()->microsteps(oat::core::microstepRegisterValue(microsteps));
 }
 
 void MountExecutor::setDecMicrosteps(int microsteps)
 {
     OAT_LOG(_deps.logger, DEBUG_STEPPERS, "[STEPPERS]: DEC driver setMicrosteps(%d)", microsteps);
-    _axes.decDriver()->microsteps(core::microstepRegisterValue(microsteps));
+    _axes.decDriver()->microsteps(oat::core::microstepRegisterValue(microsteps));
 }
 
 /////////////////////////////////
@@ -268,7 +270,7 @@ void MountExecutor::startSlewing(int direction)
 {
     // Parking owns both axes until it finishes; every request in this function is
     // refused while it runs. See core/MountRequests.hpp for the whole table.
-    if (!admit((direction & TRACKING) ? core::MountRequest::Track : core::MountRequest::ManualSlew))
+    if (!admit((direction & TRACKING) ? oat::core::MountRequest::Track : oat::core::MountRequest::ManualSlew))
     {
         return;
     }
@@ -281,7 +283,7 @@ void MountExecutor::startSlewing(int direction)
         _coordinator.tracking().applySpeed();
 
         setStatusFlag(STATUS_TRACKING);
-        publishEvent(types::MountEventType::TrackingStarted);
+        publishEvent(oat::types::MountEventType::TrackingStarted);
         return;
     }
 
@@ -298,9 +300,9 @@ void MountExecutor::startSlewing(int direction)
     setRaMicrosteps(_config.raSlewMicrosteps);
     setDecMicrosteps(_config.decSlewMicrosteps);
 
-    const core::LimitConfig limits = buildLimitConfig();
+    const oat::core::LimitConfig limits = buildLimitConfig();
 
-    core::ManualSlewFacts facts;
+    oat::core::ManualSlewFacts facts;
     facts.raStepsPerDegree       = _settings.stepsPerDegree(RA_STEPS);
     facts.decStepsPerDegree      = _settings.stepsPerDegree(DEC_STEPS);
     facts.raPhysicalLimitDegrees = limits.raPhysicalLimitDegrees;
@@ -312,7 +314,7 @@ void MountExecutor::startSlewing(int direction)
     facts.trackedHours           = getTrackedHours();
     facts.northernHemisphere     = _coordinator.state().isNorthernHemisphere();
 
-    const core::ManualSlewTargets targets = core::manualSlewTargets(static_cast<uint8_t>(direction), facts);
+    const oat::core::ManualSlewTargets targets = oat::core::manualSlewTargets(static_cast<uint8_t>(direction), facts);
 
     if (targets.movesDec)
     {
@@ -345,7 +347,7 @@ void MountExecutor::stopSlewing(int direction)
     {
         // Turn off tracking
         clearStatusFlag(STATUS_TRACKING);
-        publishEvent(types::MountEventType::TrackingStopped);
+        publishEvent(oat::types::MountEventType::TrackingStopped);
 
         OAT_LOG(_deps.logger, DEBUG_STEPPERS, "[STEPPERS]: stopSlewing: TRK stepper stop()");
         _coordinator.tracking().stop();
@@ -428,7 +430,7 @@ void MountExecutor::waitUntilAllStopped()
 void MountExecutor::setHome(bool clearZeroPos)
 {
     OAT_LOG(_deps.logger, DEBUG_MOUNT, "[MOUNT]: setHome() called. Stopping steppers");
-    const core::SiteConfig site = buildSiteConfig();
+    const oat::core::SiteConfig site = buildSiteConfig();
     bool wasTracking            = isSlewingTRK();
     stopSlewing(ALL_DIRECTIONS);
     waitUntilStopped(ALL_DIRECTIONS);
@@ -438,7 +440,7 @@ void MountExecutor::setHome(bool clearZeroPos)
         startSlewing(TRACKING);
     }
 
-    _siteTime.setRaZeroPoint(clearZeroPos ? types::DayTime(site.polarisRaHour, site.polarisRaMinute, site.polarisRaSecond)
+    _siteTime.setRaZeroPoint(clearZeroPos ? oat::types::DayTime(site.polarisRaHour, site.polarisRaMinute, site.polarisRaSecond)
                                           : calculateLst());
 #if defined(OAM) || defined(OAE)
     _siteTime.adjustRaZeroPoint(6.0f);  // shift all coordinates by 90° for EQ mount movement
@@ -488,8 +490,8 @@ void MountExecutor::moveSteppersTo(float targetRASteps, float targetDECSteps, St
 
     if ((direction == RA_AND_DEC_STEPS) || (direction == DEC_STEPS))
     {
-        const core::DecLimitResult limited
-            = core::clampDecStepsToLimits(targetDECSteps, _settings.decLowerLimitSteps(), _settings.decUpperLimitSteps());
+        const oat::core::DecLimitResult limited
+            = oat::core::clampDecStepsToLimits(targetDECSteps, _settings.decLowerLimitSteps(), _settings.decUpperLimitSteps());
         if (limited.clampedToUpper)
         {
             OAT_LOG(_deps.logger,
@@ -514,7 +516,7 @@ void MountExecutor::moveStepperBy(StepperAxis direction, long steps)
 {
     OAT_LOG(_deps.logger, DEBUG_STEPPERS, "[STEPPERS]: moveStepperBy: %ld", steps);
 
-    const core::RelativeMovePlan plan = core::planRelativeMove(direction, steps, isSlewingTRK());
+    const oat::core::RelativeMovePlan plan = oat::core::planRelativeMove(direction, steps, isSlewingTRK());
 
     if (!plan.accepted)
     {
@@ -537,7 +539,7 @@ void MountExecutor::moveStepperBy(StepperAxis direction, long steps)
             // slew is in flight: the step generator reads that bit.
             setRaMicrosteps(_config.raSlewMicrosteps);
             setStatusFlag(STATUS_SLEWING | STATUS_SLEWING_TO_TARGET);
-            publishEvent(types::MountEventType::SlewStarted);
+            publishEvent(oat::types::MountEventType::SlewStarted);
             _coordinator.slew().noteRunning(true);
             moveSteppersTo(_axes.ra()->currentPosition() + steps, 0, direction);
             _coordinator.slew().setTotalMove(1.0f * _axes.ra()->distanceToGo(), _coordinator.slew().totalDecSteps());
@@ -545,7 +547,7 @@ void MountExecutor::moveStepperBy(StepperAxis direction, long steps)
 
         case DEC_STEPS:
             setStatusFlag(STATUS_SLEWING | STATUS_SLEWING_TO_TARGET);
-            publishEvent(types::MountEventType::SlewStarted);
+            publishEvent(oat::types::MountEventType::SlewStarted);
             // Normal state for DEC is guide microstepping, so switch to slew microstepping here.
             setDecMicrosteps(_config.decSlewMicrosteps);
             _coordinator.slew().noteRunning(true);
@@ -595,3 +597,4 @@ void MountExecutor::moveStepperTo(StepperAxis axis, long position)
 }
 
 }  // namespace app
+}  // namespace oat

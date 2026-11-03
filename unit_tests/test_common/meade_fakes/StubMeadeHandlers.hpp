@@ -15,10 +15,10 @@
 
 namespace fakes
 {
-namespace meade = adapters::meade;
-using namespace meade;  // the handler vocabulary (RaCoordinate, MoveDirection, ...)
+namespace meade = oat::adapters::meade;
+using namespace oat::adapters::meade;  // the handler vocabulary (RaCoordinate, MoveDirection, ...)
 
-class StubMeadeHandlers : public adapters::meade::IMeadeHandlers
+class StubMeadeHandlers : public oat::adapters::meade::IMeadeHandlers
 {
   public:
     /// Name of the last callback that fired, or null before the first command.

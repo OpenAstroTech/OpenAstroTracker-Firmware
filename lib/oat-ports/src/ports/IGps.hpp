@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace ports
 {
 
@@ -66,3 +68,4 @@ class IGps
 };
 
 }  // namespace ports
+}  // namespace oat

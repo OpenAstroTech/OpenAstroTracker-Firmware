@@ -1,9 +1,11 @@
 #include "adapters/EepromPersistentStore.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
-EepromPersistentStore::EepromPersistentStore(hal::IEeprom &eeprom, size_t size) : _eeprom(eeprom), _size(size)
+EepromPersistentStore::EepromPersistentStore(oat::hal::IEeprom &eeprom, size_t size) : _eeprom(eeprom), _size(size)
 {
 }
 
@@ -28,3 +30,4 @@ bool EepromPersistentStore::commit()
 }
 
 }  // namespace adapters
+}  // namespace oat

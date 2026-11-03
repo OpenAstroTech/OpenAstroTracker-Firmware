@@ -4,6 +4,8 @@
 
 #include "MountState.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -98,3 +100,4 @@ class ParkingController
 };
 
 }  // namespace core
+}  // namespace oat

@@ -5,6 +5,8 @@
 
 #include "MeadeParser.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 namespace meade
@@ -58,3 +60,4 @@ void handleMeadeQuit(MeadeResponse &r, const char *suffix, IMeadeQuitHandlers &h
 
 }  // namespace meade
 }  // namespace adapters
+}  // namespace oat

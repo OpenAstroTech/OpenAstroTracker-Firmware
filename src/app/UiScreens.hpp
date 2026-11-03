@@ -14,6 +14,8 @@
 #include "app/ui/screens/InfoMenu.hpp"
 #include "app/ui/screens/PoiMenu.hpp"
 
+namespace oat
+{
 namespace app
 {
 /// The UI singletons. They own nothing but their own selection, and the menu loop is a single task,
@@ -53,3 +55,4 @@ void registerMenuItems(MenuSurface &surface);
 bool serialHostOwnsDisplay();
 
 }  // namespace app
+}  // namespace oat

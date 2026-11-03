@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace types
 {
 
@@ -41,3 +43,4 @@ struct MountEvent {
 };
 
 }  // namespace types
+}  // namespace oat

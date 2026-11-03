@@ -1,5 +1,7 @@
 #include "RightAscension.hpp"
 
+namespace oat
+{
 namespace types
 {
 
@@ -53,3 +55,4 @@ void RightAscension::checkHours()
 }
 
 }  // namespace types
+}  // namespace oat

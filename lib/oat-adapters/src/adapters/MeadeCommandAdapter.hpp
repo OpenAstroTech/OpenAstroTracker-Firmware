@@ -32,19 +32,19 @@ POP_NO_WARNINGS
 /// that said which parts of the mount a host can actually reach. The ports below are that list.
 /// `IMountConfiguration` extends `IMountMotion`, so the motion entry points come with it.
 struct MeadeCommandPorts {
-    ports::IMountConfiguration *configuration = nullptr;
-    ports::IMountOptionalAxes *axes           = nullptr;
-    ports::IMountReadModel *readModel         = nullptr;
-    ports::IMountSiteTime *siteTime           = nullptr;
-    ports::IMountEvents *events               = nullptr;
+    oat::ports::IMountConfiguration *configuration = nullptr;
+    oat::ports::IMountOptionalAxes *axes           = nullptr;
+    oat::ports::IMountReadModel *readModel         = nullptr;
+    oat::ports::IMountSiteTime *siteTime           = nullptr;
+    oat::ports::IMountEvents *events               = nullptr;
     /// The same clock the mount uses; the deferred-reply table measures deadlines on it.
-    ports::IClock *clock = nullptr;
+    oat::ports::IClock *clock = nullptr;
     /// The levelling sensor, or the null object on a board without one.
-    ports::IGyro *gyro = nullptr;
+    oat::ports::IGyro *gyro = nullptr;
     /// The GPS receiver, or null on a board without one; `:gT#` answers "not yet" without it.
-    ports::IGps *gps = nullptr;
+    oat::ports::IGps *gps = nullptr;
     /// The retained debug log, or null when nothing is retained; `:D#` says so then.
-    ports::ILogRetention *logRetention = nullptr;
+    oat::ports::ILogRetention *logRetention = nullptr;
     /// Called when the command layer takes the display for a serial host or gives it back. The
     /// composition root points it at the session flag the menu reads; null on a board without
     /// serial control. A callback rather than a port because it carries one bit, and a vtable
@@ -53,10 +53,10 @@ struct MeadeCommandPorts {
     void *serialControlContext                               = nullptr;
 };
 
-class MeadeCommandAdapter : private adapters::meade::IMeadeHandlers, public ::ports::IEventSink
+class MeadeCommandAdapter : private oat::adapters::meade::IMeadeHandlers, public oat::ports::IEventSink
 {
   public:
-    static MeadeCommandAdapter *createProcessor(const MeadeCommandPorts &ports, ports::IDisplay *display);
+    static MeadeCommandAdapter *createProcessor(const MeadeCommandPorts &ports, oat::ports::IDisplay *display);
     static MeadeCommandAdapter *instance();
 
     /// Runs one command and returns the bytes to send, or "" when there is nothing to send now.
@@ -64,7 +64,7 @@ class MeadeCommandAdapter : private adapters::meade::IMeadeHandlers, public ::po
     /// the answer there when the work finishes, so a reply started on Wi-Fi can never be written
     /// to the serial port that issued the next command. A caller that passes no transport (an
     /// internal command like the `:Qq#` the menu sends) gets no deferral.
-    const char *processCommand(String inCmd, ports::ITransport *origin = nullptr);
+    const char *processCommand(String inCmd, oat::ports::ITransport *origin = nullptr);
 
     /// Sends every reply whose work finished or whose deadline passed. Called once per main-loop
     /// iteration; the event-driven half of this runs from `onMountEvent()`.
@@ -72,66 +72,66 @@ class MeadeCommandAdapter : private adapters::meade::IMeadeHandlers, public ::po
 
     /// Forgets the replies owed to a transport that has gone away. Their answers are not wrong,
     /// they are undeliverable.
-    void transportGone(ports::ITransport *transport);
+    void transportGone(oat::ports::ITransport *transport);
 
     /// The number of replies still owed. Diagnostics and tests.
     uint8_t pendingReplies() const;
 
     /// `ports::IEventSink`: the deferred replies complete here.
-    void onMountEvent(const ::types::MountEvent &event) override;
+    void onMountEvent(const oat::types::MountEvent &event) override;
 
     ~MeadeCommandAdapter() override;
 
   private:
-    MeadeCommandAdapter(const MeadeCommandPorts &ports, ports::IDisplay *display);
+    MeadeCommandAdapter(const MeadeCommandPorts &ports, oat::ports::IDisplay *display);
 
     /// Hands the reply to the table instead of writing it inline. The handler's own return value
     /// is then ignored, and `processCommand()` reports "no bytes yet" rather than an empty answer.
     /// A full table declines the deferral, so the handler's inline answer goes out instead: a host
     /// waiting on a reply that will never come is worse than an immediate, conventional answer.
-    void deferReply(adapters::meade::ReplyKind kind, ::types::MountEventType completesOn, uint32_t timeoutMs);
+    void deferReply(oat::adapters::meade::ReplyKind kind, oat::types::MountEventType completesOn, uint32_t timeoutMs);
 
     /// Formats and writes one deferred reply.
-    void sendPendingReply(const adapters::meade::PendingReply &reply, bool succeeded);
+    void sendPendingReply(const oat::adapters::meade::PendingReply &reply, bool succeeded);
 
     // Persist a freshly-built response across the handler return.
     // The returned pointer is valid until the next call to `store`.
-    const char *store(adapters::meade::MeadeResponse &response);
+    const char *store(oat::adapters::meade::MeadeResponse &response);
 
     // IMeadeGetHandlers overrides. Each method returns a typed domain value;
     // the parser layer handles all Meade wire formatting.
     const char *onFirmwareVersion() override;
     const char *onProductName() override;
-    adapters::meade::RaCoordinate onCurrentRa() override;
-    adapters::meade::RaCoordinate onTargetRa() override;
-    adapters::meade::DecCoordinate onCurrentDec() override;
-    adapters::meade::DecCoordinate onTargetDec() override;
+    oat::adapters::meade::RaCoordinate onCurrentRa() override;
+    oat::adapters::meade::RaCoordinate onTargetRa() override;
+    oat::adapters::meade::DecCoordinate onCurrentDec() override;
+    oat::adapters::meade::DecCoordinate onTargetDec() override;
     const char *onMountStatus() override;
     bool onIsSlewing() override;
     bool onIsTracking() override;
     bool onIsGuiding() override;
-    adapters::meade::MeadeLatitude onSiteLatitude() override;
-    adapters::meade::MeadeLongitude onSiteLongitude() override;
+    oat::adapters::meade::MeadeLatitude onSiteLatitude() override;
+    oat::adapters::meade::MeadeLongitude onSiteLongitude() override;
     int onUtcOffset() override;
-    adapters::meade::MeadeLocalTime onLocalTime() override;
-    adapters::meade::MeadeLocalDate onLocalDate() override;
-    adapters::meade::MeadeClockFormat onClockFormat() override;
-    adapters::meade::MeadeTrackingRate onTrackingRate() override;
+    oat::adapters::meade::MeadeLocalTime onLocalTime() override;
+    oat::adapters::meade::MeadeLocalDate onLocalDate() override;
+    oat::adapters::meade::MeadeClockFormat onClockFormat() override;
+    oat::adapters::meade::MeadeTrackingRate onTrackingRate() override;
     const char *onSiteName(uint8_t index) override;
 
     // IMeadeSetHandlers overrides. Each method receives a parser-validated
     // typed value and returns whether the mount accepted it.
-    bool onSetTargetDec(adapters::meade::DecCoordinate dec) override;
-    bool onSetTargetRa(adapters::meade::RaCoordinate ra) override;
-    bool onSetLocalSiderealTime(adapters::meade::MeadeLocalTime lst) override;
+    bool onSetTargetDec(oat::adapters::meade::DecCoordinate dec) override;
+    bool onSetTargetRa(oat::adapters::meade::RaCoordinate ra) override;
+    bool onSetLocalSiderealTime(oat::adapters::meade::MeadeLocalTime lst) override;
     bool onSetHomePoint() override;
     bool onSetHourAngle(uint8_t hours, uint8_t minutes) override;
-    bool onSyncCoordinates(adapters::meade::DecCoordinate dec, adapters::meade::RaCoordinate ra) override;
-    bool onSetSiteLatitude(adapters::meade::MeadeLatitude lat) override;
-    bool onSetSiteLongitude(adapters::meade::MeadeLongitude lon) override;
+    bool onSyncCoordinates(oat::adapters::meade::DecCoordinate dec, oat::adapters::meade::RaCoordinate ra) override;
+    bool onSetSiteLatitude(oat::adapters::meade::MeadeLatitude lat) override;
+    bool onSetSiteLongitude(oat::adapters::meade::MeadeLongitude lon) override;
     bool onSetUtcOffset(int hours) override;
-    bool onSetLocalTime(adapters::meade::MeadeLocalTime t) override;
-    bool onSetLocalDate(adapters::meade::MeadeLocalDate d) override;
+    bool onSetLocalTime(oat::adapters::meade::MeadeLocalTime t) override;
+    bool onSetLocalDate(oat::adapters::meade::MeadeLocalDate d) override;
 
     // IMeadeQuitHandlers overrides. All callbacks are side-effect only; the
     // dispatcher emits an empty wire response regardless.
@@ -179,7 +179,7 @@ class MeadeCommandAdapter : private adapters::meade::IMeadeHandlers, public ::po
     void onStartSlewToTarget() override;
     void onTrackingOn() override;
     void onTrackingOff() override;
-    void onGuidePulse(adapters::meade::MoveDirection dir, int durationMs) override;
+    void onGuidePulse(oat::adapters::meade::MoveDirection dir, int durationMs) override;
     void onMoveAzAltHome() override;
     void onMoveAzimuth(float arcMinutes) override;
     void onMoveAltitude(float arcMinutes) override;
@@ -187,7 +187,7 @@ class MeadeCommandAdapter : private adapters::meade::IMeadeHandlers, public ::po
     void onSlewWest() override;
     void onSlewNorth() override;
     void onSlewSouth() override;
-    void onMoveStepper(adapters::meade::MovementAxis axis, long steps) override;
+    void onMoveStepper(oat::adapters::meade::MovementAxis axis, long steps) override;
     bool onHomeRa(int direction, const char *distancePayload) override;
     bool onHomeDec(int direction, const char *distancePayload) override;
 
@@ -198,22 +198,22 @@ class MeadeCommandAdapter : private adapters::meade::IMeadeHandlers, public ::po
     float onGetDecStepsPerDegree() override;
     float onGetAltStepsPerDegree() override;
     float onGetAzStepsPerDegree() override;
-    adapters::meade::ExtraDecLimits onGetDecLimits() override;
+    oat::adapters::meade::ExtraDecLimits onGetDecLimits() override;
     float onGetTrackingSpeedCalibration() override;
     float onGetRemainingSafeTime() override;
     float onGetTrackingSpeed() override;
     int onGetBacklashSteps() override;
     const char *onGetAutoHomingStates() override;
-    adapters::meade::ExtraAzAltPositions onGetAzAltPositions() override;
-    adapters::meade::ExtraStepperCoords onGetTargetCoordinatePositions(float raCoord, float decCoord) override;
+    oat::adapters::meade::ExtraAzAltPositions onGetAzAltPositions() override;
+    oat::adapters::meade::ExtraStepperCoords onGetTargetCoordinatePositions(float raCoord, float decCoord) override;
     const char *onGetStepperInfo() override;
     const char *onGetMountHardwareInfo() override;
     const char *onGetLogBuffer() override;
     long onGetRaHomingOffset() override;
     long onGetDecHomingOffset() override;
     bool onGetHemisphere() override;
-    adapters::meade::ExtraHms onGetHourAngle() override;
-    adapters::meade::ExtraHms onGetLocalSiderealTime() override;
+    oat::adapters::meade::ExtraHms onGetHourAngle() override;
+    oat::adapters::meade::ExtraHms onGetLocalSiderealTime() override;
     const char *onGetNetworkStatus() override;
     void onSetRaStepsPerDegree(float v) override;
     void onSetDecStepsPerDegree(float v) override;
@@ -232,8 +232,8 @@ class MeadeCommandAdapter : private adapters::meade::IMeadeHandlers, public ::po
     void onSetRaHomingOffset(long v) override;
     void onSetDecHomingOffset(long v) override;
     bool onLevelIsAvailable() override;
-    adapters::meade::ExtraPitchRoll onLevelGetReferenceAngles() override;
-    adapters::meade::ExtraPitchRoll onLevelGetCurrentAngles() override;
+    oat::adapters::meade::ExtraPitchRoll onLevelGetReferenceAngles() override;
+    oat::adapters::meade::ExtraPitchRoll onLevelGetCurrentAngles() override;
     float onLevelGetTemperature() override;
     void onLevelSetReferencePitch(float v) override;
     void onLevelSetReferenceRoll(float v) override;
@@ -243,16 +243,16 @@ class MeadeCommandAdapter : private adapters::meade::IMeadeHandlers, public ::po
     // The mount, as four ports instead of one pointer (PLAN.md Phase 5 step 3). No `Mount *`
     // member: every call site below goes through one of these, which is what makes the command
     // layer's dependency on the mount visible in one place.
-    ports::IMountConfiguration *_config                       = nullptr;
-    ports::IMountMotion *_motion                              = nullptr;
-    ports::IMountOptionalAxes *_axes                          = nullptr;
-    ports::IMountReadModel *_read                             = nullptr;
-    ports::IMountSiteTime *_siteTime                          = nullptr;
-    ports::IMountEvents *_events                              = nullptr;
-    ports::IClock *_clock                                     = nullptr;
-    ports::IGyro *_gyro                                       = nullptr;
-    ports::IGps *_gps                                         = nullptr;
-    ports::ILogRetention *_logRetention                       = nullptr;
+    oat::ports::IMountConfiguration *_config                       = nullptr;
+    oat::ports::IMountMotion *_motion                              = nullptr;
+    oat::ports::IMountOptionalAxes *_axes                          = nullptr;
+    oat::ports::IMountReadModel *_read                             = nullptr;
+    oat::ports::IMountSiteTime *_siteTime                          = nullptr;
+    oat::ports::IMountEvents *_events                              = nullptr;
+    oat::ports::IClock *_clock                                     = nullptr;
+    oat::ports::IGyro *_gyro                                       = nullptr;
+    oat::ports::IGps *_gps                                         = nullptr;
+    oat::ports::ILogRetention *_logRetention                       = nullptr;
     void (*_serialControlChanged)(bool active, void *context) = nullptr;
     void *_serialControlContext                               = nullptr;
 
@@ -264,12 +264,12 @@ class MeadeCommandAdapter : private adapters::meade::IMeadeHandlers, public ::po
     /// `:gT#` and nothing else: the HA screen does the same through its own port.
     bool acquireGpsFix();
     // The transport the current command arrived on; null for commands the firmware issues itself.
-    ports::ITransport *_origin = nullptr;
+    oat::ports::ITransport *_origin = nullptr;
     bool _deferredThisCommand  = false;
-    adapters::meade::PendingReplies<> _pending;
-    ports::IDisplay *_display;
+    oat::adapters::meade::PendingReplies<> _pending;
+    oat::ports::IDisplay *_display;
     static MeadeCommandAdapter *_instance;
-    adapters::meade::MeadeResponse _response;
+    oat::adapters::meade::MeadeResponse _response;
 
     // Storage backing the pointer-returning Get callbacks (firmware/product
     // names use string literals; mount status / site name use these buffers).

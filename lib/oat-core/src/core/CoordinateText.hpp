@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -46,3 +48,4 @@ const char *decFormat(CoordinateFormat format);
 void insertLcdMenuCursor(char *buffer, uint8_t active, bool hasSignColumn);
 
 }  // namespace core
+}  // namespace oat

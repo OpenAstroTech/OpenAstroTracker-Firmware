@@ -6,6 +6,8 @@
 #include "app/ui/MenuScreen.hpp"
 #include "ports/IDisplay.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -29,7 +31,7 @@ class CoordinateMenu
 
     MenuKeyResult handleKey(const MenuKeyInput &input, UiPorts &ports);
 
-    void render(UiPorts &ports, ports::IDisplay &display) const;
+    void render(UiPorts &ports, oat::ports::IDisplay &display) const;
 
   private:
     Axis _axis;
@@ -38,3 +40,4 @@ class CoordinateMenu
 };
 
 }  // namespace app
+}  // namespace oat

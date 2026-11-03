@@ -8,21 +8,21 @@
 namespace
 {
 
-constexpr size_t kStoreSize = hal::eeprom::STORE_SIZE;
+constexpr size_t kStoreSize = oat::hal::eeprom::STORE_SIZE;
 
 /// The defaults a real board passes in; the values only have to be distinguishable from zero.
-adapters::EepromSettingsFormat::AxisDefaults testDefaults()
+oat::adapters::EepromSettingsFormat::AxisDefaults testDefaults()
 {
-    return adapters::EepromSettingsFormat::AxisDefaults {100.0f, 200.0f, 55.0f, 66.0f, 8, 8, 64, 64, 12};
+    return oat::adapters::EepromSettingsFormat::AxisDefaults {100.0f, 200.0f, 55.0f, 66.0f, 8, 8, 64, 64, 12};
 }
 
 struct Fixture {
-    hal::InMemoryEeprom<kStoreSize> eeprom;
-    adapters::EepromPersistentStore store {eeprom, kStoreSize};
-    adapters::NullLogger logger;
+    oat::hal::InMemoryEeprom<kStoreSize> eeprom;
+    oat::adapters::EepromPersistentStore store {eeprom, kStoreSize};
+    oat::adapters::NullLogger logger;
     /// The format holds the defaults by reference (they are board constants), so the test owns them.
-    adapters::EepromSettingsFormat::AxisDefaults defaults = testDefaults();
-    adapters::EepromSettingsFormat format {store, logger, defaults};
+    oat::adapters::EepromSettingsFormat::AxisDefaults defaults = testDefaults();
+    oat::adapters::EepromSettingsFormat format {store, logger, defaults};
 };
 
 }  // namespace
@@ -60,9 +60,9 @@ TEST(EepromSettingsFormatTest, TheSiteTimeValuesSurviveARoundTrip)
 {
     Fixture f;
 
-    f.format.storeLatitude(types::Latitude(52.5f));
-    f.format.storeLongitude(types::Longitude(-13.25f));
-    f.format.storeHATime(types::DayTime(7, 30, 0));
+    f.format.storeLatitude(oat::types::Latitude(52.5f));
+    f.format.storeLongitude(oat::types::Longitude(-13.25f));
+    f.format.storeHATime(oat::types::DayTime(7, 30, 0));
     f.format.storeUtcOffset(2);
     f.format.storeBrightness(77);
 

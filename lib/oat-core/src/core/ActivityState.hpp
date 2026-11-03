@@ -4,6 +4,8 @@
 
 #include "MountState.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -38,3 +40,4 @@ enum class ActivityState : uint8_t
 ActivityState classifyActivity(const MountState &state, bool findingHome, bool guiding, bool anySlew, bool trackingAxis);
 
 }  // namespace core
+}  // namespace oat

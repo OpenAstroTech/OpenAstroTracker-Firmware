@@ -5,6 +5,8 @@
 
 #include "core/menu/MenuModel.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -19,3 +21,4 @@ namespace core
 void composeMenuRow(char *out, size_t capacity, const MenuModel &menu, uint8_t columns);
 
 }  // namespace core
+}  // namespace oat

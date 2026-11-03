@@ -9,6 +9,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+namespace oat
+{
 namespace adapters
 {
 namespace meade
@@ -372,3 +374,4 @@ void handleMeadeSet(MeadeResponse &r, const char *s, IMeadeSetHandlers &h)
 
 }  // namespace meade
 }  // namespace adapters
+}  // namespace oat

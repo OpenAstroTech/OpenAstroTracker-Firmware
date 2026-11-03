@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include "types/RightAscension.hpp"
 
-using types::RightAscension;
+using oat::types::RightAscension;
 
 TEST(RightAscensionTest, DefaultConstructor)
 {

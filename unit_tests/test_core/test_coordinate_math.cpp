@@ -1,9 +1,9 @@
 #include <gtest/gtest.h>
 #include "core/CoordinateMath.hpp"
 
-using core::calculateStepperPositions;
-using core::SlewGeometry;
-using core::SlewResult;
+using oat::core::calculateStepperPositions;
+using oat::core::SlewGeometry;
+using oat::core::SlewResult;
 
 // Helper: create a default geometry for testing
 static SlewGeometry makeGeo(float moveRA, float moveDEC, float deltaRA)
@@ -120,10 +120,10 @@ TEST(CoordinateMathTest, PoleTargetWithMeridianFlip)
 
 TEST(CoordinateMathTest, ReportsSelectedSolution)
 {
-    EXPECT_EQ(core::SlewSolution::Direct, calculateStepperPositions(makeGeo(3.0f, 45.0f, 2.0f)).selected);
-    EXPECT_EQ(core::SlewSolution::FlipUpper, calculateStepperPositions(makeGeo(4.0f, 30.0f, 7.0f)).selected);
-    EXPECT_EQ(core::SlewSolution::FlipLower, calculateStepperPositions(makeGeo(-4.0f, 20.0f, -7.0f)).selected);
-    EXPECT_EQ(core::SlewSolution::Direct, calculateStepperPositions(makeGeo(3.0f, 30.0f, 6.0f)).selected);
+    EXPECT_EQ(oat::core::SlewSolution::Direct, calculateStepperPositions(makeGeo(3.0f, 45.0f, 2.0f)).selected);
+    EXPECT_EQ(oat::core::SlewSolution::FlipUpper, calculateStepperPositions(makeGeo(4.0f, 30.0f, 7.0f)).selected);
+    EXPECT_EQ(oat::core::SlewSolution::FlipLower, calculateStepperPositions(makeGeo(-4.0f, 20.0f, -7.0f)).selected);
+    EXPECT_EQ(oat::core::SlewSolution::Direct, calculateStepperPositions(makeGeo(3.0f, 30.0f, 6.0f)).selected);
 }
 
 TEST(CoordinateMathTest, ReportsAdjustedCoordinatesBeforeZeroOffset)

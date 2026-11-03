@@ -51,9 +51,9 @@ class TMC2209Stepper;
 // The direction bits, coordinate-format selectors and status masks this header used to define
 // now live where their owners are: the bits in `ports/PortVocabulary.hpp` (they are the ports' vocabulary),
 // the status masks in `core/MountState.hpp` (they alias `core::StatusBit`).
-using types::FOCUS_BACKWARD;
-using types::FOCUS_FORWARD;
-using FocuserDirection = types::FocuserDirection;
+using oat::types::FOCUS_BACKWARD;
+using oat::types::FOCUS_FORWARD;
+using FocuserDirection = oat::types::FocuserDirection;
 
 //////////////////////////////////////////////////////////////////
 //
@@ -66,6 +66,8 @@ using FocuserDirection = types::FocuserDirection;
 // class never decides when to move, only how.
 //
 //////////////////////////////////////////////////////////////////
+namespace oat
+{
 namespace app
 {
 class HallSensorHoming;
@@ -77,28 +79,28 @@ class EndSwitch;
 /// an AZ/ALT/Focus axis, or without the UART connection test, spends no RAM on
 /// pointers that nothing reads.
 struct MountDeps {
-    ports::IClock *clock;
-    ports::IScheduler *scheduler;
-    ports::ILogger *logger;
-    ports::IMountSettings *settings;
+    oat::ports::IClock *clock;
+    oat::ports::IScheduler *scheduler;
+    oat::ports::ILogger *logger;
+    oat::ports::IMountSettings *settings;
 #if (RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART) && (UART_CONNECTION_TEST_TXRX == 1)
-    hal::IGpioPin *raEnablePin;
+    oat::hal::IGpioPin *raEnablePin;
 #endif
 #if (DEC_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART) && (UART_CONNECTION_TEST_TXRX == 1)
-    hal::IGpioPin *decEnablePin;
+    oat::hal::IGpioPin *decEnablePin;
 #endif
     // Optional-axis driver enable pins. Null on a board without the axis.
-    hal::IGpioPin *azEnablePin    = nullptr;
-    hal::IGpioPin *altEnablePin   = nullptr;
-    hal::IGpioPin *focusEnablePin = nullptr;
+    oat::hal::IGpioPin *azEnablePin    = nullptr;
+    oat::hal::IGpioPin *altEnablePin   = nullptr;
+    oat::hal::IGpioPin *focusEnablePin = nullptr;
 };
 
-class MountExecutor final : public ports::IMountOptionalAxes
+class MountExecutor final : public oat::ports::IMountOptionalAxes
 {
   public:
     /// Every controller the mount drives, in one object. The composition root owns it and builds
     /// it before the mount, so it can also hand it to anything that only needs the controllers.
-    using Coordinator = core::MountCoordinator;
+    using Coordinator = oat::core::MountCoordinator;
 
     /// The infrastructure ports are injected by the composition root. The axes are built by
     /// `app/MotorWiring.cpp` and handed over by `attachSteppers()`; the drivers come in through
@@ -107,7 +109,7 @@ class MountExecutor final : public ports::IMountOptionalAxes
     /// The coordinator is owned by the composition root and outlives the mount, so the root can
     /// hand the same object to the display, the panel and — as the port implementations move — to
     /// the UI and the command layer.
-    MountExecutor(const MountDeps &deps, const core::MountConfig &config, Coordinator &coordinator);
+    MountExecutor(const MountDeps &deps, const oat::core::MountConfig &config, Coordinator &coordinator);
 
     void initializeVariables();
 
@@ -127,7 +129,7 @@ class MountExecutor final : public ports::IMountOptionalAxes
 
     /// The session's site and time state. Exposed so the site/time port can be built over it:
     /// the mount still owns the storage, the adapter owns the write protocol around it.
-    core::SiteTime &siteTime()
+    oat::core::SiteTime &siteTime()
     {
         return _siteTime;
     }
@@ -137,7 +139,7 @@ class MountExecutor final : public ports::IMountOptionalAxes
     /// Takes the axes the composition root built, plus the limits they run at, and wires the
     /// controller half into them. The engines themselves — and with them every platform `#ifdef` —
     /// live in `app/MotorWiring.cpp`; nothing here constructs one.
-    void attachSteppers(const AxisBank::Steppers &steppers, const core::AxisLimits &limits);
+    void attachSteppers(const AxisBank::Steppers &steppers, const oat::core::AxisLimits &limits);
 
     /// Takes the drivers `app/DriverWiring.cpp` built and programmed.
     void attachDrivers(const AxisBank::Drivers &drivers);
@@ -186,22 +188,22 @@ class MountExecutor final : public ports::IMountOptionalAxes
     float getTrackedHours() const;
 
     // The hour angle derived from the current sidereal time and the pole star's RA.
-    const types::DayTime HA() const;
+    const oat::types::DayTime HA() const;
 
     // Get a reference to the target RA value.
-    types::DayTime &targetRA();
+    oat::types::DayTime &targetRA();
 
     // Get a reference to the target DEC value.
-    types::Declination &targetDEC();
+    oat::types::Declination &targetDEC();
 
     // Get current RA value.
-    types::DayTime currentRA() const;
+    oat::types::DayTime currentRA() const;
 
     // Get current DEC value.
-    types::Declination currentDEC() const;
+    oat::types::Declination currentDEC() const;
 
     // Set the current RA and DEC position to be the given coordinates
-    void syncPosition(const types::DayTime &ra, const types::Declination &dec);
+    void syncPosition(const oat::types::DayTime &ra, const oat::types::Declination &dec);
 
     void calculateStepperPositions(float raCoord, float decCoord, long &raPos, long &decPos);
 
@@ -308,7 +310,7 @@ class MountExecutor final : public ports::IMountOptionalAxes
     void commandReceived();
     // --- ports::IMountReadModel (UI-facing reads) ------------------------------------------
 
-    types::DayTime hourAngle();
+    oat::types::DayTime hourAngle();
     long getCurrentStepperPosition(StepperAxis axis);
     bool isAxisRunning(StepperAxis axis);
     const char *raText(uint8_t type, uint8_t active = 0);
@@ -398,8 +400,8 @@ class MountExecutor final : public ports::IMountOptionalAxes
     // Let the mount know that the system has finished booting
     void bootComplete();
 
-    types::DayTime calculateLst();
-    types::DayTime calculateHa();
+    oat::types::DayTime calculateLst();
+    oat::types::DayTime calculateHa();
 
     // Returns NOT_SLEWING, SLEWING_DEC, SLEWING_RA, or SLEWING_BOTH. SLEWING_TRACKING is an overlaid bit.
     byte slewStatus() const;
@@ -421,21 +423,21 @@ class MountExecutor final : public ports::IMountOptionalAxes
   private:
 #if UART_CONNECTION_TEST_TX == 1
     #if RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART || DEC_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART
-    void testUART_vactual(ports::IMotorDriver *driver, int speed, int duration);
+    void testUART_vactual(oat::ports::IMotorDriver *driver, int speed, int duration);
     #endif
 #endif
 
     // Reads values from EEPROM that configure the mount (if previously stored)
     void readPersistentData();
 
-    void publishEvent(types::MountEventType type, bool succeeded = false);
+    void publishEvent(oat::types::MountEventType type, bool succeeded = false);
 
     /// Rewrites `STATUS_PARKING`/`STATUS_PARKING_POS` from `_parking`'s phase.
     void applyParkingStatus();
 
     /// Snapshot of the state the admission rules read. See `core/MountRequests.hpp`.
-    core::MountActivityFacts activityFacts() const;
-    bool admit(core::MountRequest request) const;
+    oat::core::MountActivityFacts activityFacts() const;
+    bool admit(oat::core::MountRequest request) const;
 
     /// Switches the RA/DEC driver's microstep register.
     ///
@@ -450,7 +452,7 @@ class MountExecutor final : public ports::IMountOptionalAxes
 
     /// The sequence both slew entry points run once their target is known. `plan` says which of
     /// the pre-steps apply; see `core/SlewStart.hpp`.
-    void beginSlew(const core::SlewStartPlan &plan, core::SlewIntent intent, long raTarget, long decTarget);
+    void beginSlew(const oat::core::SlewStartPlan &plan, oat::core::SlewIntent intent, long raTarget, long decTarget);
 
     /// Programs both axes for full-speed slewing. Takes no label: a runtime string would be a
     /// RAM-resident literal in debug builds, where the log format is the PROGMEM-aware path.
@@ -465,7 +467,7 @@ class MountExecutor final : public ports::IMountOptionalAxes
 
     // The motion shape the board was built with: microstep rates and the steps-per-degree
     // defaults. Filled once by the composition root (`app::buildMountConfig()`).
-    core::MountConfig _config;
+    oat::core::MountConfig _config;
 
     // Every controller the mount owns, in one object: `core::MountCoordinator` states
     // which of them exist and, from here on, in what order a tick touches them. The axes are
@@ -474,15 +476,15 @@ class MountExecutor final : public ports::IMountOptionalAxes
     Coordinator &_coordinator;
 
     /// The live, EEPROM-backed motion settings: u-steps/degree, backlash, slew rate, DEC limits.
-    core::MountRuntimeSettings _settings;
+    oat::core::MountRuntimeSettings _settings;
 
     /// Latitude, longitude, local sidereal time and the session clock, in one object.
-    core::SiteTime _siteTime;
+    oat::core::SiteTime _siteTime;
 
-    types::DayTime _targetRA;
+    oat::types::DayTime _targetRA;
     long _currentRAStepperPosition;
 
-    types::Declination _targetDEC;
+    oat::types::Declination _targetDEC;
     // The DEC offset from home position
     float _zeroPosDEC;
     long _lastTRKCheck;
@@ -507,3 +509,4 @@ class MountExecutor final : public ports::IMountOptionalAxes
 };
 
 }  // namespace app
+}  // namespace oat

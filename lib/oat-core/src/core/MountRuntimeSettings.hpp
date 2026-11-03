@@ -2,6 +2,8 @@
 
 #include "ports/PortVocabulary.hpp"
 
+namespace oat
+{
 namespace core
 {
 /// The settings the mount keeps live in RAM: the ones a host or a menu changes and the EEPROM
@@ -88,3 +90,4 @@ class MountRuntimeSettings
 };
 
 }  // namespace core
+}  // namespace oat

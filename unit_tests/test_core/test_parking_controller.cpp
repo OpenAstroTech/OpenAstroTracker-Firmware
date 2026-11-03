@@ -3,8 +3,8 @@
 #include "core/MountState.hpp"
 #include "core/ParkingController.hpp"
 
-using core::ParkingController;
-using core::ParkingPhase;
+using oat::core::ParkingController;
+using oat::core::ParkingPhase;
 
 TEST(ParkingControllerTest, StartsNotParking)
 {
@@ -27,7 +27,7 @@ TEST(ParkingControllerTest, ParkingHomesFirst)
     EXPECT_TRUE(parking.isParking());
     EXPECT_FALSE(parking.headingToPosition());
     EXPECT_FALSE(parking.isParked());
-    EXPECT_EQ(ParkingController::statusBitFor(ParkingPhase::Homing), static_cast<uint16_t>(core::StatusBit::Parking));
+    EXPECT_EQ(ParkingController::statusBitFor(ParkingPhase::Homing), static_cast<uint16_t>(oat::core::StatusBit::Parking));
 }
 
 TEST(ParkingControllerTest, TheSecondLegMarksTheParkPositionBit)
@@ -40,7 +40,7 @@ TEST(ParkingControllerTest, TheSecondLegMarksTheParkPositionBit)
     EXPECT_EQ(ParkingPhase::MovingToPosition, parking.phase());
     EXPECT_TRUE(parking.isParking());  // a park still owns the axes
     EXPECT_TRUE(parking.headingToPosition());
-    EXPECT_EQ(ParkingController::statusBitFor(ParkingPhase::MovingToPosition), static_cast<uint16_t>(core::StatusBit::ParkingPos));
+    EXPECT_EQ(ParkingController::statusBitFor(ParkingPhase::MovingToPosition), static_cast<uint16_t>(oat::core::StatusBit::ParkingPos));
 }
 
 TEST(ParkingControllerTest, AParkedMountIsNoLongerParking)

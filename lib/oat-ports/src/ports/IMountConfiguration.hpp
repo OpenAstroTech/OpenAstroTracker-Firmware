@@ -5,6 +5,8 @@
 #include "IMountMotion.hpp"
 #include "ports/PortVocabulary.hpp"
 
+namespace oat
+{
 namespace ports
 {
 /// The mount's *adjustable* configuration, as a host or a menu sets it.
@@ -101,3 +103,4 @@ class IMountConfiguration : public IMountMotion
 };
 
 }  // namespace ports
+}  // namespace oat

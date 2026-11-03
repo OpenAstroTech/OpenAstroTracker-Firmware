@@ -3,6 +3,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -139,3 +141,4 @@ class IWifiStack
 };
 
 }  // namespace hal
+}  // namespace oat

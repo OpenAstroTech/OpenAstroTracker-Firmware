@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace adapters
 {
 namespace meade
@@ -112,3 +114,4 @@ template <uint8_t Capacity> class CommandAssembler
 
 }  // namespace meade
 }  // namespace adapters
+}  // namespace oat

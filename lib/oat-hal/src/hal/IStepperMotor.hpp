@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -79,3 +81,4 @@ class IStepperMotor
 };
 
 }  // namespace hal
+}  // namespace oat

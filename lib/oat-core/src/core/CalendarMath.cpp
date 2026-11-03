@@ -1,5 +1,7 @@
 #include "CalendarMath.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -83,3 +85,4 @@ CalendarDate localToUtcDate(CalendarDate localDate, long localSecondsOfDay, int 
 }
 
 }  // namespace core
+}  // namespace oat

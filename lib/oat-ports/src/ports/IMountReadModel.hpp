@@ -6,6 +6,8 @@
 #include "ports/PortVocabulary.hpp"
 #include "types/Declination.hpp"
 
+namespace oat
+{
 namespace ports
 {
 /// What the command layer reads back from the mount.
@@ -28,20 +30,20 @@ class IMountReadModel
 
     /// Where the RA axis points right now, derived from the axis position, the calibration and the
     /// zero point. Does not move anything.
-    virtual types::DayTime currentRA() const = 0;
+    virtual oat::types::DayTime currentRA() const = 0;
 
     /// Where the DEC axis points right now, derived the same way.
-    virtual types::Declination currentDEC() const = 0;
+    virtual oat::types::Declination currentDEC() const = 0;
 
     /// Mutable references: `:Sr#` / `:Sd#` write the target in place, and the mount exposes it
     /// that way. A setter pair would need the same storage and one more entry point.
-    virtual types::DayTime &targetRA()      = 0;
-    virtual types::Declination &targetDEC() = 0;
+    virtual oat::types::DayTime &targetRA()      = 0;
+    virtual oat::types::Declination &targetDEC() = 0;
 
     /// Hour angle and local sidereal time derived from the clock and the site, with no operator
     /// offset applied. `calculateHa()` is the value `:GH#` reports.
-    virtual types::DayTime calculateHa()  = 0;
-    virtual types::DayTime calculateLst() = 0;
+    virtual oat::types::DayTime calculateHa()  = 0;
+    virtual oat::types::DayTime calculateLst() = 0;
 
     /// Converts a celestial coordinate into stepper positions without moving anything.
     virtual void calculateStepperPositions(float raCoord, float decCoord, long &raPos, long &decPos) = 0;
@@ -53,7 +55,7 @@ class IMountReadModel
 
     /// The mount's own hour angle, including the operator's calibration offset: what the
     /// alignment wizard and the HA menu read and adjust.
-    virtual types::DayTime hourAngle() = 0;
+    virtual oat::types::DayTime hourAngle() = 0;
 
     /// Current stepper position of one axis, in its own microsteps. The `int` overload takes a
     /// movement direction (`WEST`, `NORTH`, `TRACKING`) as the menu screens do.
@@ -107,3 +109,4 @@ class IMountReadModel
 };
 
 }  // namespace ports
+}  // namespace oat

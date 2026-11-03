@@ -7,6 +7,8 @@
 #include "ports/IDisplay.hpp"
 #include "ports/IGps.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -45,9 +47,9 @@ class HaMenu
     /// Puts the screen back where a board with a receiver starts, or straight into manual entry.
     void enter(bool hasGps);
 
-    MenuKeyResult handleKey(const MenuKeyInput &input, UiPorts &ports, ports::IGps *gps, bool startupWaitingForHa, HaMenuOutcome &outcome);
+    MenuKeyResult handleKey(const MenuKeyInput &input, UiPorts &ports, oat::ports::IGps *gps, bool startupWaitingForHa, HaMenuOutcome &outcome);
 
-    void render(ports::IMountReadModel &read, ports::IDisplay &display) const;
+    void render(oat::ports::IMountReadModel &read, oat::ports::IDisplay &display) const;
 
     State state() const
     {
@@ -56,7 +58,7 @@ class HaMenu
 
   private:
     /// Applies a fix to the site and the clock; true when the fix was fresh enough to use.
-    bool applyFix(ports::IGps &gps, UiPorts &ports);
+    bool applyFix(oat::ports::IGps &gps, UiPorts &ports);
 
     /// The manual entry step: one hour or one minute, depending on the selected field.
     void adjustHourAngle(UiPorts &ports, int direction) const;
@@ -73,3 +75,4 @@ class HaMenu
 };
 
 }  // namespace app
+}  // namespace oat

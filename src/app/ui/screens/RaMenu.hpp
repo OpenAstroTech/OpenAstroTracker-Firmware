@@ -2,6 +2,8 @@
 
 #include "app/ui/screens/CoordinateMenu.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -15,3 +17,4 @@ class RaMenu final : public CoordinateMenu
 };
 
 }  // namespace app
+}  // namespace oat

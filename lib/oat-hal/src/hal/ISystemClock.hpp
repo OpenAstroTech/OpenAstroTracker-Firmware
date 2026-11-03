@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -31,3 +33,4 @@ class ISystemClock
 };
 
 }  // namespace hal
+}  // namespace oat

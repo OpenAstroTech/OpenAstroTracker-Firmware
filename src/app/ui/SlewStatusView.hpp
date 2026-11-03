@@ -5,6 +5,8 @@
 #include "ports/IDisplay.hpp"
 #include "ports/IMountReadModel.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -18,13 +20,14 @@ class SlewStatusView
 {
   public:
     /// Paints the view, at most once per `DISPLAY_UPDATE_TIME`.
-    void renderThrottled(ports::IMountReadModel &read, bool serialActive, unsigned long now, ports::IDisplay &display);
+    void renderThrottled(oat::ports::IMountReadModel &read, bool serialActive, unsigned long now, oat::ports::IDisplay &display);
 
     /// Paints it unconditionally.
-    void render(ports::IMountReadModel &read, bool serialActive, ports::IDisplay &display);
+    void render(oat::ports::IMountReadModel &read, bool serialActive, oat::ports::IDisplay &display);
 
   private:
     unsigned long _lastUpdate = 0;
 };
 
 }  // namespace app
+}  // namespace oat

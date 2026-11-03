@@ -2,6 +2,8 @@
 
 #include <stddef.h>
 
+namespace oat
+{
 namespace ports
 {
 
@@ -23,3 +25,4 @@ class ILogRetention
 };
 
 }  // namespace ports
+}  // namespace oat

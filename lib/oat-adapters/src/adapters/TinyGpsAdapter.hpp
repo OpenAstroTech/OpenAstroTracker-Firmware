@@ -6,6 +6,8 @@
 class Stream;
 class TinyGPSPlus;
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -13,7 +15,7 @@ namespace adapters
 ///
 /// Its only consumer today is the HA/GPS menu, so it is deliberately small: pump the
 /// stream, then read the flattened `GpsFix`.
-class TinyGpsAdapter final : public ports::IGps
+class TinyGpsAdapter final : public oat::ports::IGps
 {
   public:
     /// The stream's owner configures the port (baud rate, pins).
@@ -27,7 +29,7 @@ class TinyGpsAdapter final : public ports::IGps
 
     bool hasLocation() override;
 
-    ports::GpsFix fix() override;
+    oat::ports::GpsFix fix() override;
 
   private:
     Stream &_serial;
@@ -35,3 +37,4 @@ class TinyGpsAdapter final : public ports::IGps
 };
 
 }  // namespace adapters
+}  // namespace oat

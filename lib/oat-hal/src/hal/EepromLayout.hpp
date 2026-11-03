@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -170,3 +172,4 @@ enum ItemAddress : uint8_t
 constexpr float SteppingStorageNormalized = 25600.0f;
 }  // namespace eeprom
 }  // namespace hal
+}  // namespace oat

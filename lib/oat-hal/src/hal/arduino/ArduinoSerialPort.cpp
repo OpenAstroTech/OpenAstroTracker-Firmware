@@ -6,6 +6,8 @@ POP_NO_WARNINGS
 
 #include "hal/arduino/ArduinoSerialPort.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -51,3 +53,4 @@ void ArduinoSerialPort::flush()
 }
 
 }  // namespace hal
+}  // namespace oat

@@ -9,6 +9,8 @@ POP_NO_WARNINGS
 
 #include "hal/esp32/Esp32WifiStack.hpp"
 
+namespace oat
+{
 namespace hal
 {
 namespace
@@ -253,3 +255,4 @@ IUdpSocket *Esp32WifiStack::createUdpSocket()
 }
 
 }  // namespace hal
+}  // namespace oat

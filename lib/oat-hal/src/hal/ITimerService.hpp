@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -36,3 +38,4 @@ class ITimerService
 };
 
 }  // namespace hal
+}  // namespace oat

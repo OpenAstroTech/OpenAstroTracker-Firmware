@@ -2,6 +2,8 @@
 
 #include "CoordinateRead.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -96,3 +98,4 @@ SlewGeometry buildSlewGeometry(const SlewGeometryFacts &facts)
 }
 
 }  // namespace core
+}  // namespace oat

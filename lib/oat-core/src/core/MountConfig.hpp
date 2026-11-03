@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -50,3 +52,4 @@ struct MountConfig {
 };
 
 }  // namespace core
+}  // namespace oat

@@ -1,15 +1,17 @@
 #include "adapters/StepperAxis.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
-StepperAxis::StepperAxis(hal::IStepperMotor &motor) : _motor(motor)
+StepperAxis::StepperAxis(oat::hal::IStepperMotor &motor) : _motor(motor)
 {
 }
 
-ports::AxisSnapshot StepperAxis::snapshot() const
+oat::ports::AxisSnapshot StepperAxis::snapshot() const
 {
-    ports::AxisSnapshot state;
+    oat::ports::AxisSnapshot state;
     state.currentPosition = _motor.currentPosition();
     state.targetPosition  = _motor.targetPosition();
     state.distanceToGo    = _motor.distanceToGo();
@@ -109,3 +111,4 @@ void StepperAxis::setPinsInverted(bool directionInvert, bool stepInvert, bool en
 }
 
 }  // namespace adapters
+}  // namespace oat

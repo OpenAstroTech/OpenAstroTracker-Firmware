@@ -13,7 +13,7 @@ namespace fakes
 {
 
 /// A serial port whose input the test feeds and whose output the test inspects.
-class FakeSerialPort final : public hal::ISerialPort
+class FakeSerialPort final : public oat::hal::ISerialPort
 {
   public:
     int available() override

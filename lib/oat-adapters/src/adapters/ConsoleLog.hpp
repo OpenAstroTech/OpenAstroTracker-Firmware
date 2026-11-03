@@ -3,6 +3,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -43,3 +45,4 @@ class ConsoleLog
 };
 
 }  // namespace adapters
+}  // namespace oat

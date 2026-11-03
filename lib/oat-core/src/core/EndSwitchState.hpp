@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -63,3 +65,4 @@ LimitAction checkLimit(LimitState state, bool slewing, bool tracking);
 long backOffDistance(long positionWhenTriggered, long currentPosition, long backSlewDegrees, float stepsPerDegree);
 
 }  // namespace core
+}  // namespace oat

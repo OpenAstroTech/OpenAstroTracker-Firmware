@@ -1,5 +1,7 @@
 #include "Longitude.hpp"
 
+namespace oat
+{
 namespace types
 {
 
@@ -32,3 +34,4 @@ void Longitude::checkHours()
 }
 
 }  // namespace types
+}  // namespace oat

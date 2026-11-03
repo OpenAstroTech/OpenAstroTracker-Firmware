@@ -6,7 +6,7 @@
 #include "../test_common/ports_fakes/FakeDisplay.hpp"
 #include "../test_common/ports_fakes/FakeStatusSources.hpp"
 
-using app::SlewStatusView;
+using oat::app::SlewStatusView;
 using fakes::FakeDisplay;
 using fakes::FakeMountReadModel;
 

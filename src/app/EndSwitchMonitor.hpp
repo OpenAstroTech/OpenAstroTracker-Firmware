@@ -6,6 +6,8 @@
 #include "core/EndSwitchState.hpp"
 #include "ports/IEndSwitch.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -20,22 +22,23 @@ namespace app
 class EndSwitchMonitor
 {
   public:
-    EndSwitchMonitor(UiPorts &ports, StepperAxis axis, ports::IEndSwitch &minSwitch, ports::IEndSwitch &maxSwitch);
+    EndSwitchMonitor(UiPorts &ports, StepperAxis axis, oat::ports::IEndSwitch &minSwitch, oat::ports::IEndSwitch &maxSwitch);
 
     void processEndSwitchState();
 
     void checkSwitchState();
 
   private:
-    void logEvent(core::LimitEvent event);
+    void logEvent(oat::core::LimitEvent event);
 
     UiPorts &_ui;
     StepperAxis _axis;
     int _dir;
     volatile long _posWhenTriggered;
-    core::LimitState _state;
-    ports::IEndSwitch &_minSwitch;
-    ports::IEndSwitch &_maxSwitch;
+    oat::core::LimitState _state;
+    oat::ports::IEndSwitch &_minSwitch;
+    oat::ports::IEndSwitch &_maxSwitch;
 };
 
 }  // namespace app
+}  // namespace oat

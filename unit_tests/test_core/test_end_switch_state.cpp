@@ -2,11 +2,11 @@
 
 #include "core/EndSwitchState.hpp"
 
-using core::LimitAction;
-using core::LimitEvent;
-using core::LimitPoll;
-using core::LimitState;
-using core::pollLimit;
+using oat::core::LimitAction;
+using oat::core::LimitEvent;
+using oat::core::LimitPoll;
+using oat::core::LimitState;
+using oat::core::pollLimit;
 
 namespace
 {
@@ -91,34 +91,34 @@ TEST(EndSwitchStateTest, TheWaitStatesDoNotReactToTheSwitches)
 
 TEST(EndSwitchStateTest, OnlyTheAtStatesAskForAction)
 {
-    EXPECT_EQ(LimitAction::None, core::checkLimit(LimitState::NotActive, true, true));
-    EXPECT_EQ(LimitAction::None, core::checkLimit(LimitState::SlewingOffMinimum, true, true));
-    EXPECT_EQ(LimitAction::None, core::checkLimit(LimitState::WaitForStopAtMaximum, true, true));
+    EXPECT_EQ(LimitAction::None, oat::core::checkLimit(LimitState::NotActive, true, true));
+    EXPECT_EQ(LimitAction::None, oat::core::checkLimit(LimitState::SlewingOffMinimum, true, true));
+    EXPECT_EQ(LimitAction::None, oat::core::checkLimit(LimitState::WaitForStopAtMaximum, true, true));
 
-    EXPECT_EQ(LimitAction::StopSlew, core::checkLimit(LimitState::AtMinimum, true, false));
-    EXPECT_EQ(LimitAction::StopSlew, core::checkLimit(LimitState::AtMaximum, true, false));
+    EXPECT_EQ(LimitAction::StopSlew, oat::core::checkLimit(LimitState::AtMinimum, true, false));
+    EXPECT_EQ(LimitAction::StopSlew, oat::core::checkLimit(LimitState::AtMaximum, true, false));
 }
 
 TEST(EndSwitchStateTest, TrackingIntoTheMaximumStopsTrackingAndLeavesTheAxisThere)
 {
-    EXPECT_EQ(LimitAction::StopTracking, core::checkLimit(LimitState::AtMaximum, false, true));
+    EXPECT_EQ(LimitAction::StopTracking, oat::core::checkLimit(LimitState::AtMaximum, false, true));
 }
 
 TEST(EndSwitchStateTest, AtTheMinimumWithoutMotionOnlyResetsTheState)
 {
-    EXPECT_EQ(LimitAction::ResetAfterMinimum, core::checkLimit(LimitState::AtMinimum, false, false));
+    EXPECT_EQ(LimitAction::ResetAfterMinimum, oat::core::checkLimit(LimitState::AtMinimum, false, false));
 }
 
 TEST(EndSwitchStateTest, AtTheMaximumWithNothingMovingAsksForNothing)
 {
-    EXPECT_EQ(LimitAction::None, core::checkLimit(LimitState::AtMaximum, false, false));
+    EXPECT_EQ(LimitAction::None, oat::core::checkLimit(LimitState::AtMaximum, false, false));
 }
 
 TEST(EndSwitchStateTest, BackOffDistanceAddsTheHysteresisInTheDirectionOfTravel)
 {
     // Ran 100 steps past the switch, with 2 degrees of hysteresis at 50 steps/degree.
-    EXPECT_EQ(200, core::backOffDistance(1000, 900, 2, 50.0f));
+    EXPECT_EQ(200, oat::core::backOffDistance(1000, 900, 2, 50.0f));
 
     // Overshot the other way: the correction still points back.
-    EXPECT_EQ(-200, core::backOffDistance(900, 1000, 2, 50.0f));
+    EXPECT_EQ(-200, oat::core::backOffDistance(900, 1000, 2, 50.0f));
 }

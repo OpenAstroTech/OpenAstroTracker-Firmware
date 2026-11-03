@@ -2,6 +2,8 @@
 
 #include "DayTime.hpp"
 
+namespace oat
+{
 namespace types
 {
 
@@ -28,3 +30,4 @@ class RightAscension : public DayTime
 };
 
 }  // namespace types
+}  // namespace oat

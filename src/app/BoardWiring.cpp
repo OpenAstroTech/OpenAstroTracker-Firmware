@@ -49,10 +49,10 @@ POP_NO_WARNINGS
 #if USE_GPS == 1
 /// The receiver, behind the port the HA screen talks to. `begin()` is a no-op: `setup()` opens the
 /// stream, and the adapter only decodes what arrives on it.
-adapters::TinyGpsAdapter gpsAdapter(GPS_SERIAL_PORT);
-ports::IGps *gpsPort = &gpsAdapter;
+oat::adapters::TinyGpsAdapter gpsAdapter(GPS_SERIAL_PORT);
+oat::ports::IGps *gpsPort = &gpsAdapter;
 #else
-ports::IGps *gpsPort = nullptr;
+oat::ports::IGps *gpsPort = nullptr;
 #endif
 
 namespace
@@ -61,7 +61,7 @@ namespace
 LoopState makeLoopState()
 {
     LoopState state                     = {};
-    state.inStartup                     = app::kHasGuidedStartup;
+    state.inStartup                     = oat::app::kHasGuidedStartup;
     state.okToUpdateMenu                = true;   // Suppresses rendering the first line of the menu.
     state.quitSerialOnNextButtonRelease = false;  // SELECT quits serial mode on its next release.
     return state;
@@ -72,47 +72,47 @@ LoopState loopState = makeLoopState();
 
 // The infrastructure the domain runs on. Declared before `mount` so it is
 // constructed first; all of these are stateless or trivially initialised.
-hal::ArduinoSystemClock arduinoSystemClock;
-adapters::ArduinoClock clockPort(arduinoSystemClock);
-adapters::ArduinoScheduler schedulerPort;
+oat::hal::ArduinoSystemClock arduinoSystemClock;
+oat::adapters::ArduinoClock clockPort(arduinoSystemClock);
+oat::adapters::ArduinoScheduler schedulerPort;
 
 // Diagnostics. `DEBUG_LEVEL` is the same mask the legacy `LOG()` macro was compiled
 // against, so a build that logged nothing still emits nothing here. With logging
 // compiled out the serial sink would be dead weight, so that build gets the null
 // object instead: the same pointer type, no vtable of its own, nothing to call.
 #if DEBUG_LEVEL != 0
-hal::ArduinoSerialPort debugSerialPort(DEBUG_SERIAL_PORT);
-adapters::SerialLogger loggerPort(debugSerialPort, arduinoSystemClock, DEBUG_LEVEL);
-ports::ILogger *const logSink = &loggerPort;
+oat::hal::ArduinoSerialPort debugSerialPort(DEBUG_SERIAL_PORT);
+oat::adapters::SerialLogger loggerPort(debugSerialPort, arduinoSystemClock, DEBUG_LEVEL);
+oat::ports::ILogger *const logSink = &loggerPort;
 /// `:D#` can only dump what a sink retained; the null object has nothing to dump.
-ports::ILogRetention *const logRetention = &loggerPort;
+oat::ports::ILogRetention *const logRetention = &loggerPort;
 #else
-adapters::NullLogger loggerPort;
-ports::ILogger *const logSink            = &loggerPort;
-ports::ILogRetention *const logRetention = nullptr;
+oat::adapters::NullLogger loggerPort;
+oat::ports::ILogger *const logSink            = &loggerPort;
+oat::ports::ILogRetention *const logRetention = nullptr;
 #endif
 
 // --- the optional levelling sensor ------------------------------------------------------
 
 #if USE_GYRO_LEVEL == 1
-hal::ArduinoI2cBus i2cBus;
-adapters::Mpu6050Gyro mpu6050Gyro(i2cBus, clockPort);
-ports::IGyro *gyro = &mpu6050Gyro;
+oat::hal::ArduinoI2cBus i2cBus;
+oat::adapters::Mpu6050Gyro mpu6050Gyro(i2cBus, clockPort);
+oat::ports::IGyro *gyro = &mpu6050Gyro;
 #else
-adapters::NullGyro nullGyro;
-ports::IGyro *gyro = &nullGyro;
+oat::adapters::NullGyro nullGyro;
+oat::ports::IGyro *gyro = &nullGyro;
 #endif
 
 // --- persistence -----------------------------------------------------------------------
 
 #if USE_DUMMY_EEPROM == true
 // A development switch: boot without touching the board's EEPROM.
-hal::InMemoryEeprom<hal::eeprom::STORE_SIZE> eeprom;
+oat::hal::InMemoryEeprom<oat::hal::eeprom::STORE_SIZE> eeprom;
 #else
-hal::ArduinoEeprom eeprom(EEPROM);
+oat::hal::ArduinoEeprom eeprom(EEPROM);
 #endif
 
-adapters::EepromPersistentStore persistentStore(eeprom, hal::eeprom::STORE_SIZE);
+oat::adapters::EepromPersistentStore persistentStore(eeprom, oat::hal::eeprom::STORE_SIZE);
 
 // The on-device format has a single writer; the settings port is the typed view the domain
 // consumes.
@@ -120,9 +120,9 @@ namespace
 {
 /// The uncalibrated values a blank store answers with. Board facts, so they are read once here; an
 /// axis the board does not have keeps the "no calibration" answer instead of a made-up one.
-adapters::EepromSettingsFormat::AxisDefaults makeSettingsDefaults()
+oat::adapters::EepromSettingsFormat::AxisDefaults makeSettingsDefaults()
 {
-    adapters::EepromSettingsFormat::AxisDefaults defaults = {
+    oat::adapters::EepromSettingsFormat::AxisDefaults defaults = {
         RA_STEPS_PER_DEGREE,
         DEC_STEPS_PER_DEGREE,
         0.0f,  // AZ, filled in below when the board has one
@@ -145,8 +145,8 @@ adapters::EepromSettingsFormat::AxisDefaults makeSettingsDefaults()
 }
 }  // namespace
 
-const adapters::EepromSettingsFormat::AxisDefaults settingsDefaults = makeSettingsDefaults();
-adapters::EepromSettingsFormat eepromStore(persistentStore, *logSink, settingsDefaults);
+const oat::adapters::EepromSettingsFormat::AxisDefaults settingsDefaults = makeSettingsDefaults();
+oat::adapters::EepromSettingsFormat eepromStore(persistentStore, *logSink, settingsDefaults);
 
 // --- the menu display and its keys -----------------------------------------------------
 //
@@ -161,77 +161,77 @@ constexpr byte kMenuRows    = 2;
 #if DISPLAY_TYPE == DISPLAY_TYPE_LCD_KEYPAD
     #if defined(LCD_BRIGHTNESS_PIN)
 // The backlight is a PWM pin on the shield. The known-bad boards short it and can only switch it.
-hal::ArduinoGpioPin lcdBacklightPin(LCD_BRIGHTNESS_PIN);
-const bool lcdBacklightShorted = hal::backlightPinIsShorted(LCD_BRIGHTNESS_PIN);
-hal::CharLcd lcdPanel(LCD_PIN8, LCD_PIN9, LCD_PIN4, LCD_PIN5, LCD_PIN6, LCD_PIN7, &lcdBacklightPin, lcdBacklightShorted);
-const adapters::LcdMenuDisplay::BacklightRange lcdBacklightRange = {0, static_cast<uint8_t>(lcdBacklightShorted ? 1 : 255)};
+oat::hal::ArduinoGpioPin lcdBacklightPin(LCD_BRIGHTNESS_PIN);
+const bool lcdBacklightShorted = oat::hal::backlightPinIsShorted(LCD_BRIGHTNESS_PIN);
+oat::hal::CharLcd lcdPanel(LCD_PIN8, LCD_PIN9, LCD_PIN4, LCD_PIN5, LCD_PIN6, LCD_PIN7, &lcdBacklightPin, lcdBacklightShorted);
+const oat::adapters::LcdMenuDisplay::BacklightRange lcdBacklightRange = {0, static_cast<uint8_t>(lcdBacklightShorted ? 1 : 255)};
     #else
-hal::CharLcd lcdPanel(LCD_PIN8, LCD_PIN9, LCD_PIN4, LCD_PIN5, LCD_PIN6, LCD_PIN7);
-const adapters::LcdMenuDisplay::BacklightRange lcdBacklightRange = {0, 255};
+oat::hal::CharLcd lcdPanel(LCD_PIN8, LCD_PIN9, LCD_PIN4, LCD_PIN5, LCD_PIN6, LCD_PIN7);
+const oat::adapters::LcdMenuDisplay::BacklightRange lcdBacklightRange = {0, 255};
     #endif
-hal::ArduinoGpioPin lcdKeySensePin(LCD_KEY_SENSE_PIN);
-hal::AnalogKeyPad lcdKeyPad(lcdKeySensePin);
+oat::hal::ArduinoGpioPin lcdKeySensePin(LCD_KEY_SENSE_PIN);
+oat::hal::AnalogKeyPad lcdKeyPad(lcdKeySensePin);
 
 #elif DISPLAY_TYPE == DISPLAY_TYPE_LCD_KEYPAD_I2C_MCP23017 || DISPLAY_TYPE == DISPLAY_TYPE_LCD_KEYPAD_I2C_MCP23008
-hal::I2cCharLcd lcdPanel(0x20, DISPLAY_TYPE == DISPLAY_TYPE_LCD_KEYPAD_I2C_MCP23017);
-const adapters::LcdMenuDisplay::BacklightRange lcdBacklightRange = {0, 255};
-hal::I2cExpanderButtons lcdKeyPad(lcdPanel);
+oat::hal::I2cCharLcd lcdPanel(0x20, DISPLAY_TYPE == DISPLAY_TYPE_LCD_KEYPAD_I2C_MCP23017);
+const oat::adapters::LcdMenuDisplay::BacklightRange lcdBacklightRange = {0, 255};
+oat::hal::I2cExpanderButtons lcdKeyPad(lcdPanel);
 
 #elif DISPLAY_TYPE == DISPLAY_TYPE_LCD_JOY_I2C_SSD1306
-hal::U8x8CharLcd lcdPanel;
-const adapters::LcdMenuDisplay::BacklightRange lcdBacklightRange = {0, 255};
-hal::ArduinoGpioPin lcdJoyXPin(LCD_KEY_SENSE_X_PIN);
-hal::ArduinoGpioPin lcdJoyYPin(LCD_KEY_SENSE_Y_PIN);
-hal::ArduinoGpioPin lcdJoyPushPin(LCD_KEY_SENSE_PUSH_PIN);
-hal::JoystickButtons lcdKeyPad(lcdJoyXPin, lcdJoyYPin, lcdJoyPushPin);
+oat::hal::U8x8CharLcd lcdPanel;
+const oat::adapters::LcdMenuDisplay::BacklightRange lcdBacklightRange = {0, 255};
+oat::hal::ArduinoGpioPin lcdJoyXPin(LCD_KEY_SENSE_X_PIN);
+oat::hal::ArduinoGpioPin lcdJoyYPin(LCD_KEY_SENSE_Y_PIN);
+oat::hal::ArduinoGpioPin lcdJoyPushPin(LCD_KEY_SENSE_PUSH_PIN);
+oat::hal::JoystickButtons lcdKeyPad(lcdJoyXPin, lcdJoyYPin, lcdJoyPushPin);
 #endif
 
 #if DISPLAY_TYPE > 0
 
-adapters::LcdMenuDisplay menuDisplay(lcdPanel, &eepromStore, kMenuColumns, kMenuRows, lcdBacklightRange);
+oat::adapters::LcdMenuDisplay menuDisplay(lcdPanel, &eepromStore, kMenuColumns, kMenuRows, lcdBacklightRange);
 
 /// The menu's item table. Caller-owned so the menu itself never allocates.
-core::MenuEntry menuEntries[MAXMENUITEMS];
-core::MenuModel menuModel(menuEntries, MAXMENUITEMS);
-core::MenuModel *menuModelPort = &menuModel;
+oat::core::MenuEntry menuEntries[MAXMENUITEMS];
+oat::core::MenuModel menuModel(menuEntries, MAXMENUITEMS);
+oat::core::MenuModel *menuModelPort = &menuModel;
 
-adapters::DebouncedButtons lcdButtonSource(lcdKeyPad, clockPort);
-ports::IButtons *menuButtons = &lcdButtonSource;
+oat::adapters::DebouncedButtons lcdButtonSource(lcdKeyPad, clockPort);
+oat::ports::IButtons *menuButtons = &lcdButtonSource;
 
 /// The display as the screens see it: the panel the menu row is painted on.
-ports::IDisplay *menuDisplayPort = &menuDisplay;
+oat::ports::IDisplay *menuDisplayPort = &menuDisplay;
 
 #else  // Headless: no panel, no model, no keys, so a board without a display pays nothing.
 
-core::MenuModel *menuModelPort   = nullptr;
-ports::IButtons *menuButtons     = nullptr;
-ports::IDisplay *menuDisplayPort = nullptr;
+oat::core::MenuModel *menuModelPort   = nullptr;
+oat::ports::IButtons *menuButtons     = nullptr;
+oat::ports::IDisplay *menuDisplayPort = nullptr;
 
 #endif
 
 // Driver enable lines. Only declared where the executor drives them: the RA/DEC writes
 // sit inside the UART self-test, and AZ/ALT/Focus exist only when the axis does.
 #if (RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART) && (UART_CONNECTION_TEST_TXRX == 1)
-hal::ArduinoGpioPin raEnablePin(RA_EN_PIN);
+oat::hal::ArduinoGpioPin raEnablePin(RA_EN_PIN);
 #endif
 #if (DEC_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART) && (UART_CONNECTION_TEST_TXRX == 1)
-hal::ArduinoGpioPin decEnablePin(DEC_EN_PIN);
+oat::hal::ArduinoGpioPin decEnablePin(DEC_EN_PIN);
 #endif
 #if AZ_STEPPER_TYPE != STEPPER_TYPE_NONE
-hal::ArduinoGpioPin azEnablePin(AZ_EN_PIN);
+oat::hal::ArduinoGpioPin azEnablePin(AZ_EN_PIN);
 #endif
 #if ALT_STEPPER_TYPE != STEPPER_TYPE_NONE
-hal::ArduinoGpioPin altEnablePin(ALT_EN_PIN);
+oat::hal::ArduinoGpioPin altEnablePin(ALT_EN_PIN);
 #endif
 #if FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE
-hal::ArduinoGpioPin focusEnablePin(FOCUS_EN_PIN);
+oat::hal::ArduinoGpioPin focusEnablePin(FOCUS_EN_PIN);
 #endif
 
 namespace
 {
-app::MountDeps makeMountDeps()
+oat::app::MountDeps makeMountDeps()
 {
-    app::MountDeps deps;
+    oat::app::MountDeps deps;
     deps.clock     = &clockPort;
     deps.scheduler = &schedulerPort;
     deps.logger    = logSink;
@@ -258,19 +258,19 @@ app::MountDeps makeMountDeps()
 // The controllers, built before the mount that drives them and shared through
 // `app::mountCoordinator` where a consumer only needs the controller half.
 #ifdef ESP32
-DRAM_ATTR app::MountExecutor::Coordinator mountCoordinator(&clockPort,
-                                                           app::buildSiteConfig().siderealSecondsPerDay,
-                                                           app::buildMountConfig().trackingMicrostepRatio());
+DRAM_ATTR oat::app::MountExecutor::Coordinator mountCoordinator(&clockPort,
+                                                           oat::app::buildSiteConfig().siderealSecondsPerDay,
+                                                           oat::app::buildMountConfig().trackingMicrostepRatio());
 #else
-app::MountExecutor::Coordinator mountCoordinator(&clockPort,
-                                                 app::buildSiteConfig().siderealSecondsPerDay,
-                                                 app::buildMountConfig().trackingMicrostepRatio());
+oat::app::MountExecutor::Coordinator mountCoordinator(&clockPort,
+                                                 oat::app::buildSiteConfig().siderealSecondsPerDay,
+                                                 oat::app::buildMountConfig().trackingMicrostepRatio());
 #endif
 
 #ifdef ESP32
-DRAM_ATTR app::MountExecutor mount(makeMountDeps(), app::buildMountConfig(), mountCoordinator);
+DRAM_ATTR oat::app::MountExecutor mount(makeMountDeps(), oat::app::buildMountConfig(), mountCoordinator);
 #else
-app::MountExecutor mount(makeMountDeps(), app::buildMountConfig(), mountCoordinator);
+oat::app::MountExecutor mount(makeMountDeps(), oat::app::buildMountConfig(), mountCoordinator);
 #endif
 
 // The optional status panel is owned here, not by the mount: the mount publishes events and the
@@ -279,11 +279,11 @@ app::MountExecutor mount(makeMountDeps(), app::buildMountConfig(), mountCoordina
 #if (INFO_DISPLAY_TYPE != INFO_DISPLAY_TYPE_NONE)
     #if (INFO_DISPLAY_TYPE == INFO_DISPLAY_TYPE_I2C_SSD1306_128x64)
 /// The 128x64 status panel: the library-facing backend, and the adapter that draws the frames.
-hal::Ssd1306Panel infoPanel(INFO_DISPLAY_I2C_ADDRESS, INFO_DISPLAY_I2C_SDA_PIN, INFO_DISPLAY_I2C_SCL_PIN);
-adapters::Ssd1306InfoDisplay ssd1306InfoDisplay(infoPanel, clockPort);
-adapters::Ssd1306InfoDisplay *infoDisplay = &ssd1306InfoDisplay;
+oat::hal::Ssd1306Panel infoPanel(INFO_DISPLAY_I2C_ADDRESS, INFO_DISPLAY_I2C_SDA_PIN, INFO_DISPLAY_I2C_SCL_PIN);
+oat::adapters::Ssd1306InfoDisplay ssd1306InfoDisplay(infoPanel, clockPort);
+oat::adapters::Ssd1306InfoDisplay *infoDisplay = &ssd1306InfoDisplay;
     #endif
-adapters::InfoDisplayPanel *infoDisplayPanel = nullptr;
+oat::adapters::InfoDisplayPanel *infoDisplayPanel = nullptr;
 #endif
 
 namespace
@@ -292,28 +292,28 @@ namespace
 /// motion work the mount owns.
 void onLatitudeChanged(void *context, bool northernHemisphere)
 {
-    static_cast<app::MountExecutor *>(context)->configureHemisphere(northernHemisphere);
+    static_cast<oat::app::MountExecutor *>(context)->configureHemisphere(northernHemisphere);
 }
 }  // namespace
 
 #ifdef ESP32
-DRAM_ATTR core::SiteTimeService siteTimePort(mount.siteTime(),
+DRAM_ATTR oat::core::SiteTimeService siteTimePort(mount.siteTime(),
                                              clockPort,
                                              eepromStore,
                                              {&mount, &onLatitudeChanged},
-                                             {app::buildSiteConfig().raZeroPointShiftHours,
-                                              app::buildSiteConfig().polarisRaHour,
-                                              app::buildSiteConfig().polarisRaMinute,
-                                              app::buildSiteConfig().polarisRaSecond});
+                                             {oat::app::buildSiteConfig().raZeroPointShiftHours,
+                                              oat::app::buildSiteConfig().polarisRaHour,
+                                              oat::app::buildSiteConfig().polarisRaMinute,
+                                              oat::app::buildSiteConfig().polarisRaSecond});
 #else
-core::SiteTimeService siteTimePort(mount.siteTime(),
+oat::core::SiteTimeService siteTimePort(mount.siteTime(),
                                    clockPort,
                                    eepromStore,
                                    {&mount, &onLatitudeChanged},
-                                   {app::buildSiteConfig().raZeroPointShiftHours,
-                                    app::buildSiteConfig().polarisRaHour,
-                                    app::buildSiteConfig().polarisRaMinute,
-                                    app::buildSiteConfig().polarisRaSecond});
+                                   {oat::app::buildSiteConfig().raZeroPointShiftHours,
+                                    oat::app::buildSiteConfig().polarisRaHour,
+                                    oat::app::buildSiteConfig().polarisRaMinute,
+                                    oat::app::buildSiteConfig().polarisRaSecond});
 #endif
 
 #if defined(ESP32) || !defined(NEW_STEPPER_LIB)
@@ -321,16 +321,16 @@ core::SiteTimeService siteTimePort(mount.siteTime(),
     // reference, so it sees the axes as soon as they exist. It is a static rather than a local
     // because the timer ISR needs a fixed address.
     #ifdef ESP32
-DRAM_ATTR app::StepPump stepPump(mountCoordinator.state(), mountCoordinator.focus(), mount.axes());
+DRAM_ATTR oat::app::StepPump stepPump(mountCoordinator.state(), mountCoordinator.focus(), mount.axes());
     #else
-app::StepPump stepPump(mountCoordinator.state(), mountCoordinator.focus(), mount.axes());
+oat::app::StepPump stepPump(mountCoordinator.state(), mountCoordinator.focus(), mount.axes());
     #endif
 #endif
 
-app::UiPorts ui;
+oat::app::UiPorts ui;
 
 /// The session flag the command layer sets and the menu reads. Zero-initialised like `ui`.
-app::UiSession uiSession;
+oat::app::UiSession uiSession;
 
 // The menu screens' view of the mount: five ports, the clock and the scheduler, all backed by the
 // one `mount` object until the coordinator owns the controllers.
@@ -350,7 +350,7 @@ struct UiPortsInit {
 } uiPortsInit;
 
 #if (WIFI_ENABLED == 1)
-hal::Esp32WifiStack wifiStack;
+oat::hal::Esp32WifiStack wifiStack;
 WifiControl wifiControl(wifiStack, []() { mount.loop(); });
 #endif
 
@@ -376,7 +376,7 @@ TaskHandle_t StepperTask;
 // This task function is run on Core 0 of the ESP32 and never returns
 void IRAM_ATTR stepperControlTask(void *payload)
 {
-    app::StepPump *pump = reinterpret_cast<app::StepPump *>(payload);
+    oat::app::StepPump *pump = reinterpret_cast<oat::app::StepPump *>(payload);
     for (;;)
     {
         pump->pump();
@@ -391,7 +391,7 @@ void IRAM_ATTR stepperControlTask(void *payload)
 // It is called every STEPPER_CONTROL_INTERVAL_MS.
 void stepperControlTimerCallback(void *payload)
 {
-    app::StepPump *pump = reinterpret_cast<app::StepPump *>(payload);
+    oat::app::StepPump *pump = reinterpret_cast<oat::app::StepPump *>(payload);
     if (pump)
         pump->pump();
 }

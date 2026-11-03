@@ -19,6 +19,8 @@
 #if defined(ARDUINO_ARCH_AVR) || defined(__AVR__)
     #include <avr/interrupt.h>
 
+namespace oat
+{
 namespace hal
 {
 
@@ -43,9 +45,12 @@ class CriticalSection
 };
 
 }  // namespace hal
+}  // namespace oat
 
 #else
 
+namespace oat
+{
 namespace hal
 {
 
@@ -63,5 +68,6 @@ class CriticalSection
 };
 
 }  // namespace hal
+}  // namespace oat
 
 #endif

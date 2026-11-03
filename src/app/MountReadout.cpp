@@ -22,18 +22,20 @@
 #define NOT_SLEWING      B00000000
 #define SLEW_MASK_ANY    B1111
 
+namespace oat
+{
 namespace app
 {
 MountReadout::MountReadout(AxisBank &axes,
-                           core::MountCoordinator &coordinator,
-                           core::MountRuntimeSettings &settings,
-                           const core::MountConfig &config,
-                           core::SiteTime &siteTime,
-                           types::DayTime &targetRa,
-                           types::Declination &targetDec,
+                           oat::core::MountCoordinator &coordinator,
+                           oat::core::MountRuntimeSettings &settings,
+                           const oat::core::MountConfig &config,
+                           oat::core::SiteTime &siteTime,
+                           oat::types::DayTime &targetRa,
+                           oat::types::Declination &targetDec,
                            float &zeroPosDec,
-                           ports::IClock &clock,
-                           ports::ILogger &logger,
+                           oat::ports::IClock &clock,
+                           oat::ports::ILogger &logger,
                            long &commandsReceived,
                            bool &bootComplete,
                            RaLimitQuery raLimit)
@@ -103,7 +105,7 @@ const char *MountReadout::getStepperInfo()
 
 const char *MountReadout::getMountHardwareInfo()
 {
-    const core::AxisMechanicsConfig mechanics = buildAxisMechanicsConfig();
+    const oat::core::AxisMechanicsConfig mechanics = buildAxisMechanicsConfig();
     String ret                                = F("Unknown,");
 #if defined(ESP32)
     ret = F("ESP32,");
@@ -200,30 +202,30 @@ const char *MountReadout::getMountHardwareInfo()
     return _readoutScratch.c_str();
 }
 
-types::DayTime MountReadout::currentRA() const
+oat::types::DayTime MountReadout::currentRA() const
 {
     // The arithmetic lives in core::currentRa; this gathers the six numbers it needs.
-    core::PositionFacts facts;
+    oat::core::PositionFacts facts;
     facts.raSteps           = _axes.ra()->currentPosition();
     facts.decSteps          = _axes.dec()->currentPosition();
     facts.raStepsPerDegree  = _settings.stepsPerDegree(RA_STEPS);
     facts.decStepsPerDegree = _settings.stepsPerDegree(DEC_STEPS);
-    facts.zeroPosRaHours    = types::DayTime(_siteTime.raZeroPoint()).getTotalHours();
+    facts.zeroPosRaHours    = oat::types::DayTime(_siteTime.raZeroPoint()).getTotalHours();
     facts.zeroPosDecDegrees = _zeroPosDec;
-    return core::currentRa(facts);
+    return oat::core::currentRa(facts);
 }
 
-types::Declination MountReadout::currentDEC() const
+oat::types::Declination MountReadout::currentDEC() const
 {
     // u-steps / u-steps/deg = deg; the arithmetic lives in core::currentDec.
-    core::PositionFacts facts;
+    oat::core::PositionFacts facts;
     facts.raSteps           = _axes.ra()->currentPosition();
     facts.decSteps          = _axes.dec()->currentPosition();
     facts.raStepsPerDegree  = _settings.stepsPerDegree(RA_STEPS);
     facts.decStepsPerDegree = _settings.stepsPerDegree(DEC_STEPS);
-    facts.zeroPosRaHours    = types::DayTime(_siteTime.raZeroPoint()).getTotalHours();
+    facts.zeroPosRaHours    = oat::types::DayTime(_siteTime.raZeroPoint()).getTotalHours();
     facts.zeroPosDecDegrees = _zeroPosDec;
-    return core::currentDec(facts);
+    return oat::core::currentDec(facts);
 }
 
 bool MountReadout::isAxisRunning(StepperAxis axis)
@@ -259,31 +261,31 @@ String MountReadout::getStatusStateString()
 {
     // The precedence lives in core::classifyActivity; the words stay here as flash literals,
     // because on AVR a plain literal is copied into SRAM.
-    switch (core::classifyActivity(_coordinator.state(),
+    switch (oat::core::classifyActivity(_coordinator.state(),
                                    isFindingHome(),
                                    isGuiding(),
                                    _axes.ra()->isRunning() || _axes.dec()->isRunning(),
                                    _coordinator.state().test(STATUS_TRACKING)))
     {
-        case core::ActivityState::Parked:
+        case oat::core::ActivityState::Parked:
             return F("Parked");
-        case core::ActivityState::Parking:
+        case oat::core::ActivityState::Parking:
             return F("Parking");
-        case core::ActivityState::Homing:
+        case oat::core::ActivityState::Homing:
             return F("Homing");
-        case core::ActivityState::Guiding:
+        case oat::core::ActivityState::Guiding:
             return F("Guiding");
-        case core::ActivityState::SlewToTarget:
+        case oat::core::ActivityState::SlewToTarget:
             return F("SlewToTarget");
-        case core::ActivityState::FreeSlew:
+        case oat::core::ActivityState::FreeSlew:
             return F("FreeSlew");
-        case core::ActivityState::ManualSlew:
+        case oat::core::ActivityState::ManualSlew:
             return F("ManualSlew");
-        case core::ActivityState::Tracking:
+        case oat::core::ActivityState::Tracking:
             return F("Tracking");
-        case core::ActivityState::Unknown:
+        case oat::core::ActivityState::Unknown:
             return String();
-        case core::ActivityState::Idle:
+        case oat::core::ActivityState::Idle:
         default:
             return F("Idle");
     }
@@ -296,7 +298,7 @@ const char *MountReadout::getStatusString()
     const bool raRunning    = _axes.ra()->isRunning();
     const bool decRunning   = _axes.dec()->isRunning();
 
-    adapters::meade::MountStatusFacts facts {};
+    oat::adapters::meade::MountStatusFacts facts {};
     _infoStatusScratch = getStatusStateString();
     facts.activity     = _infoStatusScratch.c_str();
 
@@ -334,7 +336,7 @@ const char *MountReadout::getStatusString()
     facts.decText  = decText(COMPACT_STRING | CURRENT_STRING);
 
     char buffer[160] = {0};
-    if (!adapters::meade::formatMountStatus(buffer, sizeof(buffer), facts))
+    if (!oat::adapters::meade::formatMountStatus(buffer, sizeof(buffer), facts))
     {
         // The readout the host already has is better than a truncated line.
         return _readoutScratch.c_str();
@@ -400,7 +402,7 @@ String MountReadout::homingStateText(bool present, const HallSensorHoming *senso
 
 const char *MountReadout::raText(uint8_t type, uint8_t active)
 {
-    types::DayTime ra;
+    oat::types::DayTime ra;
     if ((type & TARGET_STRING) == TARGET_STRING)
     {
         ra = _targetRa;
@@ -410,47 +412,47 @@ const char *MountReadout::raText(uint8_t type, uint8_t active)
         ra = currentRA();
     }
 
-    const core::CoordinateFormat format = core::coordinateFormat(type);
-    core::formatRA(scratchBuffer, sizeof(scratchBuffer), ra, core::raFormat(format));
-    if (format == core::CoordinateFormat::LcdMenu)
+    const oat::core::CoordinateFormat format = oat::core::coordinateFormat(type);
+    oat::core::formatRA(scratchBuffer, sizeof(scratchBuffer), ra, oat::core::raFormat(format));
+    if (format == oat::core::CoordinateFormat::LcdMenu)
     {
-        core::insertLcdMenuCursor(scratchBuffer, active, /*hasSignColumn=*/false);
+        oat::core::insertLcdMenuCursor(scratchBuffer, active, /*hasSignColumn=*/false);
     }
     return scratchBuffer;
 }
 
 const char *MountReadout::decText(uint8_t type, uint8_t active)
 {
-    types::Declination dec;
+    oat::types::Declination dec;
     if ((type & TARGET_STRING) == TARGET_STRING)
     {
         dec = _targetDec;
     }
     else
     {
-        dec = types::Declination(currentDEC());
+        dec = oat::types::Declination(currentDEC());
     }
 
-    const core::CoordinateFormat format = core::coordinateFormat(type);
-    core::formatDEC(scratchBuffer, dec, core::decFormat(format));
+    const oat::core::CoordinateFormat format = oat::core::coordinateFormat(type);
+    oat::core::formatDEC(scratchBuffer, dec, oat::core::decFormat(format));
 
-    if (format == core::CoordinateFormat::LcdMenu)
+    if (format == oat::core::CoordinateFormat::LcdMenu)
     {
-        core::insertLcdMenuCursor(scratchBuffer, active, /*hasSignColumn=*/true);
+        oat::core::insertLcdMenuCursor(scratchBuffer, active, /*hasSignColumn=*/true);
     }
 
     return scratchBuffer;
 }
 
-ports::InfoDisplayActivity MountReadout::activity()
+oat::ports::InfoDisplayActivity MountReadout::activity()
 {
-    return ports::InfoDisplayActivity {isAxisRunning(RA_STEPS), isAxisRunning(DEC_STEPS)};
+    return oat::ports::InfoDisplayActivity {isAxisRunning(RA_STEPS), isAxisRunning(DEC_STEPS)};
 }
 
 bool MountReadout::getStepperProgress(int &raPercentage, int &decPercentage)
 {
     // The rules live in core::SlewProgressReport; this gathers the four numbers it needs.
-    const core::SlewProgress progress = core::SlewProgressReport::evaluate(
+    const oat::core::SlewProgress progress = oat::core::SlewProgressReport::evaluate(
         _coordinator.slew().totalRaSteps(), _coordinator.slew().totalDecSteps(), _axes.ra()->distanceToGo(), _axes.dec()->distanceToGo());
     raPercentage  = progress.raPercent;
     decPercentage = progress.decPercent;
@@ -540,7 +542,7 @@ long MountReadout::getCurrentStepperPosition(StepperAxis axis)
     return 0;
 }
 
-void MountReadout::fillInfoDisplayState(ports::InfoDisplayState &state)
+void MountReadout::fillInfoDisplayState(oat::ports::InfoDisplayState &state)
 {
     state.raSteps           = getCurrentStepperPosition(StepperAxis::RA_STEPS);
     state.decSteps          = getCurrentStepperPosition(StepperAxis::DEC_STEPS);
@@ -578,25 +580,25 @@ void MountReadout::fillInfoDisplayState(ports::InfoDisplayState &state)
     state.statusText = panelStatusText();
 }
 
-types::DayTime MountReadout::calculateLst()
+oat::types::DayTime MountReadout::calculateLst()
 {
     return _siteTime.lstAt(_clock.now());
 }
 
-const types::DayTime MountReadout::HA() const
+const oat::types::DayTime MountReadout::HA() const
 {
-    const core::SiteConfig site = buildSiteConfig();
-    types::DayTime ha           = types::DayTime(_siteTime.lst());
-    ha.subtractTime(types::DayTime(site.polarisRaHour, site.polarisRaMinute, site.polarisRaSecond));
+    const oat::core::SiteConfig site = buildSiteConfig();
+    oat::types::DayTime ha           = oat::types::DayTime(_siteTime.lst());
+    ha.subtractTime(oat::types::DayTime(site.polarisRaHour, site.polarisRaMinute, site.polarisRaSecond));
     return ha;
 }
 
-types::DayTime &MountReadout::targetRA()
+oat::types::DayTime &MountReadout::targetRA()
 {
     return _targetRa;
 }
 
-types::Declination &MountReadout::targetDEC()
+oat::types::Declination &MountReadout::targetDEC()
 {
     return _targetDec;
 }
@@ -630,10 +632,10 @@ bool MountReadout::isNorthernHemisphere() const
 
 void MountReadout::calculateStepperPositions(float raCoord, float decCoord, long &raPos, long &decPos)
 {
-    const types::DayTime savedRA      = _targetRa;
-    const types::Declination savedDec = _targetDec;
-    _targetRa                         = types::DayTime(raCoord);
-    _targetDec                        = adapters::decFromCelestialArcSeconds(decCoord * 3600.0f, isNorthernHemisphere());
+    const oat::types::DayTime savedRA      = _targetRa;
+    const oat::types::Declination savedDec = _targetDec;
+    _targetRa                         = oat::types::DayTime(raCoord);
+    _targetDec                        = oat::adapters::decFromCelestialArcSeconds(decCoord * 3600.0f, isNorthernHemisphere());
     calculateRAandDECSteppers(raPos, decPos);
     _targetRa  = savedRA;
     _targetDec = savedDec;
@@ -644,14 +646,14 @@ void MountReadout::calculateRAandDECSteppers(long &targetRASteps, long &targetDE
     OAT_LOG(&_logger,
             DEBUG_COORD_CALC,
             "[MOUNT]: CalcSteppersPre: Current : RA: %s, DEC: %s",
-            adapters::formatDayTime(currentRA()),
-            adapters::formatDeclination(currentDEC(), isNorthernHemisphere()));
+            oat::adapters::formatDayTime(currentRA()),
+            oat::adapters::formatDeclination(currentDEC(), isNorthernHemisphere()));
     OAT_LOG(&_logger,
             DEBUG_COORD_CALC,
             "[MOUNT]: CalcSteppersPre: Target  : RA: %s, DEC: %s",
-            adapters::formatDayTime(_targetRa),
-            adapters::formatDeclination(_targetDec, isNorthernHemisphere()));
-    OAT_LOG(&_logger, DEBUG_COORD_CALC, "[MOUNT]: CalcSteppersPre: ZeroRA  : %s", adapters::formatDayTime(_siteTime.raZeroPoint()));
+            oat::adapters::formatDayTime(_targetRa),
+            oat::adapters::formatDeclination(_targetDec, isNorthernHemisphere()));
+    OAT_LOG(&_logger, DEBUG_COORD_CALC, "[MOUNT]: CalcSteppersPre: ZeroRA  : %s", oat::adapters::formatDayTime(_siteTime.raZeroPoint()));
     OAT_LOG(&_logger, DEBUG_COORD_CALC, "[MOUNT]: CalcSteppersPre: ZeroDEC : %f", _zeroPosDec);
     OAT_LOG(&_logger,
             DEBUG_COORD_CALC,
@@ -659,16 +661,16 @@ void MountReadout::calculateRAandDECSteppers(long &targetRASteps, long &targetDE
             _axes.ra()->currentPosition(),
             _axes.dec()->currentPosition(),
             _axes.tracking()->currentPosition());
-    types::DayTime raTarget      = _targetRa;
-    types::Declination decTarget = _targetDec;
+    oat::types::DayTime raTarget      = _targetRa;
+    oat::types::Declination decTarget = _targetDec;
 
     // Calculate how far from the home position this new target is.
-    raTarget.subtractTime(types::DayTime(_siteTime.raZeroPoint()));
+    raTarget.subtractTime(oat::types::DayTime(_siteTime.raZeroPoint()));
     OAT_LOG(&_logger,
             DEBUG_COORD_CALC,
             "[MOUNT]: CalcSteppersIn: Adjust RA by ZeroPosRA. New Target RA: %s, DEC: %s",
-            adapters::formatDayTime(raTarget),
-            adapters::formatDeclination(_targetDec, isNorthernHemisphere()));
+            oat::adapters::formatDayTime(raTarget),
+            oat::adapters::formatDeclination(_targetDec, isNorthernHemisphere()));
 
     // Total hours of tracking-to-date
     const float trackedHours = getTrackedHours();
@@ -678,12 +680,12 @@ void MountReadout::calculateRAandDECSteppers(long &targetRASteps, long &targetDE
             _axes.tracking()->currentPosition(),
             trackedHours);
 
-    const core::LimitConfig limits = buildLimitConfig();
+    const oat::core::LimitConfig limits = buildLimitConfig();
 
-    core::SlewGeometryFacts facts;
+    oat::core::SlewGeometryFacts facts;
     facts.targetRaHours      = _targetRa.getTotalHours();
     facts.targetDecDegrees   = decTarget.getTotalDegrees();
-    facts.zeroPosRaHours     = types::DayTime(_siteTime.raZeroPoint()).getTotalHours();
+    facts.zeroPosRaHours     = oat::types::DayTime(_siteTime.raZeroPoint()).getTotalHours();
     facts.zeroPosDecDegrees  = _zeroPosDec;
     facts.trackedHours       = trackedHours;
     facts.raStepsPerDegree   = _settings.stepsPerDegree(RA_STEPS);
@@ -692,7 +694,7 @@ void MountReadout::calculateRAandDECSteppers(long &targetRASteps, long &targetDE
     facts.raLimitRightHours  = limits.raLimitRightHours;
     facts.northernHemisphere = isNorthernHemisphere();
 
-    const core::SlewGeometry geometry = core::buildSlewGeometry(facts);
+    const oat::core::SlewGeometry geometry = oat::core::buildSlewGeometry(facts);
 
     if (!isNorthernHemisphere())
     {
@@ -704,7 +706,7 @@ void MountReadout::calculateRAandDECSteppers(long &targetRASteps, long &targetDE
             "[MOUNT]: CalcSteppersIn: Target hrs pos RA: Delta:%f (moveRA: %f), DEC: %s (moveDEC: %f)",
             geometry.homeTargetDeltaRA,
             geometry.moveRA,
-            adapters::formatDeclination(decTarget, isNorthernHemisphere()),
+            oat::adapters::formatDeclination(decTarget, isNorthernHemisphere()),
             geometry.moveDEC);
 
     /*
@@ -718,7 +720,7 @@ void MountReadout::calculateRAandDECSteppers(long &targetRASteps, long &targetDE
   */
     OAT_LOG(&_logger, DEBUG_COORD_CALC, "[MOUNT]: CalcSteppersIn: Limits are : %f to %f", geometry.raLimitL, geometry.raLimitR);
 
-    const core::SlewResult result = core::calculateStepperPositions(geometry);
+    const oat::core::SlewResult result = oat::core::calculateStepperPositions(geometry);
 
     if (pSolutions != nullptr)
     {
@@ -734,7 +736,7 @@ void MountReadout::calculateRAandDECSteppers(long &targetRASteps, long &targetDE
 
     switch (result.selected)
     {
-        case core::SlewSolution::FlipUpper:
+        case oat::core::SlewSolution::FlipUpper:
             OAT_LOG(
                 &_logger,
                 DEBUG_COORD_CALC,
@@ -743,7 +745,7 @@ void MountReadout::calculateRAandDECSteppers(long &targetRASteps, long &targetDE
                 geometry.moveRA,
                 geometry.raLimitR);
             break;
-        case core::SlewSolution::FlipLower:
+        case oat::core::SlewSolution::FlipLower:
             OAT_LOG(
                 &_logger,
                 DEBUG_COORD_CALC,
@@ -752,7 +754,7 @@ void MountReadout::calculateRAandDECSteppers(long &targetRASteps, long &targetDE
                 geometry.moveRA,
                 geometry.raLimitL);
             break;
-        case core::SlewSolution::Direct:
+        case oat::core::SlewSolution::Direct:
             OAT_LOG(&_logger,
                     DEBUG_COORD_CALC,
                     "[MOUNT]: CalcSteppersIn: Using solution 1 since targetRA %f is in range. RA: %f, DEC: %f",
@@ -775,7 +777,7 @@ void MountReadout::calculateRAandDECSteppers(long &targetRASteps, long &targetDE
     OAT_LOG(&_logger, DEBUG_COORD_CALC, "[MOUNT]: CalcSteppersPost: ResultTarget Steps RA: %ld, DEC: %ld", targetRASteps, targetDECSteps);
 }
 
-types::DayTime MountReadout::hourAngle()
+oat::types::DayTime MountReadout::hourAngle()
 {
     return HA();
 }
@@ -790,13 +792,13 @@ float MountReadout::plannedDecSteps() const
     return _coordinator.slew().totalDecSteps();
 }
 
-types::DayTime MountReadout::calculateHa()
+oat::types::DayTime MountReadout::calculateHa()
 {
-    const core::SiteConfig site = buildSiteConfig();
-    types::DayTime lst          = calculateLst();
-    OAT_LOG(&_logger, DEBUG_INFO, "[MOUNT]: Calculating HA from LST: %s", adapters::formatDayTime(lst));
-    types::DayTime ha = core::SiderealClock::hourAngle(lst.getTotalHours(), site.polarisRaHour, site.polarisRaMinute, site.polarisRaSecond);
-    OAT_LOG(&_logger, DEBUG_INFO, "[MOUNT]: HA is: %s", adapters::formatDayTime(ha));
+    const oat::core::SiteConfig site = buildSiteConfig();
+    oat::types::DayTime lst          = calculateLst();
+    OAT_LOG(&_logger, DEBUG_INFO, "[MOUNT]: Calculating HA from LST: %s", oat::adapters::formatDayTime(lst));
+    oat::types::DayTime ha = oat::core::SiderealClock::hourAngle(lst.getTotalHours(), site.polarisRaHour, site.polarisRaMinute, site.polarisRaSecond);
+    OAT_LOG(&_logger, DEBUG_INFO, "[MOUNT]: HA is: %s", oat::adapters::formatDayTime(ha));
     return ha;
 }
 
@@ -806,3 +808,4 @@ float MountReadout::getTrackedHours() const
 }
 
 }  // namespace app
+}  // namespace oat

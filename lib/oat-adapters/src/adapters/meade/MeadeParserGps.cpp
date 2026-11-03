@@ -6,6 +6,8 @@
 #include "MeadeParser.hpp"
 #include "MeadeParserHelpers.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 namespace meade
@@ -24,3 +26,4 @@ void handleMeadeGps(MeadeResponse &r, const char *suffix, IMeadeGpsHandlers &h)
 
 }  // namespace meade
 }  // namespace adapters
+}  // namespace oat

@@ -4,6 +4,8 @@
 
 #include "ports/IDisplay.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -11,7 +13,7 @@ namespace adapters
 ///
 /// A null object rather than an `#if DISPLAY_TYPE`: the screens ask for the geometry and paint
 /// rows, and a board without a panel simply does not show them.
-class NullDisplay final : public ports::IDisplay
+class NullDisplay final : public oat::ports::IDisplay
 {
   public:
     NullDisplay(uint8_t columns = 16, uint8_t rows = 2);
@@ -41,3 +43,4 @@ class NullDisplay final : public ports::IDisplay
 };
 
 }  // namespace adapters
+}  // namespace oat

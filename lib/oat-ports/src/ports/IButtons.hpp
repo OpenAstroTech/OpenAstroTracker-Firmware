@@ -4,6 +4,8 @@
 
 #include "types/Button.hpp"
 
+namespace oat
+{
 namespace ports
 {
 
@@ -20,13 +22,14 @@ class IButtons
     }
 
     /// The key held right now, once it has settled.
-    virtual types::Button pressed() = 0;
+    virtual oat::types::Button pressed() = 0;
 
     /// True once per change of the committed key, with the new key in `out`.
-    virtual bool keyChanged(types::Button *out) = 0;
+    virtual bool keyChanged(oat::types::Button *out) = 0;
 
     /// Raw reading of a resistive ladder, for the key diagnostic screen. 0 when the panel has none.
     virtual uint16_t rawValue() = 0;
 };
 
 }  // namespace ports
+}  // namespace oat

@@ -13,13 +13,15 @@ POP_NO_WARNINGS
     #include "core/DecLimitClamp.hpp"
 #endif
 
+namespace oat
+{
 namespace app
 {
-MountSettings::MountSettings(core::MountRuntimeSettings &settings,
-                             ports::IMountSettings &store,
+MountSettings::MountSettings(oat::core::MountRuntimeSettings &settings,
+                             oat::ports::IMountSettings &store,
                              AxisBank &axes,
-                             core::MountCoordinator &coordinator,
-                             ports::ILogger &logger,
+                             oat::core::MountCoordinator &coordinator,
+                             oat::ports::ILogger &logger,
                              TrackingQuery tracking)
     : _settings(settings), _store(store), _axes(axes), _coordinator(coordinator), _logger(logger), _tracking(tracking)
 {
@@ -141,7 +143,7 @@ void MountSettings::setBacklashCorrection(int steps)
 
 void MountSettings::setSlewRate(int rate)
 {
-    _settings.setMoveRate(types::clamp(rate, 1, 4));
+    _settings.setMoveRate(oat::types::clamp(rate, 1, 4));
     float speedFactor[] = {0, 0.05, 0.2, 0.5, 1.0};
     OAT_LOG(&_logger, DEBUG_MOUNT, "[MOUNT]: setSlewRate, rate is %d -> %f", _settings.moveRate(), speedFactor[_settings.moveRate()]);
     _axes.dec()->setMaxSpeed(speedFactor[_settings.moveRate()] * _axes.limits().decSpeed);
@@ -225,7 +227,7 @@ void MountSettings::setDecLimitPosition(bool upper, float limitAngle)
 
 void MountSettings::clearDecLimitPosition(bool upper)
 {
-    const core::LimitConfig limits = buildLimitConfig();
+    const oat::core::LimitConfig limits = buildLimitConfig();
     if (upper)
     {
         _settings.setDecUpperLimitSteps(limits.decLimitUpDegrees * _settings.stepsPerDegree(DEC_STEPS));
@@ -262,3 +264,4 @@ void MountSettings::getDecLimitPositions(float &lowerLimit, float &upperLimit)
 }
 
 }  // namespace app
+}  // namespace oat

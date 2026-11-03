@@ -9,19 +9,21 @@ namespace
 constexpr const char *kAnswerRow = " Yes  No  Cancl ";  // 16 columns, markers on the blanks
 
 struct AnswerMarkers {
-    app::StartupWizard::HomeAnswer answer;
+    oat::app::StartupWizard::HomeAnswer answer;
     uint8_t open;
     uint8_t close;
 };
 
 constexpr AnswerMarkers kAnswerMarkers[] = {
-    {app::StartupWizard::HomeAnswer::Yes, 0, 4},
-    {app::StartupWizard::HomeAnswer::No, 5, 8},
-    {app::StartupWizard::HomeAnswer::Cancel, 9, 15},
+    {oat::app::StartupWizard::HomeAnswer::Yes, 0, 4},
+    {oat::app::StartupWizard::HomeAnswer::No, 5, 8},
+    {oat::app::StartupWizard::HomeAnswer::Cancel, 9, 15},
 };
 
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 
@@ -87,18 +89,18 @@ StartupOutcome StartupWizard::handleKey(const MenuKeyInput &input, UiPorts &port
         return outcome;
     }
 
-    if (input.edge == types::Button::None)
+    if (input.edge == oat::types::Button::None)
     {
         return outcome;
     }
 
     outcome.result = MenuKeyResult::WaitForRelease;
-    if (input.edge == types::Button::Left)
+    if (input.edge == oat::types::Button::Left)
     {
         _homeAnswer = static_cast<HomeAnswer>((static_cast<int>(_homeAnswer) + 1) % 3);
         return outcome;
     }
-    if (input.edge != types::Button::Select)
+    if (input.edge != oat::types::Button::Select)
     {
         return outcome;
     }
@@ -142,7 +144,7 @@ void StartupWizard::applyHourAngleConfirmation(UiPorts &ports)
     // The mount is where it is: that becomes home, and the hour angle the operator just set is
     // written back so the two agree.
     ports.motion->setHome(true);
-    const types::DayTime hourAngle = ports.read->hourAngle();
+    const oat::types::DayTime hourAngle = ports.read->hourAngle();
     ports.siteTime->setHA(hourAngle);
     ports.read->targetRA() = ports.read->currentRA();
 }
@@ -155,7 +157,7 @@ void StartupWizard::poleConfirmed()
     }
 }
 
-void StartupWizard::render(ports::IDisplay &display) const
+void StartupWizard::render(oat::ports::IDisplay &display) const
 {
     if (_step != Step::InHomePosition)
     {
@@ -189,3 +191,4 @@ void StartupWizard::render(ports::IDisplay &display) const
 }
 
 }  // namespace app
+}  // namespace oat

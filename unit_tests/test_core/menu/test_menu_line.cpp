@@ -6,9 +6,9 @@
 #include "core/menu/MenuLine.hpp"
 #include "core/menu/MenuModel.hpp"
 
-using core::composeMenuRow;
-using core::MenuEntry;
-using core::MenuModel;
+using oat::core::composeMenuRow;
+using oat::core::MenuEntry;
+using oat::core::MenuModel;
 
 namespace
 {

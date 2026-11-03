@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace core
 {
 
@@ -317,3 +319,4 @@ class HomingController
 };
 
 }  // namespace core
+}  // namespace oat

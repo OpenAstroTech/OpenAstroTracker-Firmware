@@ -4,6 +4,8 @@
 
 #include "hal/IStepperMotor.hpp"
 
+namespace oat
+{
 namespace hal
 {
 
@@ -146,3 +148,4 @@ template <typename Engine> class InterruptStepperMotor final : public IStepperMo
 };
 
 }  // namespace hal
+}  // namespace oat

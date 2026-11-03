@@ -17,6 +17,8 @@
 #include "ports/IMountEvents.hpp"
 #include "ports/IStepperAxis.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -54,14 +56,14 @@ struct TickOutcome {
 /// behind `hal::IStepperMotor`, and is gone. Step generation — timer ISR, task, polled
 /// engine, or a driver that generates steps itself — is a `hal/` concern and does not
 /// reach this class.
-class MountCoordinator : public ports::IMountEvents
+class MountCoordinator : public oat::ports::IMountEvents
 {
   public:
     /// Four is enough for one tick's worth of facts and keeps the ring in SRAM: the AVR
     /// has no divide instruction, so the capacity has to stay a power of two.
     static constexpr uint8_t kEventQueueDepth = 4;
 
-    MountCoordinator(ports::IClock *clock, float siderealSecondsPerDay, unsigned trackingMicrostepRatio)
+    MountCoordinator(oat::ports::IClock *clock, float siderealSecondsPerDay, unsigned trackingMicrostepRatio)
         : _tracking(siderealSecondsPerDay, trackingMicrostepRatio), _guiding(clock)
     {
     }
@@ -102,12 +104,12 @@ class MountCoordinator : public ports::IMountEvents
     /// `ports::IMountEvents`: the command layer subscribes so a deferred reply can be sent when
     /// the work behind it finishes. The bus is the coordinator's, so it serves the port itself
     /// rather than making every consumer go through the mount facade.
-    void subscribe(::ports::IEventSink *sink) override
+    void subscribe(oat::ports::IEventSink *sink) override
     {
         _events.subscribe(sink);
     }
 
-    void unsubscribe(::ports::IEventSink *sink) override
+    void unsubscribe(oat::ports::IEventSink *sink) override
     {
         _events.unsubscribe(sink);
     }
@@ -263,3 +265,4 @@ class MountCoordinator : public ports::IMountEvents
 };
 
 }  // namespace core
+}  // namespace oat

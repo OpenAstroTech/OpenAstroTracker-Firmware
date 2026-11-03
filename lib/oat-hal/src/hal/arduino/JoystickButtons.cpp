@@ -6,6 +6,8 @@
 // display libraries are named, so leaving them out keeps a headless build free of them.
 #if DISPLAY_TYPE > 0
 
+namespace oat
+{
 namespace hal
 {
 
@@ -49,5 +51,6 @@ uint16_t JoystickButtons::rawValue()
 }
 
 }  // namespace hal
+}  // namespace oat
 
 #endif

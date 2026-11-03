@@ -2,6 +2,8 @@
 
 #include <stddef.h>
 
+namespace oat
+{
 namespace ports
 {
 
@@ -30,3 +32,4 @@ class ITransport
 };
 
 }  // namespace ports
+}  // namespace oat

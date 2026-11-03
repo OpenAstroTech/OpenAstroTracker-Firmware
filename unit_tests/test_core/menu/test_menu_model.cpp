@@ -2,8 +2,8 @@
 
 #include "core/menu/MenuModel.hpp"
 
-using core::MenuEntry;
-using core::MenuModel;
+using oat::core::MenuEntry;
+using oat::core::MenuModel;
 
 namespace
 {

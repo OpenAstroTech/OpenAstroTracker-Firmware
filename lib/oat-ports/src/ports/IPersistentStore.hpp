@@ -2,6 +2,8 @@
 
 #include <stdint.h>
 
+namespace oat
+{
 namespace ports
 {
 
@@ -29,3 +31,4 @@ class IPersistentStore
 };
 
 }  // namespace ports
+}  // namespace oat

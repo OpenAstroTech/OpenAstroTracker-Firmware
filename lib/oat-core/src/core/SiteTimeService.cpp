@@ -2,6 +2,8 @@
 
 #include "SiderealClock.hpp"
 
+namespace oat
+{
 namespace core
 {
 SiteTimeService::LatitudeObserver SiteTimeService::noObserver()
@@ -11,22 +13,22 @@ SiteTimeService::LatitudeObserver SiteTimeService::noObserver()
 }
 
 SiteTimeService::SiteTimeService(
-    core::SiteTime &siteTime, ports::IClock &clock, ports::IMountSettings &store, LatitudeObserver observer, Constants constants)
+    oat::core::SiteTime &siteTime, oat::ports::IClock &clock, oat::ports::IMountSettings &store, LatitudeObserver observer, Constants constants)
     : _siteTime(siteTime), _clock(clock), _store(store), _observer(observer), _constants(constants)
 {
 }
 
-types::Latitude SiteTimeService::latitude() const
+oat::types::Latitude SiteTimeService::latitude() const
 {
     return _siteTime.latitude();
 }
 
-types::Longitude SiteTimeService::longitude() const
+oat::types::Longitude SiteTimeService::longitude() const
 {
     return _siteTime.longitude();
 }
 
-void SiteTimeService::setLatitude(const types::Latitude &latitude)
+void SiteTimeService::setLatitude(const oat::types::Latitude &latitude)
 {
     _siteTime.setLatitude(latitude);
     _store.storeLatitude(latitude);
@@ -39,7 +41,7 @@ void SiteTimeService::setLatitude(const types::Latitude &latitude)
     }
 }
 
-void SiteTimeService::setLongitude(const types::Longitude &longitude)
+void SiteTimeService::setLongitude(const oat::types::Longitude &longitude)
 {
     _siteTime.setLongitude(longitude);
     _store.storeLongitude(longitude);
@@ -47,19 +49,19 @@ void SiteTimeService::setLongitude(const types::Longitude &longitude)
     reanchorSiderealTime();
 }
 
-types::DayTime SiteTimeService::getLocalTime()
+oat::types::DayTime SiteTimeService::getLocalTime()
 {
     return _siteTime.localTimeAt(_clock.now());
 }
 
-types::DayTime SiteTimeService::getUtcTime()
+oat::types::DayTime SiteTimeService::getUtcTime()
 {
     return _siteTime.utcTimeAt(_clock.now());
 }
 
 LocalDate SiteTimeService::getLocalDate()
 {
-    const core::CalendarDate date = _siteTime.localDateAt(_clock.now());
+    const oat::core::CalendarDate date = _siteTime.localDateAt(_clock.now());
     return {date.year, date.month, date.day};
 }
 
@@ -76,7 +78,7 @@ void SiteTimeService::setLocalUtcOffset(int offset)
     reanchorSiderealTime();
 }
 
-void SiteTimeService::setLocalStartTime(const types::DayTime &time)
+void SiteTimeService::setLocalStartTime(const oat::types::DayTime &time)
 {
     _siteTime.setLocalStartTime(time, _clock.now());
 
@@ -90,15 +92,15 @@ void SiteTimeService::setLocalStartDate(int year, int month, int day)
     reanchorSiderealTime();
 }
 
-void SiteTimeService::setLST(const types::DayTime &lst)
+void SiteTimeService::setLST(const oat::types::DayTime &lst)
 {
     _siteTime.setLst(lst);
     _siteTime.adjustRaZeroPoint(_constants.raZeroPointShiftHours);
 }
 
-void SiteTimeService::setHA(const types::DayTime &ha)
+void SiteTimeService::setHA(const oat::types::DayTime &ha)
 {
-    setLST(core::SiderealClock::lstFromHourAngle(ha, _constants.polarisRaHour, _constants.polarisRaMinute, _constants.polarisRaSecond));
+    setLST(oat::core::SiderealClock::lstFromHourAngle(ha, _constants.polarisRaHour, _constants.polarisRaMinute, _constants.polarisRaSecond));
 }
 
 void SiteTimeService::reanchorSiderealTime()
@@ -109,3 +111,4 @@ void SiteTimeService::reanchorSiderealTime()
 }
 
 }  // namespace core
+}  // namespace oat

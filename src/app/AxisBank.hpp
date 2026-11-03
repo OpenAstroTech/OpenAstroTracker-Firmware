@@ -9,6 +9,8 @@
 
 class EndSwitchMonitor;
 
+namespace oat
+{
 namespace app
 {
 
@@ -37,23 +39,23 @@ class AxisBank
     /// Every axis this board has. A null entry means the build has no such axis; `az`, `alt` and
     /// `focus` are the optional ones.
     struct Steppers {
-        ports::IStepperAxis *ra       = nullptr;
-        ports::IStepperAxis *tracking = nullptr;
-        ports::IStepperAxis *dec      = nullptr;
-        ports::IStepperAxis *guide    = nullptr;
-        ports::IStepperAxis *az       = nullptr;
-        ports::IStepperAxis *alt      = nullptr;
-        ports::IStepperAxis *focus    = nullptr;
+        oat::ports::IStepperAxis *ra       = nullptr;
+        oat::ports::IStepperAxis *tracking = nullptr;
+        oat::ports::IStepperAxis *dec      = nullptr;
+        oat::ports::IStepperAxis *guide    = nullptr;
+        oat::ports::IStepperAxis *az       = nullptr;
+        oat::ports::IStepperAxis *alt      = nullptr;
+        oat::ports::IStepperAxis *focus    = nullptr;
     };
 
     /// The drivers the composition root fitted, null where this board has none. A null entry is
     /// replaced by the null driver, so every call site below stays unguarded.
     struct Drivers {
-        ports::IMotorDriver *ra    = nullptr;
-        ports::IMotorDriver *dec   = nullptr;
-        ports::IMotorDriver *az    = nullptr;
-        ports::IMotorDriver *alt   = nullptr;
-        ports::IMotorDriver *focus = nullptr;
+        oat::ports::IMotorDriver *ra    = nullptr;
+        oat::ports::IMotorDriver *dec   = nullptr;
+        oat::ports::IMotorDriver *az    = nullptr;
+        oat::ports::IMotorDriver *alt   = nullptr;
+        oat::ports::IMotorDriver *focus = nullptr;
     };
 
     /// The end switches and hall sensors, null where this board has none. Created once: the homing
@@ -68,7 +70,7 @@ class AxisBank
     /// Empty: no axes, the null driver everywhere, default limits.
     AxisBank();
 
-    void attachSteppers(const Steppers &steppers, const core::AxisLimits &limits);
+    void attachSteppers(const Steppers &steppers, const oat::core::AxisLimits &limits);
     void attachDrivers(const Drivers &drivers);
     void attachSensors(const Sensors &sensors);
 
@@ -76,62 +78,62 @@ class AxisBank
     /// re-attached separately, so this drops them too, exactly as the old field-by-field reset did.
     void reset();
 
-    ports::IStepperAxis *ra() const
+    oat::ports::IStepperAxis *ra() const
     {
         return _ra;
     }
 
-    ports::IStepperAxis *tracking() const
+    oat::ports::IStepperAxis *tracking() const
     {
         return _tracking;
     }
 
-    ports::IStepperAxis *dec() const
+    oat::ports::IStepperAxis *dec() const
     {
         return _dec;
     }
 
-    ports::IStepperAxis *guide() const
+    oat::ports::IStepperAxis *guide() const
     {
         return _guide;
     }
 
-    ports::IStepperAxis *az() const
+    oat::ports::IStepperAxis *az() const
     {
         return _az;
     }
 
-    ports::IStepperAxis *alt() const
+    oat::ports::IStepperAxis *alt() const
     {
         return _alt;
     }
 
-    ports::IStepperAxis *focus() const
+    oat::ports::IStepperAxis *focus() const
     {
         return _focus;
     }
 
-    ports::IMotorDriver *raDriver() const
+    oat::ports::IMotorDriver *raDriver() const
     {
         return _raDriver;
     }
 
-    ports::IMotorDriver *decDriver() const
+    oat::ports::IMotorDriver *decDriver() const
     {
         return _decDriver;
     }
 
-    ports::IMotorDriver *azDriver() const
+    oat::ports::IMotorDriver *azDriver() const
     {
         return _azDriver;
     }
 
-    ports::IMotorDriver *altDriver() const
+    oat::ports::IMotorDriver *altDriver() const
     {
         return _altDriver;
     }
 
-    ports::IMotorDriver *focusDriver() const
+    oat::ports::IMotorDriver *focusDriver() const
     {
         return _focusDriver;
     }
@@ -156,7 +158,7 @@ class AxisBank
         return _decHoming;
     }
 
-    const core::AxisLimits &limits() const
+    const oat::core::AxisLimits &limits() const
     {
         return _limits;
     }
@@ -185,26 +187,26 @@ class AxisBank
     }
 
   private:
-    ports::IStepperAxis *_ra       = nullptr;
-    ports::IStepperAxis *_tracking = nullptr;
-    ports::IStepperAxis *_dec      = nullptr;
-    ports::IStepperAxis *_guide    = nullptr;
-    ports::IStepperAxis *_az       = nullptr;
-    ports::IStepperAxis *_alt      = nullptr;
-    ports::IStepperAxis *_focus    = nullptr;
+    oat::ports::IStepperAxis *_ra       = nullptr;
+    oat::ports::IStepperAxis *_tracking = nullptr;
+    oat::ports::IStepperAxis *_dec      = nullptr;
+    oat::ports::IStepperAxis *_guide    = nullptr;
+    oat::ports::IStepperAxis *_az       = nullptr;
+    oat::ports::IStepperAxis *_alt      = nullptr;
+    oat::ports::IStepperAxis *_focus    = nullptr;
 
-    ports::IMotorDriver *_raDriver    = nullptr;
-    ports::IMotorDriver *_decDriver   = nullptr;
-    ports::IMotorDriver *_azDriver    = nullptr;
-    ports::IMotorDriver *_altDriver   = nullptr;
-    ports::IMotorDriver *_focusDriver = nullptr;
+    oat::ports::IMotorDriver *_raDriver    = nullptr;
+    oat::ports::IMotorDriver *_decDriver   = nullptr;
+    oat::ports::IMotorDriver *_azDriver    = nullptr;
+    oat::ports::IMotorDriver *_altDriver   = nullptr;
+    oat::ports::IMotorDriver *_focusDriver = nullptr;
 
     EndSwitchMonitor *_raEndSwitch      = nullptr;
     EndSwitchMonitor *_decEndSwitch     = nullptr;
     HallSensorHoming *_raHoming  = nullptr;
     HallSensorHoming *_decHoming = nullptr;
 
-    core::AxisLimits _limits {};
+    oat::core::AxisLimits _limits {};
     // Set in the constructor: the AZ/ALT steps-per-rev come from the board's configuration, whose
     // expressions contain `PI` and only exist once Arduino.h is in scope, and a header cannot rely
     // on that.
@@ -213,3 +215,4 @@ class AxisBank
 };
 
 }  // namespace app
+}  // namespace oat

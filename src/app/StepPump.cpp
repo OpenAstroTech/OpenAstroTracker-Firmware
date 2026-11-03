@@ -5,10 +5,12 @@
 
 #if defined(ESP32) || !defined(NEW_STEPPER_LIB)
 
+namespace oat
+{
 namespace app
 {
 
-StepPump::StepPump(const core::MountState &state, const core::FocusController &focus, const AxisBank &axes)
+StepPump::StepPump(const oat::core::MountState &state, const oat::core::FocusController &focus, const AxisBank &axes)
     : _state(state), _focusController(focus), _axes(axes)
 {
 }
@@ -80,11 +82,11 @@ void StepPump::pump()
 
     // `FocusMode::Continuous` is kept from the original, which never selected it: a
     // continuous run targets a far position and therefore uses `run()`.
-    if (kHasFocusStepper && _focusController.mode() == core::FocusMode::ToTarget)
+    if (kHasFocusStepper && _focusController.mode() == oat::core::FocusMode::ToTarget)
     {
         _axes.focus()->run();
     }
-    else if (kHasFocusStepper && _focusController.mode() == core::FocusMode::Continuous)
+    else if (kHasFocusStepper && _focusController.mode() == oat::core::FocusMode::Continuous)
     {
         _axes.focus()->runSpeed();
     }
@@ -101,5 +103,6 @@ void StepPump::pump()
 }
 
 }  // namespace app
+}  // namespace oat
 
 #endif

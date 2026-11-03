@@ -4,22 +4,22 @@
 #include "../test_common/ports_fakes/FakeDisplay.hpp"
 #include "../test_common/ports_fakes/FakeOptionalAxes.hpp"
 
-using app::FocusMenu;
-using app::MenuKeyInput;
-using app::MenuKeyResult;
+using oat::app::FocusMenu;
+using oat::app::MenuKeyInput;
+using oat::app::MenuKeyResult;
 using fakes::FakeDisplay;
 using fakes::FakeOptionalAxes;
-using types::Button;
+using oat::types::Button;
 
 namespace
 {
 
-app::MenuKeyInput pressed(Button key)
+oat::app::MenuKeyInput pressed(Button key)
 {
     return MenuKeyInput {key, key};
 }
 
-app::MenuKeyInput held(Button key)
+oat::app::MenuKeyInput held(Button key)
 {
     return MenuKeyInput {Button::None, key};
 }
@@ -73,7 +73,7 @@ TEST(FocusMenuTest, HoldingUpRunsTheFocuserBackwards)
     menu.handleKey(held(Button::Up), axes);
 
     EXPECT_EQ(1, axes.continuousCalls);
-    EXPECT_EQ(types::FOCUS_BACKWARD, axes.lastDirection);
+    EXPECT_EQ(oat::types::FOCUS_BACKWARD, axes.lastDirection);
 }
 
 TEST(FocusMenuTest, HoldingDownRunsTheFocuserForwards)
@@ -85,7 +85,7 @@ TEST(FocusMenuTest, HoldingDownRunsTheFocuserForwards)
 
     menu.handleKey(held(Button::Down), axes);
 
-    EXPECT_EQ(types::FOCUS_FORWARD, axes.lastDirection);
+    EXPECT_EQ(oat::types::FOCUS_FORWARD, axes.lastDirection);
 }
 
 TEST(FocusMenuTest, ReleasingTheKeyStopsTheFocuser)

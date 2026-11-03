@@ -6,15 +6,15 @@
 #include "../test_common/ports_fakes/FakeDisplay.hpp"
 #include "../test_common/ports_fakes/FakeStatusSources.hpp"
 
-using app::InfoMenu;
-using app::InfoMenuEnvironment;
-using app::MenuKeyInput;
-using app::MenuKeyResult;
+using oat::app::InfoMenu;
+using oat::app::InfoMenuEnvironment;
+using oat::app::MenuKeyInput;
+using oat::app::MenuKeyResult;
 using fakes::FakeDisplay;
 using fakes::FakeMountConfiguration;
 using fakes::FakeMountReadModel;
 using fakes::FakeSiteTime;
-using types::Button;
+using oat::types::Button;
 
 namespace
 {
@@ -133,8 +133,8 @@ TEST(InfoMenuTest, TheLocationRowCarriesTheHemispheres)
 {
     InfoMenu menu;
     Sources sources;
-    sources.siteTime.siteLatitude  = types::Latitude(-33.9F);
-    sources.siteTime.siteLongitude = types::Longitude(151.2F);
+    sources.siteTime.siteLatitude  = oat::types::Latitude(-33.9F);
+    sources.siteTime.siteLongitude = oat::types::Longitude(151.2F);
     menu.enter();
     selectEntry(menu, 3);
 
@@ -209,8 +209,8 @@ TEST(InfoMenuTest, TheClockRowsReadTheSiteTime)
     InfoMenu menu;
     Sources sources;
     sources.siteTime.localDate            = {2024, 7, 9};
-    sources.siteTime.utcTime              = types::DayTime(20, 30, 15);
-    sources.siteTime.localTime            = types::DayTime(21, 30, 15);
+    sources.siteTime.utcTime              = oat::types::DayTime(20, 30, 15);
+    sources.siteTime.localTime            = oat::types::DayTime(21, 30, 15);
     sources.siteTime.utcOffset            = 1;
     const InfoMenuEnvironment environment = environmentWithGyro(20.0F);
     menu.enter();
@@ -229,8 +229,8 @@ TEST(InfoMenuTest, TheDerivedSkyRowsComeFromTheReadModel)
 {
     InfoMenu menu;
     Sources sources;
-    sources.read.lstTime                  = types::DayTime(11, 22, 33);
-    sources.read.haTime                   = types::DayTime(1, 2, 3);
+    sources.read.lstTime                  = oat::types::DayTime(11, 22, 33);
+    sources.read.haTime                   = oat::types::DayTime(1, 2, 3);
     const InfoMenuEnvironment environment = environmentWithGyro(20.0F);
     menu.enter();
     selectEntry(menu, 13);

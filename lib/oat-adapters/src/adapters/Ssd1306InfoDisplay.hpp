@@ -11,11 +11,16 @@ PUSH_NO_WARNINGS
 #include <Arduino.h>
 POP_NO_WARNINGS
 
+namespace oat
+{
 namespace hal
 {
 class IOledPanel;
 }
+}  // namespace oat
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -27,17 +32,17 @@ namespace adapters
 ///
 /// The boot console is part of this panel: the firmware prints its bring-up lines here, so the
 /// adapter keeps the 16-line ring and the six-line window.
-class Ssd1306InfoDisplay final : public ports::IInfoDisplay
+class Ssd1306InfoDisplay final : public oat::ports::IInfoDisplay
 {
   public:
-    static constexpr int kMaxConsoleLines     = adapters::ConsoleLog::kCapacity;
-    static constexpr int kConsoleVisibleLines = adapters::ConsoleLog::kVisible;
+    static constexpr int kMaxConsoleLines     = oat::adapters::ConsoleLog::kCapacity;
+    static constexpr int kConsoleVisibleLines = oat::adapters::ConsoleLog::kVisible;
 
-    Ssd1306InfoDisplay(hal::IOledPanel &panel, ports::IClock &clock);
+    Ssd1306InfoDisplay(oat::hal::IOledPanel &panel, oat::ports::IClock &clock);
 
     bool begin() override;
 
-    void render(const ports::InfoDisplayState &state) override;
+    void render(const oat::ports::InfoDisplayState &state) override;
 
     /// Switches between the boot console and the mount status frame.
     void setConsoleMode(bool active);
@@ -52,26 +57,26 @@ class Ssd1306InfoDisplay final : public ports::IInfoDisplay
     void renderConsole();
     void drawHeader();
     void drawConsole();
-    void drawIndicators(const ports::InfoDisplayState &state);
-    void drawTime(const char *label, const types::DayTime &time);
+    void drawIndicators(const oat::ports::InfoDisplayState &state);
+    void drawTime(const char *label, const oat::types::DayTime &time);
     void drawProgressBar(int percRA, int percDEC);
     void drawStepperState(const char *name, bool active, int xoff, int width, int textOffX = 0);
-    void drawStepperStates(const ports::InfoDisplayState &state);
-    void drawCommunicationStatus(const ports::InfoDisplayState &state);
+    void drawStepperStates(const oat::ports::InfoDisplayState &state);
+    void drawCommunicationStatus(const oat::ports::InfoDisplayState &state);
     void drawCoordinate(int x, int y, const char *coord);
-    void drawCoordinates(const ports::InfoDisplayState &state);
-    void drawMountPosition(const ports::InfoDisplayState &state);
-    void drawStatus(const ports::InfoDisplayState &state);
+    void drawCoordinates(const oat::ports::InfoDisplayState &state);
+    void drawMountPosition(const oat::ports::InfoDisplayState &state);
+    void drawStatus(const oat::ports::InfoDisplayState &state);
     int xRAPixel(float ra) const;
     int yDECPixel(float dec) const;
 
     /// The panel's own scale geometry. The DEC span is the one thing that differs per product:
     /// the mount and explorer firmware map the whole circle, the tracker half of it.
-    adapters::InfoDisplayScale scale() const;
+    oat::adapters::InfoDisplayScale scale() const;
 
-    hal::IOledPanel &_panel;
-    ports::IClock &_clock;
-    adapters::ConsoleLog _console;
+    oat::hal::IOledPanel &_panel;
+    oat::ports::IClock &_clock;
+    oat::adapters::ConsoleLog _console;
     bool _consoleMode;
     char _commLetter;
     long _lastNumCmds;
@@ -80,3 +85,4 @@ class Ssd1306InfoDisplay final : public ports::IInfoDisplay
 };
 
 }  // namespace adapters
+}  // namespace oat

@@ -6,7 +6,7 @@
 TEST(ArduinoClockTest, NowFollowsTheSystemClock)
 {
     fakes::FakeSystemClock systemClock;
-    adapters::ArduinoClock clock(systemClock);
+    oat::adapters::ArduinoClock clock(systemClock);
 
     systemClock.set(1234);
 
@@ -16,7 +16,7 @@ TEST(ArduinoClockTest, NowFollowsTheSystemClock)
 TEST(ArduinoClockTest, DelayBlocksTheUnderlyingClock)
 {
     fakes::FakeSystemClock systemClock;
-    adapters::ArduinoClock clock(systemClock);
+    oat::adapters::ArduinoClock clock(systemClock);
 
     clock.delay(250);
 
@@ -27,7 +27,7 @@ TEST(ArduinoClockTest, DelayBlocksTheUnderlyingClock)
 TEST(ArduinoClockTest, NowWrapsAsAnUnsignedCounter)
 {
     fakes::FakeSystemClock systemClock;
-    adapters::ArduinoClock clock(systemClock);
+    oat::adapters::ArduinoClock clock(systemClock);
     systemClock.set(0xFFFFFF00u);
 
     systemClock.advance(0x200u);

@@ -15,6 +15,8 @@ constexpr uint8_t kSpeedColumn  = 15;
 
 }  // namespace
 
+namespace oat
+{
 namespace app
 {
 
@@ -24,26 +26,26 @@ void FocusMenu::enter()
     _rateIndex = 3;
 }
 
-MenuKeyResult FocusMenu::handleKey(const MenuKeyInput &input, ports::IMountOptionalAxes &axes)
+MenuKeyResult FocusMenu::handleKey(const MenuKeyInput &input, oat::ports::IMountOptionalAxes &axes)
 {
     if (_state == State::Adjust)
     {
         // Holding UP/DOWN drives the focuser continuously; releasing it stops.
-        if (input.held == types::Button::Up)
+        if (input.held == oat::types::Button::Up)
         {
             if (!axes.isRunningFocus())
             {
-                axes.focusContinuousMove(types::FOCUS_BACKWARD);
+                axes.focusContinuousMove(oat::types::FOCUS_BACKWARD);
             }
         }
-        else if (input.held == types::Button::Down)
+        else if (input.held == oat::types::Button::Down)
         {
             if (!axes.isRunningFocus())
             {
-                axes.focusContinuousMove(types::FOCUS_FORWARD);
+                axes.focusContinuousMove(oat::types::FOCUS_FORWARD);
             }
         }
-        else if (input.held == types::Button::None)
+        else if (input.held == oat::types::Button::None)
         {
             if (axes.isRunningFocus())
             {
@@ -54,11 +56,11 @@ MenuKeyResult FocusMenu::handleKey(const MenuKeyInput &input, ports::IMountOptio
 
     switch (input.edge)
     {
-        case types::Button::Select:
+        case oat::types::Button::Select:
             _state = (_state == State::Adjust) ? State::Highlight : State::Adjust;
             return MenuKeyResult::WaitForRelease;
 
-        case types::Button::Right:
+        case oat::types::Button::Right:
             if (_state == State::Adjust)
             {
                 if (_rateIndex < kMaxRate)
@@ -70,7 +72,7 @@ MenuKeyResult FocusMenu::handleKey(const MenuKeyInput &input, ports::IMountOptio
             }
             return MenuKeyResult::NextScreen;
 
-        case types::Button::Left:
+        case oat::types::Button::Left:
             if (_state == State::Adjust)
             {
                 if (_rateIndex > 0)
@@ -87,7 +89,7 @@ MenuKeyResult FocusMenu::handleKey(const MenuKeyInput &input, ports::IMountOptio
     }
 }
 
-void FocusMenu::render(const ports::IMountOptionalAxes &axes, ports::IDisplay &display) const
+void FocusMenu::render(const oat::ports::IMountOptionalAxes &axes, oat::ports::IDisplay &display) const
 {
     char row[17];
     uint8_t i = 0;
@@ -117,3 +119,4 @@ void FocusMenu::render(const ports::IMountOptionalAxes &axes, ports::IDisplay &d
 }
 
 }  // namespace app
+}  // namespace oat

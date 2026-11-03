@@ -10,6 +10,8 @@
 #include "ports/IMountSiteTime.hpp"
 #include "ports/IScheduler.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -23,14 +25,14 @@ namespace app
 /// This is the seam that lets the screens outlive the executor: when the coordinator owns the
 /// controllers, it implements the same ports and `UiPorts` is built from it instead.
 struct UiPorts {
-    ports::IMountMotion *motion        = nullptr;
-    ports::IMountConfiguration *config = nullptr;
-    ports::IMountReadModel *read       = nullptr;
-    ports::IMountSettings *settings    = nullptr;
-    ports::IMountSiteTime *siteTime    = nullptr;
-    ports::IMountOptionalAxes *axes    = nullptr;
-    ports::IClock *clock               = nullptr;
-    ports::IScheduler *scheduler       = nullptr;
+    oat::ports::IMountMotion *motion        = nullptr;
+    oat::ports::IMountConfiguration *config = nullptr;
+    oat::ports::IMountReadModel *read       = nullptr;
+    oat::ports::IMountSettings *settings    = nullptr;
+    oat::ports::IMountSiteTime *siteTime    = nullptr;
+    oat::ports::IMountOptionalAxes *axes    = nullptr;
+    oat::ports::IClock *clock               = nullptr;
+    oat::ports::IScheduler *scheduler       = nullptr;
 
     /// Same contract as `app::MountExecutor::delay()`: keeps the step generator running for `ms` without
     /// touching `millis()` or `yield()` directly.
@@ -70,8 +72,9 @@ struct UiPorts {
 };
 
 }  // namespace app
+}  // namespace oat
 
 /// The one instance the firmware uses; defined in `BoardWiring.cpp` next to the object graph it
 /// points at. Global so the menu headers, which are included into one translation unit, can name
 /// it without a namespace qualifier at ~200 call sites.
-extern app::UiPorts ui;
+extern oat::app::UiPorts ui;

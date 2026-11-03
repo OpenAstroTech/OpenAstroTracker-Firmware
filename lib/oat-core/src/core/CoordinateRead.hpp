@@ -3,6 +3,8 @@
 #include "types/DayTime.hpp"
 #include "types/Declination.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -28,9 +30,10 @@ constexpr float kSiderealDegreesPerHour = 14.95904348958f;
 
 /// Current right ascension from the two axes. A mount whose DEC is below the pole is read on the
 /// other side of the sky, which is the 12-hour flip.
-types::DayTime currentRa(const PositionFacts &facts);
+oat::types::DayTime currentRa(const PositionFacts &facts);
 
 /// Current declination from the DEC axis.
-types::Declination currentDec(const PositionFacts &facts);
+oat::types::Declination currentDec(const PositionFacts &facts);
 
 }  // namespace core
+}  // namespace oat

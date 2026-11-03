@@ -84,6 +84,11 @@ objects constructed in the composition root, never as different code paths in th
     ask `MountCoordinator` for anything that changes another controller's behaviour. No handler
     blocks waiting for an action to finish.
 
+11. **One namespace for the firmware.** Every layer namespace sits inside `oat::` — `oat::core`,
+    `oat::ports`, `oat::adapters` (and `oat::adapters::meade`), `oat::hal`, `oat::app`, `oat::types`.
+    No layer namespace is declared at the global scope, so a name in the firmware can never collide
+    with a library's, and `oat::` says at a call site that the symbol is ours.
+
 ---
 
 ## 3. Layers
@@ -445,6 +450,7 @@ OpenAstroTracker-Firmware/
 | `core/` and `ports/` contain zero feature `#ifdef`s | `scripts/check_layering.py`, run by the `layering` CI job; also a compile error in `[env:native]`, which has no Arduino core |
 | `src/app/main.cpp` contains zero conditional directives: the entry point starts the app and runs it, and every board decision lives in `app/AppBootstrap.cpp` or a wiring module | `scripts/check_layering.py`, run by the `layering` CI job |
 | Guards outside `hal/`, the `app/` wiring modules and `Configuration*.hpp` may only select **which hardware a build uses and how it is configured** — the audit rule of PLAN.md §4.3 | Code review, backed by the census in PLAN.md §0 and by `scripts/check_layering.py` for the host-tested layers |
+| Every layer namespace sits inside `oat::`; no `namespace core`/`ports`/`adapters`/`hal`/`app`/`types`/`meade` is declared at the global scope | `scripts/check_layering.py` (namespace nesting rule), run by the `layering` CI job |
 | `types/` depends on nothing but the standard headers; it never includes `core/`, `ports/`, `hal/` or `adapters/` | `lib/oat-types/library.json` declares no dependency, and `scripts/check_layering.py` rejects a cross-layer include that is not declared |
 | `adapters/` never includes `core/`: the Meade driver and the presentation helpers reach the domain only through `ports/` and `types/` | `lib/oat-adapters/library.json` does not declare `oat-core`, and `scripts/check_layering.py` rejects an undeclared include |
 | From PLAN.md Phase 8.8: `src/app/ui/` obeys the same rules as `core/` (it is compiled by `[env:native]` and host-tested), so a menu screen may reach hardware only through a port | `scripts/check_layering.py` scans `src/app/ui` with the `core/` rule set |

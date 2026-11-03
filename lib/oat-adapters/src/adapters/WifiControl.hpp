@@ -25,7 +25,7 @@ class MeadeCommandAdapter;
 class WifiControl
 {
   public:
-    WifiControl(hal::IWifiStack &stack, void (*mountTick)());
+    WifiControl(oat::hal::IWifiStack &stack, void (*mountTick)());
     ~WifiControl();
     void setup();
     void loop();
@@ -40,18 +40,18 @@ class WifiControl
     void establishServers();
     String getIP();
 
-    hal::WifiStatus _status = hal::WifiStatus::Disconnected;
-    hal::IWifiStack &_stack;
+    oat::hal::WifiStatus _status = oat::hal::WifiStatus::Disconnected;
+    oat::hal::IWifiStack &_stack;
     void (*_mountTick)();
     MeadeCommandAdapter *_cmdProcessor;
 
-    hal::ITcpListener *_tcpServer = nullptr;
-    hal::IUdpSocket *_udp         = nullptr;
+    oat::hal::ITcpListener *_tcpServer = nullptr;
+    oat::hal::IUdpSocket *_udp         = nullptr;
 
     /// The accepted peer, if any. Owned: every accept yields a new connection.
-    hal::ITcpConnection *_client                     = nullptr;
-    adapters::TcpConnectionPort *_clientPort         = nullptr;
-    adapters::SerialTransport<128> *_clientTransport = nullptr;
+    oat::hal::ITcpConnection *_client                     = nullptr;
+    oat::adapters::TcpConnectionPort *_clientPort         = nullptr;
+    oat::adapters::SerialTransport<128> *_clientTransport = nullptr;
 
     unsigned long _infraStart = 0;
     unsigned long _infraWait  = 30000;  // 30 second timeout for

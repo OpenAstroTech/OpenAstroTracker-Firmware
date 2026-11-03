@@ -44,12 +44,12 @@ TEST(FakeGpioPinTest, RecordsConfigurationAndOutput)
 {
     fakes::FakeGpioPin pin;
 
-    pin.configure(hal::PinMode::Output);
-    pin.write(hal::PinLevel::High);
+    pin.configure(oat::hal::PinMode::Output);
+    pin.write(oat::hal::PinLevel::High);
 
     EXPECT_TRUE(pin.isConfigured());
-    EXPECT_EQ(hal::PinMode::Output, pin.mode());
-    EXPECT_EQ(hal::PinLevel::High, pin.level());
+    EXPECT_EQ(oat::hal::PinMode::Output, pin.mode());
+    EXPECT_EQ(oat::hal::PinLevel::High, pin.level());
     EXPECT_EQ(1u, pin.writeCount());
 }
 
@@ -57,8 +57,8 @@ TEST(FakeGpioPinTest, ReadsWhateverTheTestSets)
 {
     fakes::FakeGpioPin pin;
 
-    pin.setInputLevel(hal::PinLevel::High);
-    EXPECT_EQ(hal::PinLevel::High, pin.read());
+    pin.setInputLevel(oat::hal::PinLevel::High);
+    EXPECT_EQ(oat::hal::PinLevel::High, pin.read());
 
     pin.setAnalogValue(512);
     EXPECT_EQ(512u, pin.analogRead());

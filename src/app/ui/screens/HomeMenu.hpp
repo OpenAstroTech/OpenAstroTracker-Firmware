@@ -7,6 +7,8 @@
 #include "ports/IDisplay.hpp"
 #include "ports/IMountMotion.hpp"
 
+namespace oat
+{
 namespace app
 {
 
@@ -20,9 +22,9 @@ class HomeMenu
     /// Clears the choice, as entering the menu item always did.
     void enter();
 
-    MenuKeyResult handleKey(const MenuKeyInput &input, ports::IMountMotion &motion);
+    MenuKeyResult handleKey(const MenuKeyInput &input, oat::ports::IMountMotion &motion);
 
-    void render(const ports::IMountMotion &motion, ports::IDisplay &display) const;
+    void render(const oat::ports::IMountMotion &motion, oat::ports::IDisplay &display) const;
 
   private:
     /// A fresh screen starts on the first choice, as the legacy global did.
@@ -30,3 +32,4 @@ class HomeMenu
 };
 
 }  // namespace app
+}  // namespace oat

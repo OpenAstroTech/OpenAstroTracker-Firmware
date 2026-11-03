@@ -2,8 +2,8 @@
 
 #include "core/MountState.hpp"
 
-using core::MountState;
-using core::StatusBit;
+using oat::core::MountState;
+using oat::core::StatusBit;
 
 namespace
 {

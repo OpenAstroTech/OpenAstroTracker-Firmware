@@ -4,6 +4,8 @@
 
 #include "ports/IMotorDriver.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -12,7 +14,7 @@ namespace adapters
 /// A null object rather than a `#ifdef`: the composition root injects this when the
 /// configured `*_DRIVER_TYPE` has no registers to talk to (A4988, or a TMC2209 in
 /// standalone mode), so the domain calls the port unconditionally.
-class NullMotorDriver final : public ports::IMotorDriver
+class NullMotorDriver final : public oat::ports::IMotorDriver
 {
   public:
     void begin() override
@@ -137,3 +139,4 @@ class NullMotorDriver final : public ports::IMotorDriver
 };
 
 }  // namespace adapters
+}  // namespace oat

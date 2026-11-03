@@ -1,5 +1,7 @@
 #include "RelativeMove.hpp"
 
+namespace oat
+{
 namespace core
 {
 
@@ -35,3 +37,4 @@ RelativeMovePlan planRelativeMove(StepperAxis axis, long steps, bool tracking)
 }
 
 }  // namespace core
+}  // namespace oat

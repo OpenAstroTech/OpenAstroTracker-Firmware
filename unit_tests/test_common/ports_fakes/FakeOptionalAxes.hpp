@@ -9,7 +9,7 @@ namespace fakes
 ///
 /// `IMountOptionalAxes` extends `IMountMotion`, so the motion half is here too — no-ops unless a
 /// test cares, which keeps the fakes for the screens that use both small.
-class FakeOptionalAxes final : public ports::IMountOptionalAxes
+class FakeOptionalAxes final : public oat::ports::IMountOptionalAxes
 {
   public:
     // --- focuser ---
@@ -33,7 +33,7 @@ class FakeOptionalAxes final : public ports::IMountOptionalAxes
     {
         return speed;
     }
-    void focusContinuousMove(types::FocuserDirection direction) override
+    void focusContinuousMove(oat::types::FocuserDirection direction) override
     {
         lastDirection = direction;
         running       = true;
@@ -178,7 +178,7 @@ class FakeOptionalAxes final : public ports::IMountOptionalAxes
     void setHome(bool) override
     {
     }
-    void syncPosition(const types::DayTime &, const types::Declination &) override
+    void syncPosition(const oat::types::DayTime &, const oat::types::Declination &) override
     {
     }
     void setTrackingStepperPos(long) override
@@ -211,7 +211,7 @@ class FakeOptionalAxes final : public ports::IMountOptionalAxes
     int slewRate                          = 2;
     long homingOffset                     = 0;
     int backlash                          = 0;
-    types::FocuserDirection lastDirection = types::FOCUS_FORWARD;
+    oat::types::FocuserDirection lastDirection = oat::types::FOCUS_FORWARD;
 };
 
 }  // namespace fakes

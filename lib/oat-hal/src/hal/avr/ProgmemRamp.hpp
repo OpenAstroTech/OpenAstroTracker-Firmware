@@ -6,6 +6,8 @@
 
 #include "AccelerationRamp.h"
 
+namespace oat
+{
 namespace hal
 {
 namespace progmem_ramp
@@ -52,3 +54,4 @@ class ProgmemAccelerationRamp : public AccelerationRamp<STAIRS, T_FREQ, MAX_SPEE
     }
 };
 }  // namespace hal
+}  // namespace oat

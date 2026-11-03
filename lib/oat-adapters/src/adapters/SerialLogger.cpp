@@ -7,10 +7,12 @@
 #include "hal/WarningGuard.hpp"
 #include "ports/ILogger.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
-SerialLogger::SerialLogger(hal::ISerialPort &port, const hal::ISystemClock &clock, uint16_t levelMask)
+SerialLogger::SerialLogger(oat::hal::ISerialPort &port, const oat::hal::ISystemClock &clock, uint16_t levelMask)
     : _port(port), _clock(clock), _levelMask(levelMask), _lastLogTime(0)
 {
 }
@@ -20,7 +22,7 @@ bool SerialLogger::isEnabled(uint16_t levelFlags) const
     return (levelFlags & _levelMask) != 0;
 }
 
-void SerialLogger::log(uint16_t levelFlags, ports::LogFormat format, ...)
+void SerialLogger::log(uint16_t levelFlags, oat::ports::LogFormat format, ...)
 {
     if (!isEnabled(levelFlags))
     {
@@ -124,3 +126,4 @@ size_t SerialLogger::readLog(char *out, size_t capacity)
 }
 
 }  // namespace adapters
+}  // namespace oat

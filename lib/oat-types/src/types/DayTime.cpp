@@ -1,5 +1,7 @@
 #include "DayTime.hpp"
 
+namespace oat
+{
 namespace types
 {
 
@@ -269,3 +271,4 @@ const char *DayTime::formatString(char *targetBuffer, const char *format, long *
 }
 
 }  // namespace types
+}  // namespace oat

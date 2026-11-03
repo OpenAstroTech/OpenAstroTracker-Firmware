@@ -3,6 +3,8 @@
 #include "hal/IGpioPin.hpp"
 #include "ports/IEndSwitch.hpp"
 
+namespace oat
+{
 namespace adapters
 {
 
@@ -10,10 +12,10 @@ namespace adapters
 ///
 /// Polarity is normalised here: the caller says which level means "pressed", and `isTriggered()`
 /// answers the domain's question the same way whichever way the switch is wired.
-class GpioEndSwitch final : public ports::IEndSwitch
+class GpioEndSwitch final : public oat::ports::IEndSwitch
 {
   public:
-    GpioEndSwitch(hal::IGpioPin &pin, hal::PinLevel activeLevel) : _pin(pin), _activeLevel(activeLevel)
+    GpioEndSwitch(oat::hal::IGpioPin &pin, oat::hal::PinLevel activeLevel) : _pin(pin), _activeLevel(activeLevel)
     {
     }
 
@@ -23,8 +25,9 @@ class GpioEndSwitch final : public ports::IEndSwitch
     }
 
   private:
-    hal::IGpioPin &_pin;
-    hal::PinLevel _activeLevel;
+    oat::hal::IGpioPin &_pin;
+    oat::hal::PinLevel _activeLevel;
 };
 
 }  // namespace adapters
+}  // namespace oat

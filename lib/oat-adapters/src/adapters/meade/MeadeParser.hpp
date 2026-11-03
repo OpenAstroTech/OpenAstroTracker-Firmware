@@ -24,6 +24,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+namespace oat
+{
 namespace adapters
 {
 namespace meade
@@ -892,3 +894,4 @@ void dispatchMeadeCommand(MeadeResponse &r, const char *input, IMeadeHandlers &h
 
 }  // namespace meade
 }  // namespace adapters
+}  // namespace oat

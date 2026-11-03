@@ -6,18 +6,18 @@ namespace
 {
 
 /// Length of one item as it appears in the concatenated menu string, markers included.
-size_t segmentLength(const core::MenuEntry &entry)
+size_t segmentLength(const oat::core::MenuEntry &entry)
 {
     return 1 + strlen(entry.display) + 1;
 }
 
 /// The character at `index` in the concatenated menu string, markers included.
-char menuCharAt(const core::MenuModel &menu, size_t index)
+char menuCharAt(const oat::core::MenuModel &menu, size_t index)
 {
     size_t base = 0;
     for (uint8_t i = 0; i < menu.count(); i++)
     {
-        const core::MenuEntry *entry = menu.at(i);
+        const oat::core::MenuEntry *entry = menu.at(i);
         const size_t length          = segmentLength(*entry);
         if (index < base + length)
         {
@@ -40,6 +40,8 @@ char menuCharAt(const core::MenuModel &menu, size_t index)
 
 }  // namespace
 
+namespace oat
+{
 namespace core
 {
 
@@ -95,3 +97,4 @@ void composeMenuRow(char *out, size_t capacity, const MenuModel &menu, uint8_t c
 }
 
 }  // namespace core
+}  // namespace oat

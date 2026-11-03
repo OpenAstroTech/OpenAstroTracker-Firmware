@@ -2,7 +2,7 @@
 
 #include "hal/EepromLayout.hpp"
 
-namespace L = hal::eeprom;
+namespace L = oat::hal::eeprom;
 
 // The EEPROM layout is a persistent on-device format: these tests pin it so an
 // accidental reorder or renumbering is caught on the host instead of on a mount
