@@ -6,9 +6,9 @@
 #include "ports/ILogger.hpp"
 #include "EndSwitchMonitor.hpp"
 #include "HomingRunner.hpp"
-#include "../adapters/GpioEndSwitch.hpp"
-#include "../adapters/HallHomingSensor.hpp"
-#include "../hal/arduino/ArduinoGpioPin.hpp"
+#include "adapters/GpioEndSwitch.hpp"
+#include "adapters/HallHomingSensor.hpp"
+#include "hal/arduino/ArduinoGpioPin.hpp"
 
 namespace
 {

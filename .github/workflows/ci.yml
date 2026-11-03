@@ -9,7 +9,7 @@ on:
       - 'develop'
 
 jobs:
-  architecture:
+  layering:
     name: Layering rules
     runs-on: ubuntu-latest
     steps:
@@ -17,8 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Check core/ and ports/ stay hardware-free
-        run: python scripts/check_architecture.py -v
+      - name: Check the layer graph, the hardware-free layers and the entry point
+        run: python scripts/check_layering.py -v
 
   unit-tests:
     name: Unit Tests

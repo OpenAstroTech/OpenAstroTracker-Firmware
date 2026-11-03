@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../Configuration.hpp"
-#include "../Configuration_adv.hpp"
+#include "Configuration.hpp"
+#include "Configuration_adv.hpp"
 #include "core/MountConfig.hpp"
 
 namespace app

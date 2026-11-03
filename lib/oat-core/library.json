@@ -1,0 +1,15 @@
+{
+  "name": "oat-core",
+  "version": "1.0.0",
+  "description": "Pure domain: mount state, controllers and the menu model. Host-testable, no vendor headers.",
+  "license": "MIT",
+  "frameworks": "*",
+  "platforms": "*",
+  "dependencies": {
+    "oat-types": "*",
+    "oat-ports": "*"
+  },
+  "build": {
+    "srcDir": "src"
+  }
+}

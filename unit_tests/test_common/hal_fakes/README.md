@@ -1,6 +1,6 @@
 # hal_fakes/
 
-Hand-written fakes for the HAL interfaces in `src/hal/`. Test code only — nothing here
+Hand-written fakes for the HAL interfaces in `lib/oat-hal/src/hal/`. Test code only — nothing here
 is compiled into the firmware.
 
 | Fake | Implements | Test controls |

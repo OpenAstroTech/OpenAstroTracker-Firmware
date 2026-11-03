@@ -1,12 +1,12 @@
 #pragma once
 
-#include "../../Configuration.hpp"
+#include "Configuration.hpp"
 
 #if defined(ESP32) || !defined(NEW_STEPPER_LIB)
 
     #include "AxisBank.hpp"
-    #include "../core/FocusController.hpp"
-    #include "../core/MountState.hpp"
+    #include "core/FocusController.hpp"
+    #include "core/MountState.hpp"
 
 namespace app
 {

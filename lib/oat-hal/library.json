@@ -1,0 +1,14 @@
+{
+  "name": "oat-hal",
+  "version": "1.0.0",
+  "description": "Hardware abstraction and one backend per platform. The only library that may include vendor headers.",
+  "license": "MIT",
+  "frameworks": "*",
+  "platforms": "*",
+  "dependencies": {
+    "oat-types": "*"
+  },
+  "build": {
+    "srcDir": "src"
+  }
+}

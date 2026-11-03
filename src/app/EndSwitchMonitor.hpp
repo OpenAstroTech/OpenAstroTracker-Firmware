@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Configuration.hpp"
+#include "Configuration.hpp"
 #include "ports/PortVocabulary.hpp"
 #include "UiPorts.hpp"
 #include "core/EndSwitchState.hpp"

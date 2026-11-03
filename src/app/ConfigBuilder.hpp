@@ -7,8 +7,8 @@ PUSH_NO_WARNINGS
 #include <Arduino.h>
 POP_NO_WARNINGS
 
-#include "../../Configuration.hpp"
-#include "../../Configuration_adv.hpp"
+#include "Configuration.hpp"
+#include "Configuration_adv.hpp"
 
 #include "core/AxisMechanicsConfig.hpp"
 #include "core/CommsConfig.hpp"

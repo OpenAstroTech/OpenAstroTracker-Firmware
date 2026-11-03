@@ -4,18 +4,18 @@ PUSH_NO_WARNINGS
 #include <Arduino.h>
 POP_NO_WARNINGS
 
-#include "../../Configuration.hpp"
+#include "Configuration.hpp"
 #include "ports/PortVocabulary.hpp"
-#include "../core/MountConfig.hpp"
-#include "../core/MountCoordinator.hpp"
-#include "../core/MountRuntimeSettings.hpp"
-#include "../core/SiteTime.hpp"
-#include "../types/DayTime.hpp"
-#include "../types/Declination.hpp"
-#include "../ports/IClock.hpp"
-#include "../ports/ILogger.hpp"
-#include "../ports/IMountReadModel.hpp"
-#include "../ports/IInfoDisplay.hpp"
+#include "core/MountConfig.hpp"
+#include "core/MountCoordinator.hpp"
+#include "core/MountRuntimeSettings.hpp"
+#include "core/SiteTime.hpp"
+#include "types/DayTime.hpp"
+#include "types/Declination.hpp"
+#include "ports/IClock.hpp"
+#include "ports/ILogger.hpp"
+#include "ports/IMountReadModel.hpp"
+#include "ports/IInfoDisplay.hpp"
 #include "AxisBank.hpp"
 
 namespace app

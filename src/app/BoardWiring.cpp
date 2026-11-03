@@ -4,7 +4,7 @@
 // Definition order is construction order, so the infrastructure is declared before the mount
 // that depends on it.
 
-#include "../../Configuration.hpp"
+#include "Configuration.hpp"
 #include "BoardWiring.hpp"
 #include "app/ui/MenuIds.hpp"
 

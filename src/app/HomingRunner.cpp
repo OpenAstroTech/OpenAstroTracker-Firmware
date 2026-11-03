@@ -1,10 +1,10 @@
 #include "types/MathUtil.hpp"
 #include "HomingRunner.hpp"
 
-#include "../Configuration.hpp"
+#include "Configuration.hpp"
 #include "ports/ILogger.hpp"
-#include "../core/MountState.hpp"
-#include "../hal/CriticalSection.hpp"
+#include "core/MountState.hpp"
+#include "hal/CriticalSection.hpp"
 #include "../libs/MappedDict/MappedDict.hpp"
 
 namespace app

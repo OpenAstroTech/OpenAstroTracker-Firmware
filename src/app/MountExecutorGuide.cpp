@@ -2,7 +2,7 @@
 
 #include "ConfigBuilder.hpp"
 #include "ports/ILogger.hpp"
-#include "../core/SiderealClock.hpp"
+#include "core/SiderealClock.hpp"
 
 /// Sidereal degrees per hour, for the guide-pulse rate. File-local: the pulse and drift arithmetic
 /// are its only readers.

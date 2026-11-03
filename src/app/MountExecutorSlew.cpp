@@ -2,11 +2,11 @@
 
 #include "ConfigBuilder.hpp"
 #include "ports/ILogger.hpp"
-#include "../core/DecLimitClamp.hpp"
-#include "../core/ManualSlew.hpp"
-#include "../core/RelativeMove.hpp"
-#include "../core/SlewStart.hpp"
-#include "../core/SyncAdjustment.hpp"
+#include "core/DecLimitClamp.hpp"
+#include "core/ManualSlew.hpp"
+#include "core/RelativeMove.hpp"
+#include "core/SlewStart.hpp"
+#include "core/SyncAdjustment.hpp"
 
 namespace app
 {

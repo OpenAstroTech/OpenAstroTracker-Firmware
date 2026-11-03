@@ -1,10 +1,10 @@
 #pragma once
 
-#include "../../Configuration.hpp"
+#include "Configuration.hpp"
 #include "ports/PortVocabulary.hpp"
-#include "../core/AxisLimits.hpp"
-#include "../ports/IMotorDriver.hpp"
-#include "../ports/IStepperAxis.hpp"
+#include "core/AxisLimits.hpp"
+#include "ports/IMotorDriver.hpp"
+#include "ports/IStepperAxis.hpp"
 #include "BoardPresence.hpp"
 
 class EndSwitchMonitor;

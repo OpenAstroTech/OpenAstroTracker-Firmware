@@ -1,0 +1,11 @@
+{
+  "name": "oat-types",
+  "version": "1.0.0",
+  "description": "Dependency-free value vocabulary shared by every layer of the firmware.",
+  "license": "MIT",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "srcDir": "src"
+  }
+}

@@ -2,7 +2,7 @@
 # Run pio test and auto-generate coverage report.
 # Usage: ./scripts/test-coverage.sh [-e <env>] [extra pio test args...]
 #
-# The report is informational; the gate is not. `src/core/` carries a
+# The report is informational; the gate is not. `lib/oat-core/src/core/` carries a
 # --fail-under-line threshold (CORE_COVERAGE_MIN below) because it is the layer
 # the refactor exists to make testable: a change that adds untested domain
 # decisions should fail CI, not quietly lower a number nobody reads. The
@@ -46,7 +46,7 @@ if [ $TEST_EXIT -ne 0 ]; then
     exit $TEST_EXIT
 fi
 
-# The gate for `src/core/`, in percent of lines. The Phase 6 ratchet: 85 % was the plan's target
+# The gate for `lib/oat-core/src/core/`, in percent of lines. The Phase 6 ratchet: 85 % was the plan's target
 # and core/ sits well above it, so this keeps the target while leaving room for a thin new file.
 CORE_COVERAGE_MIN=85
 
@@ -86,7 +86,7 @@ echo "Checking the core/ coverage gate (CORE_COVERAGE_MIN=$CORE_COVERAGE_MIN)...
 if gcovr \
     --root . \
     --gcov-executable "$GCOV_TOOL" \
-    --filter 'src/core/' \
+    --filter 'lib/oat-core/src/core/' \
     --exclude '.pio/*' \
     --exclude 'unit_tests/*' \
     --gcov-ignore-errors=no_working_dir_found \

@@ -90,12 +90,12 @@ objects constructed in the composition root, never as different code paths in th
 
 | Layer | Directory | May depend on | Contains | Test strategy |
 |-------|-----------|---------------|----------|---------------|
-| **Types** | `src/types/` | nothing but the standard headers | Dependency-free value vocabulary shared by every layer: `DayTime`, `RightAscension`, `Declination`, `Latitude`, `Longitude`, `MathUtil` (`clamp`, `adjustWrap`, `adjustClamp`, `arraySize`), `Button`, `FocuserDirection`, `MountEvent` (with `MountEventType`) | Host unit tests, no fakes needed. |
-| **Core** | `src/core/` | `src/types/` + `src/ports/` | Controllers (`SlewController`, `TrackingController`, `GuidingController`, `HomingController`, `ParkingController`, `FocusController`, `AzAltController`), algorithms (`SiderealClock`, `CoordinateMath`, `CalendarMath`, `CoordinateFormatter`, `RaTrackingLimit`, `SlewProgressReport`), `SiteTimeService` (the site/time write protocol over `core::SiteTime`), `MountState`, `MountCoordinator`, `EventBus`, `MountConfig` | Host unit tests with faked ports in the `native` PIO env. No hardware, no Arduino. |
-| **Ports** | `src/ports/` | the dependency-free vocabulary in `src/types/`, nothing else | `IClock`, `IScheduler`, `ILogger` (+ `LogFormat`), `IPersistentStore`, `IMountSettings`, `IStepperAxis` (+ `AxisSnapshot`), `IMotorDriver`, `IHomingSensor`, `IEndSwitch`, `IDisplay`, `IInfoDisplay` (+ `InfoDisplayState`), `ITransport`, `IGps`, `IGyro`, `IMountMotion`, `IMountConfiguration`, `IMountOptionalAxes`, `IMountReadModel`, `IMountSiteTime`, `IMountEvents`, `IEventSink`, plus the port vocabulary (`PortVocabulary.hpp`) | Interfaces only — nothing to test. |
-| **Adapters** | `src/adapters/` | `src/types/` + `src/ports/` + `src/hal/` | `ArduinoClock`, `ArduinoScheduler`, `SerialLogger`, `NullLogger`, `EepromPersistentStore`, `MountSettingsStore`, `StepperAxis`, `Tmc2209Driver`, `NullMotorDriver`, `SerialTransport` (both transports — the Wi-Fi path is `SerialTransport<128>`), `TinyGpsAdapter`, `MeadeCommandAdapter`, `InfoDisplayPanel`, the Meade protocol driver (`adapters/meade/`: `MeadeParser`, `MountStatusReport`, `PendingReplies`, `CommandAssembler`), the presentation/input helpers (`InfoDisplayLayout`, `ConsoleLog`, `ButtonDebounce`), the type overlays (`DayTime`, `Declination`, `Latitude`, `Longitude`) | Integration tests against a faked HAL (`test_adapters`). The Arduino-dependent adapters (`MeadeCommandAdapter`, `SerialLogger`, `TinyGpsAdapter`, `Tmc2209Driver`, `InfoDisplayPanel`, the clock/scheduler) are compile-verified by the board builds instead, and `[env:native]` excludes them so the coverage number stays honest. |
-| **HAL** | `src/hal/` | hardware libraries | Interfaces (`IGpioPin`, `ISerialPort`, `ISpiBus`, `II2cBus`, `IEeprom`, `IStepperMotor` (motion engine), `ITmcDriver`, `IOledPanel`, `ICharLcd`, `IButtonMatrix`, `ITimerService`, `ISystemClock`, `IWifiStack`), `InterruptCallback` (the ISR-to-function trampoline), `EepromLayout.hpp`, `InMemoryEeprom`, `WarningGuard.hpp`, plus per-platform backends (`arduino/`, `avr/`, `esp32/`, `rp2040/`). AVR wraps its vendored timer-ISR engines behind `InterruptStepperMotor`, exactly as the other platforms wrap their engine libraries. | Not host-tested; verified on hardware. |
-| **App** | `src/app/` | all layers | Composition root: reads `Configuration*.hpp` into `MountConfig`, selects HAL backends, constructs adapters and controllers, owns the entry point | On-device smoke tests. |
+| **Types** | `lib/oat-types/src/types/` | nothing but the standard headers | Dependency-free value vocabulary shared by every layer: `DayTime`, `RightAscension`, `Declination`, `Latitude`, `Longitude`, `MathUtil` (`clamp`, `adjustWrap`, `adjustClamp`, `arraySize`), `Button`, `FocuserDirection`, `MountEvent` (with `MountEventType`) | Host unit tests, no fakes needed. |
+| **Core** | `lib/oat-core/src/core/` | `oat-types` + `oat-ports` | Controllers (`SlewController`, `TrackingController`, `GuidingController`, `HomingController`, `ParkingController`, `FocusController`, `AzAltController`), algorithms (`SiderealClock`, `CoordinateMath`, `CalendarMath`, `CoordinateFormatter`, `RaTrackingLimit`, `SlewProgressReport`), `SiteTimeService` (the site/time write protocol over `core::SiteTime`), `MountState`, `MountCoordinator`, `EventBus`, `MountConfig` | Host unit tests with faked ports in the `native` PIO env. No hardware, no Arduino. |
+| **Ports** | `lib/oat-ports/src/ports/` | the dependency-free vocabulary in `oat-types`, nothing else | `IClock`, `IScheduler`, `ILogger` (+ `LogFormat`), `IPersistentStore`, `IMountSettings`, `IStepperAxis` (+ `AxisSnapshot`), `IMotorDriver`, `IHomingSensor`, `IEndSwitch`, `IDisplay`, `IInfoDisplay` (+ `InfoDisplayState`), `ITransport`, `IGps`, `IGyro`, `IMountMotion`, `IMountConfiguration`, `IMountOptionalAxes`, `IMountReadModel`, `IMountSiteTime`, `IMountEvents`, `IEventSink`, plus the port vocabulary (`PortVocabulary.hpp`) | Interfaces only — nothing to test. |
+| **Adapters** | `lib/oat-adapters/src/adapters/` | `oat-types` + `oat-ports` + `oat-hal` | `ArduinoClock`, `ArduinoScheduler`, `SerialLogger`, `NullLogger`, `EepromPersistentStore`, `MountSettingsStore`, `StepperAxis`, `Tmc2209Driver`, `NullMotorDriver`, `SerialTransport` (both transports — the Wi-Fi path is `SerialTransport<128>`), `TinyGpsAdapter`, `MeadeCommandAdapter`, `InfoDisplayPanel`, the Meade protocol driver (`adapters/meade/`: `MeadeParser`, `MountStatusReport`, `PendingReplies`, `CommandAssembler`), the presentation/input helpers (`InfoDisplayLayout`, `ConsoleLog`, `ButtonDebounce`), the type overlays (`DayTime`, `Declination`, `Latitude`, `Longitude`) | Integration tests against a faked HAL (`test_adapters`). The Arduino-dependent adapters (`MeadeCommandAdapter`, `SerialLogger`, `TinyGpsAdapter`, `Tmc2209Driver`, `InfoDisplayPanel`, the clock/scheduler) are compile-verified by the board builds instead, and `[env:native]` excludes them so the coverage number stays honest. |
+| **HAL** | `lib/oat-hal/src/hal/` | `oat-types` + hardware libraries | Interfaces (`IGpioPin`, `ISerialPort`, `ISpiBus`, `II2cBus`, `IEeprom`, `IStepperMotor` (motion engine), `ITmcDriver`, `IOledPanel`, `ICharLcd`, `IButtonMatrix`, `ITimerService`, `ISystemClock`, `IWifiStack`), `InterruptCallback` (the ISR-to-function trampoline), `EepromLayout.hpp`, `InMemoryEeprom`, `WarningGuard.hpp`, plus per-platform backends (`arduino/`, `avr/`, `esp32/`, `rp2040/`). AVR wraps its vendored timer-ISR engines behind `InterruptStepperMotor`, exactly as the other platforms wrap their engine libraries. | Not host-tested; verified on hardware. |
+| **App** | `src/app/` | all the layer libraries | Composition root: reads `Configuration*.hpp` into `MountConfig`, selects HAL backends, constructs adapters and controllers, owns the entry point | On-device smoke tests. |
 
 ### Dependency direction
 
@@ -131,6 +131,36 @@ or DEC.
 name its value types without any cycle. A port names a type from `types/` when that type *is* the
 vocabulary (`IMountSettings` returns a `types::DayTime`, a `types::Latitude`, a `types::Longitude`).
 Those headers are pure data with no behaviour that could call back into the domain.
+
+### The graph is a build artefact
+
+Each layer is a local PlatformIO library under `lib/`, and its `library.json` declares the layers it
+may use, so the direction above is stated to the build system rather than kept in prose:
+
+| Library | Declares |
+|---------|----------|
+| `oat-types` | — |
+| `oat-ports` | `oat-types` |
+| `oat-core` | `oat-types`, `oat-ports` |
+| `oat-hal` | `oat-types` |
+| `oat-adapters` | `oat-types`, `oat-ports`, `oat-hal` |
+| `src/` (app) | all of them, plus `boards/` |
+
+The historical rules fall straight out of that graph: `oat-adapters` does not declare `oat-core`
+("adapters never include core"), `oat-hal` does not declare `oat-ports` ("hal never includes
+ports"), and `oat-ports` does not declare `oat-core` ("ports never includes core").
+
+PlatformIO's Library Dependency Finder resolves the graph for the build, but it resolves an include
+by *searching* the library include paths, so a cross-layer include the manifest does not declare
+would still compile. `scripts/check_layering.py` closes that gap by comparing every cross-layer
+`#include` with the including library's declared `dependencies`; the `layering` CI job runs it.
+
+`[env:native]` compiles the inner layers with **no Arduino core in the include path**, so a vendor
+header reaching `core/`, `ports/` or the framework-free part of `adapters/` is a compile error
+rather than a lint finding. Platform-specific backends (`hal/avr/`, `hal/esp32/`, `hal/rp2040/`) stay
+headers-on-demand from every board and are compiled only by their own platform:
+`scripts/platform_backends.py` skips the other platforms' sources, which `build_src_filter` cannot
+do for a library's sources.
 
 ### What still sits outside this layering
 
@@ -170,8 +200,166 @@ OpenAstroTracker-Firmware/
 │   ├── RP2040_JACKW01/
 │   └── RP2040_SKR_PICO/
 │
-├── src/
+├── lib/                                   # ONE LOCAL PIO LIBRARY PER LAYER (section 5)
+│   ├── oat-types/
+│   │   ├── library.json                   # no layer dependencies
+│   │   └── src/types/                     # DEPENDENCY-FREE VOCABULARY (std headers only)
+│   │       ├── DayTime.cpp/.hpp
+│   │       ├── Declination.cpp/.hpp
+│   │       ├── Latitude.cpp/.hpp
+│   │       ├── Longitude.cpp/.hpp
+│   │       ├── RightAscension.cpp/.hpp
+│   │       ├── MathUtil.hpp                 # clamp / adjustWrap / adjustClamp / arraySize
+│   │       ├── Button.hpp                   # the panel/keypad key enum
+│   │       ├── FocuserDirection.hpp         # focus direction enum
+│   │       └── MountEvent.hpp               # MountEventType + MountEvent
 │   │
+│   ├── oat-ports/
+│   │   ├── library.json                   # declares: oat-types
+│   │   └── src/ports/                     # DOMAIN INTERFACES
+│   │       ├── IClock.hpp
+│   │       ├── IScheduler.hpp
+│   │       ├── ILogger.hpp
+│   │       ├── LogFormat.hpp                # opaque, PROGMEM-safe log format handle
+│   │       ├── IPersistentStore.hpp
+│   │       ├── IMountSettings.hpp           # typed view of the persisted settings
+│   │       ├── IStepperAxis.hpp             # + AxisSnapshot, threading contract
+│   │       ├── IMotorDriver.hpp
+│   │       ├── IHomingSensor.hpp
+│   │       ├── IEndSwitch.hpp
+│   │       ├── IDisplay.hpp
+│   │       ├── IButtons.hpp                 # debounced keys (PLAN.md 8.3)
+│   │       ├── IInfoDisplay.hpp             # + InfoDisplayState
+│   │       ├── ITransport.hpp               # + writeResponse (egress for deferred replies)
+│   │       ├── IGps.hpp                     # + GpsFix
+│   │       ├── IGyro.hpp                    # + GyroAngles
+│   │       ├── IMountMotion.hpp             # what the command layer may ask the mount to do
+│   │       ├── IMountConfiguration.hpp      # + IMountMotion: the adjustable settings
+│   │       ├── IMountOptionalAxes.hpp       # focuser, AZ/ALT — no-ops when absent
+│   │       ├── IMountReadModel.hpp          # coordinates, derived HA/LST, status strings
+│   │       ├── IMountSiteTime.hpp           # latitude, longitude, clock (types:: types)
+│   │       ├── IMountEvents.hpp             # subscribe/unsubscribe (deferred replies)
+│   │       ├── IEventSink.hpp               # onMountEvent(const types::MountEvent &)
+│   │       └── PortVocabulary.hpp           # direction bits, format selectors, StepperAxis, LocalDate
+│   │
+│   ├── oat-core/
+│   │   ├── library.json                   # declares: oat-types, oat-ports
+│   │   └── src/core/                      # PURE DOMAIN — no Arduino
+│   │       ├── menu/                        # MenuModel + MenuLine: items, navigation, selector row (PLAN.md 8.1)
+│   │       ├── EndSwitchState.cpp/.hpp      # end-switch limit state machine (PLAN.md 8.6)
+│   │       ├── SiderealClock.cpp/.hpp       # LST and hour-angle math
+│   │       ├── CoordinateMath.cpp/.hpp      # RA/DEC -> stepper positions (+ geometry prep)
+│   │       ├── CalendarMath.cpp/.hpp        # date arithmetic, local -> UTC date
+│   │       ├── CoordinateFormatter.cpp/.hpp # RA/DEC text formatting
+│   │       ├── CoordinateRead.cpp/.hpp      # stepper positions -> RA/DEC
+│   │       ├── ActivityState.cpp/.hpp        # status bits -> Parked/Slewing/… classification
+│   │       ├── SyncAdjustment.cpp/.hpp       # zero-point correction a sync applies
+│   │       ├── FirmwareVersion.cpp/.hpp      # VERSION -> EEPROM migration number
+│   │       ├── PersistentConfig.cpp/.hpp     # store load + version migration + DEC limits
+│   │       ├── CoordinateText.cpp/.hpp       # RA/DEC format table + menu cursor
+│   │       ├── SlewStart.cpp/.hpp            # what starting a slew must do first
+│   │       ├── ManualSlew.cpp/.hpp           # direction bits -> axis targets
+│   │       ├── RelativeMove.cpp/.hpp         # per-axis preconditions of a nudge
+│   │       ├── DecLimitClamp.cpp/.hpp        # DEC travel-limit policy ("0" = no limit)
+│   │       ├── MountRuntimeSettings.hpp      # live EEPROM-backed motion settings
+│   │       ├── SiteTime.cpp/.hpp             # latitude/longitude/LST + RA zero point + clock
+│   │       ├── SiteTimeService.cpp/.hpp      # IMountSiteTime write protocol over SiteTime
+│   │       ├── TrackingController.hpp/.cpp  # sidereal rate, tracker-stop compensation
+│   │       ├── SlewController.hpp/.cpp      # slew state machine
+│   │       ├── GuidingController.hpp/.cpp   # guide-pulse math and timing
+│   │       ├── HomingController.hpp/.cpp    # hall-sensor / end-switch state machine
+│   │       ├── ParkingController.hpp/.cpp   # park position and transitions
+│   │       ├── FocusController.hpp/.cpp     # optional focus axis
+│   │       ├── AzAltController.hpp/.cpp     # optional AZ/ALT axes
+│   │       ├── MountState.hpp/.cpp          # typed mount-status enum API
+│   │       ├── MountCoordinator.hpp/.cpp    # admission, axis grants, tick order, completion
+│   │       ├── EventBus.hpp/.cpp            # PositionChanged, SlewStarted, Parked, ...
+│   │       └── MountConfig.hpp              # runtime configuration struct
+│   │
+│   ├── oat-hal/
+│   │   ├── library.json                   # declares: oat-types
+│   │   └── src/hal/                       # HARDWARE CAPABILITIES
+│   │       ├── IGpioPin.hpp
+│   │       ├── ISerialPort.hpp
+│   │       ├── ISpiBus.hpp
+│   │       ├── II2cBus.hpp
+│   │       ├── IEeprom.hpp
+│   │       ├── IStepperMotor.hpp
+│   │       ├── ITmcDriver.hpp
+│   │       ├── IOledPanel.hpp
+│   │       ├── ICharLcd.hpp
+│   │       ├── IButtonMatrix.hpp
+│   │       ├── ITimerService.hpp
+│   │       ├── ISystemClock.hpp
+│   │       ├── IWifiStack.hpp               # + ITcpListener/ITcpConnection/IUdpSocket
+│   │       ├── EepromLayout.hpp             # storage layout constants
+│   │       ├── InMemoryEeprom.hpp           # RAM-backed IEeprom (USE_DUMMY_EEPROM builds)
+│   │       ├── WarningGuard.hpp             # PUSH/POP_NO_WARNINGS fallbacks for backends
+│   │       ├── CriticalSection.hpp          # ISR-vs-main-loop mutual exclusion (saves/restores SREG)
+│   │       ├── StepperMotorFactory.*        # axis role -> engine for the current platform
+│   │       ├── arduino/                     # generic Arduino backends:
+│   │       │   ├── ArduinoSystemClock.*     #   ISystemClock
+│   │       │   ├── ArduinoGpioPin.*         #   IGpioPin
+│   │       │   ├── ArduinoSerialPort.*      #   ISerialPort over any Stream
+│   │       │   ├── ArduinoEeprom.*          #   IEeprom
+│   │       │   ├── AccelStepperMotor.*      #   IStepperMotor (ESP32 + RP2040)
+│   │       │   ├── CharLcd.*                #   ICharLcd over LiquidCrystal            (PLAN.md 8.2)
+│   │       │   ├── I2cCharLcd.*             #   ICharLcd over LiquidTWI2 (MCP23008/17) (PLAN.md 8.2)
+│   │       │   ├── U8x8CharLcd.*            #   ICharLcd over the 128x32 U8x8 menu panel (PLAN.md 8.2)
+│   │       │   ├── AnalogKeyPad.*           #   IButtonMatrix over a resistive ladder  (PLAN.md 8.3)
+│   │       │   ├── I2cExpanderButtons.*     #   IButtonMatrix over the MCP expander     (PLAN.md 8.3)
+│   │       │   ├── Ssd1306Panel.*           #   IOledPanel over SSD1306Wire (128x64)   (PLAN.md 8.4)
+│   │       │   └── OledFonts.hpp            #   the OLEDDisplay font tables            (PLAN.md 8.4)
+│   │       ├── avr/                         # AVR timer-ISR engines and vectors:
+│   │       │   ├── InterruptAccelStepper.h  #   vendored ISR-driven engine
+│   │       │   ├── InterruptStepperMotor.hpp#   IStepperMotor over an ISR engine
+│   │       │   ├── InterruptStepperFactory.hpp #  one factory per axis role
+│   │       │   ├── StepperConfiguration.hpp #   engine types and slew/trk rates
+│   │       │   └── TimerIsrVectors.cpp      #   TIMER1/3/4/5 ISR vectors
+│   │       ├── esp32/                       # Esp32TimerService, Esp32WifiStack, JoystickButtons (PLAN.md 8.3)
+│   │       └── rp2040/                      # Rp2040TimerService
+│   │
+│   └── oat-adapters/
+│       ├── library.json                   # declares: oat-types, oat-ports, oat-hal
+│       └── src/adapters/                  # PORT -> HAL GLUE
+│           ├── ArduinoClock.hpp/.cpp        # IClock            <- ISystemClock          (done)
+│           ├── ArduinoScheduler.hpp/.cpp    # IScheduler        <- Arduino yield()       (done)
+│           ├── SerialLogger.hpp/.cpp        # ILogger           <- ISerialPort + clock   (done)
+│           ├── NullLogger.hpp               # ILogger           null object for DEBUG_NONE builds (done)
+│           ├── EepromPersistentStore.*      # IPersistentStore  <- IEeprom               (done)
+│           ├── MountSettingsStore.hpp       # IMountSettings    -> EepromSettingsFormat (done)
+│           ├── EepromSettingsFormat.hpp/.cpp# the persisted byte format over IPersistentStore (PLAN.md 8.5)
+│           ├── StepperAxis.hpp/.cpp         # IStepperAxis      <- IStepperMotor         (done)
+│           ├── Tmc2209Driver.hpp/.cpp       # IMotorDriver      <- TMCStepper            (done)
+│           ├── NullMotorDriver.hpp          # IMotorDriver      null object for non-TMC builds (done)
+│           ├── TinyGpsAdapter.hpp/.cpp      # IGps              <- TinyGPS++ + Stream    (done)
+│           ├── GpsSidereal.hpp/.cpp         # LST from a GPS fix, over IGps  (PLAN.md 8.7)
+│           ├── SerialTransport.hpp          # ITransport        <- ISerialPort (serial + Wi-Fi) (done)
+│           ├── MeadeCommandAdapter.hpp/.cpp # IMeadeHandlers    <- the six mount ports (done)
+│           ├── meade/                        # the LX200 protocol driver (driving adapter)
+│           │   ├── MeadeParser.cpp/.hpp
+│           │   ├── MeadeParserHelpers.cpp/.hpp
+│           │   ├── CommandAssembler.hpp      # byte stream -> whole commands
+│           │   ├── PendingReplies.hpp        # deferred replies owed to a host
+│           │   ├── MountStatusReport.cpp/.hpp# the `:D#` status line
+│           │   └── MeadeParser{Get,Set,Quit,Distance,Init,SyncControl,
+│           │       Home,SlewRate,Gps,Focus,Movement,Extra}.cpp
+│           ├── InfoDisplayLayout.cpp/.hpp   # RA/DEC -> panel pixels, markers, progress bar
+│           ├── ConsoleLog.cpp/.hpp          # the boot console's fixed-capacity line ring
+│           ├── ButtonDebounce.hpp/.cpp      # raw key + time -> committed key
+│           ├── DayTimeText.cpp/.hpp         # the `%s` renderings for debug logs (no subclassing)
+│           ├── WifiControl.hpp/.cpp          # Meade over TCP + SkyFi UDP discovery (done)
+│           ├── TcpConnectionPort.hpp/.cpp    # ISerialPort over ITcpConnection (done)
+│           ├── InfoDisplayPanel.hpp/.cpp    # IEventSink + refresh policy -> IInfoDisplay (PLAN.md 8.4)
+│           ├── HallHomingSensor.hpp/.cpp    # IHomingSensor     <- IGpioPin              (done)
+│           ├── GpioEndSwitch.hpp/.cpp       # IEndSwitch        <- IGpioPin              (done)
+│           ├── LcdMenuDisplay.hpp/.cpp      # IDisplay          <- ICharLcd (all 3 menu panels) (PLAN.md 8.2)
+│           ├── NullDisplay.hpp              # IDisplay          null object (DISPLAY_TYPE_NONE) (PLAN.md 8.2)
+│           ├── DebouncedButtons.hpp/.cpp    # IButtons          <- IButtonMatrix + adapters::ButtonDebounce (PLAN.md 8.3)
+│           └── Ssd1306InfoDisplay.hpp/.cpp  # IInfoDisplay      <- IOledPanel (128x64)   (PLAN.md 8.4)
+│
+│
+├── src/                                   # entry point, app wiring, build glue (section 5)
 │   ├── app/                             # COMPOSITION ROOT
 │   │   ├── main.cpp                     # entry point replacing the .ino sketch (done)
 │   │   ├── BoardWiring.hpp/.cpp         # assembles the object graph for a board (done)
@@ -198,153 +386,6 @@ OpenAstroTracker-Firmware/
 │   │   │   ├── MenuIds.hpp              #   menu ids + MAXMENUITEMS
 │   │   │   └── screens/                 #   one file per screen (RA, DEC, HA, CAL, INFO, …)
 │   │   └── test/                        # factory test console over ITransport (PLAN.md 8.9)
-│   │
-│   ├── adapters/                        # PORT -> HAL GLUE
-│   │   ├── ArduinoClock.hpp/.cpp        # IClock            <- ISystemClock          (done)
-│   │   ├── ArduinoScheduler.hpp/.cpp    # IScheduler        <- Arduino yield()       (done)
-│   │   ├── SerialLogger.hpp/.cpp        # ILogger           <- ISerialPort + clock   (done)
-│   │   ├── NullLogger.hpp               # ILogger           null object for DEBUG_NONE builds (done)
-│   │   ├── EepromPersistentStore.*      # IPersistentStore  <- IEeprom               (done)
-│   │   ├── MountSettingsStore.hpp       # IMountSettings    -> EepromSettingsFormat (done)
-│   │   ├── EepromSettingsFormat.hpp/.cpp# the persisted byte format over IPersistentStore (PLAN.md 8.5)
-│   │   ├── StepperAxis.hpp/.cpp         # IStepperAxis      <- IStepperMotor         (done)
-│   │   ├── Tmc2209Driver.hpp/.cpp       # IMotorDriver      <- TMCStepper            (done)
-│   │   ├── NullMotorDriver.hpp          # IMotorDriver      null object for non-TMC builds (done)
-│   │   ├── TinyGpsAdapter.hpp/.cpp      # IGps              <- TinyGPS++ + Stream    (done)
-│   │   ├── GpsSidereal.hpp/.cpp         # LST from a GPS fix, over IGps  (PLAN.md 8.7)
-│   │   ├── SerialTransport.hpp          # ITransport        <- ISerialPort (serial + Wi-Fi) (done)
-│   │   ├── MeadeCommandAdapter.hpp/.cpp # IMeadeHandlers    <- the six mount ports (done)
-│   │   ├── meade/                        # the LX200 protocol driver (driving adapter)
-│   │   │   ├── MeadeParser.cpp/.hpp
-│   │   │   ├── MeadeParserHelpers.cpp/.hpp
-│   │   │   ├── CommandAssembler.hpp      # byte stream -> whole commands
-│   │   │   ├── PendingReplies.hpp        # deferred replies owed to a host
-│   │   │   ├── MountStatusReport.cpp/.hpp# the `:D#` status line
-│   │   │   └── MeadeParser{Get,Set,Quit,Distance,Init,SyncControl,
-│   │   │       Home,SlewRate,Gps,Focus,Movement,Extra}.cpp
-│   │   ├── InfoDisplayLayout.cpp/.hpp   # RA/DEC -> panel pixels, markers, progress bar
-│   │   ├── ConsoleLog.cpp/.hpp          # the boot console's fixed-capacity line ring
-│   │   ├── ButtonDebounce.hpp/.cpp      # raw key + time -> committed key
-│   │   ├── DayTimeText.cpp/.hpp         # the `%s` renderings for debug logs (no subclassing)
-│   │   ├── WifiControl.hpp/.cpp          # Meade over TCP + SkyFi UDP discovery (done)
-│   │   ├── TcpConnectionPort.hpp/.cpp    # ISerialPort over ITcpConnection (done)
-│   │   ├── InfoDisplayPanel.hpp/.cpp    # IEventSink + refresh policy -> IInfoDisplay (PLAN.md 8.4)
-│   │   ├── HallHomingSensor.hpp/.cpp    # IHomingSensor     <- IGpioPin              (done)
-│   │   ├── GpioEndSwitch.hpp/.cpp       # IEndSwitch        <- IGpioPin              (done)
-│   │   ├── LcdMenuDisplay.hpp/.cpp      # IDisplay          <- ICharLcd (all 3 menu panels) (PLAN.md 8.2)
-│   │   ├── NullDisplay.hpp              # IDisplay          null object (DISPLAY_TYPE_NONE) (PLAN.md 8.2)
-│   │   ├── DebouncedButtons.hpp/.cpp    # IButtons          <- IButtonMatrix + adapters::ButtonDebounce (PLAN.md 8.3)
-│   │   └── Ssd1306InfoDisplay.hpp/.cpp  # IInfoDisplay      <- IOledPanel (128x64)   (PLAN.md 8.4)
-│   │
-│   ├── ports/                           # DOMAIN INTERFACES
-│   │   ├── IClock.hpp
-│   │   ├── IScheduler.hpp
-│   │   ├── ILogger.hpp
-│   │   ├── LogFormat.hpp                # opaque, PROGMEM-safe log format handle
-│   │   ├── IPersistentStore.hpp
-│   │   ├── IMountSettings.hpp           # typed view of the persisted settings
-│   │   ├── IStepperAxis.hpp             # + AxisSnapshot, threading contract
-│   │   ├── IMotorDriver.hpp
-│   │   ├── IHomingSensor.hpp
-│   │   ├── IEndSwitch.hpp
-│   │   ├── IDisplay.hpp
-│   │   ├── IButtons.hpp                 # debounced keys (PLAN.md 8.3)
-│   │   ├── IInfoDisplay.hpp             # + InfoDisplayState
-│   │   ├── ITransport.hpp               # + writeResponse (egress for deferred replies)
-│   │   ├── IGps.hpp                     # + GpsFix
-│   │   ├── IGyro.hpp                    # + GyroAngles
-│   │   ├── IMountMotion.hpp             # what the command layer may ask the mount to do
-│   │   ├── IMountConfiguration.hpp      # + IMountMotion: the adjustable settings
-│   │   ├── IMountOptionalAxes.hpp       # focuser, AZ/ALT — no-ops when absent
-│   │   ├── IMountReadModel.hpp          # coordinates, derived HA/LST, status strings
-│   │   ├── IMountSiteTime.hpp           # latitude, longitude, clock (types:: types)
-│   │   ├── IMountEvents.hpp             # subscribe/unsubscribe (deferred replies)
-│   │   ├── IEventSink.hpp               # onMountEvent(const types::MountEvent &)
-│   │   └── PortVocabulary.hpp           # direction bits, format selectors, StepperAxis, LocalDate
-│   │
-│   ├── hal/                             # HARDWARE CAPABILITIES
-│   │   ├── IGpioPin.hpp
-│   │   ├── ISerialPort.hpp
-│   │   ├── ISpiBus.hpp
-│   │   ├── II2cBus.hpp
-│   │   ├── IEeprom.hpp
-│   │   ├── IStepperMotor.hpp
-│   │   ├── ITmcDriver.hpp
-│   │   ├── IOledPanel.hpp
-│   │   ├── ICharLcd.hpp
-│   │   ├── IButtonMatrix.hpp
-│   │   ├── ITimerService.hpp
-│   │   ├── ISystemClock.hpp
-│   │   ├── IWifiStack.hpp               # + ITcpListener/ITcpConnection/IUdpSocket
-│   │   ├── EepromLayout.hpp             # storage layout constants
-│   │   ├── InMemoryEeprom.hpp           # RAM-backed IEeprom (USE_DUMMY_EEPROM builds)
-│   │   ├── WarningGuard.hpp             # PUSH/POP_NO_WARNINGS fallbacks for backends
-│   │   ├── CriticalSection.hpp          # ISR-vs-main-loop mutual exclusion (saves/restores SREG)
-│   │   ├── StepperMotorFactory.*        # axis role -> engine for the current platform
-│   │   ├── arduino/                     # generic Arduino backends:
-│   │   │   ├── ArduinoSystemClock.*     #   ISystemClock
-│   │   │   ├── ArduinoGpioPin.*         #   IGpioPin
-│   │   │   ├── ArduinoSerialPort.*      #   ISerialPort over any Stream
-│   │   │   ├── ArduinoEeprom.*          #   IEeprom
-│   │   │   ├── AccelStepperMotor.*      #   IStepperMotor (ESP32 + RP2040)
-│   │   │   ├── CharLcd.*                #   ICharLcd over LiquidCrystal            (PLAN.md 8.2)
-│   │   │   ├── I2cCharLcd.*             #   ICharLcd over LiquidTWI2 (MCP23008/17) (PLAN.md 8.2)
-│   │   │   ├── U8x8CharLcd.*            #   ICharLcd over the 128x32 U8x8 menu panel (PLAN.md 8.2)
-│   │   │   ├── AnalogKeyPad.*           #   IButtonMatrix over a resistive ladder  (PLAN.md 8.3)
-│   │   │   ├── I2cExpanderButtons.*     #   IButtonMatrix over the MCP expander     (PLAN.md 8.3)
-│   │   │   ├── Ssd1306Panel.*           #   IOledPanel over SSD1306Wire (128x64)   (PLAN.md 8.4)
-│   │   │   └── OledFonts.hpp            #   the OLEDDisplay font tables            (PLAN.md 8.4)
-│   │   ├── avr/                         # AVR timer-ISR engines and vectors:
-│   │   │   ├── InterruptAccelStepper.h  #   vendored ISR-driven engine
-│   │   │   ├── InterruptStepperMotor.hpp#   IStepperMotor over an ISR engine
-│   │   │   ├── InterruptStepperFactory.hpp #  one factory per axis role
-│   │   │   ├── StepperConfiguration.hpp #   engine types and slew/trk rates
-│   │   │   └── TimerIsrVectors.cpp      #   TIMER1/3/4/5 ISR vectors
-│   │   ├── esp32/                       # Esp32TimerService, Esp32WifiStack, JoystickButtons (PLAN.md 8.3)
-│   │   └── rp2040/                      # Rp2040TimerService
-│   │
-│   ├── types/                           # DEPENDENCY-FREE VOCABULARY (std headers only)
-│   │   ├── DayTime.cpp/.hpp
-│   │   ├── Declination.cpp/.hpp
-│   │   ├── Latitude.cpp/.hpp
-│   │   ├── Longitude.cpp/.hpp
-│   │   ├── RightAscension.cpp/.hpp
-│   │   ├── MathUtil.hpp                 # clamp / adjustWrap / adjustClamp / arraySize
-│   │   ├── Button.hpp                   # the panel/keypad key enum
-│   │   ├── FocuserDirection.hpp         # focus direction enum
-│   │   └── MountEvent.hpp               # MountEventType + MountEvent
-│   │
-│   ├── core/                            # PURE DOMAIN — no Arduino
-│   │   ├── menu/                        # MenuModel + MenuLine: items, navigation, selector row (PLAN.md 8.1)
-│   │   ├── EndSwitchState.cpp/.hpp      # end-switch limit state machine (PLAN.md 8.6)
-│   │   ├── SiderealClock.cpp/.hpp       # LST and hour-angle math
-│   │   ├── CoordinateMath.cpp/.hpp      # RA/DEC -> stepper positions (+ geometry prep)
-│   │   ├── CalendarMath.cpp/.hpp        # date arithmetic, local -> UTC date
-│   │   ├── CoordinateFormatter.cpp/.hpp # RA/DEC text formatting
-│   │   ├── CoordinateRead.cpp/.hpp      # stepper positions -> RA/DEC
-│   │   ├── ActivityState.cpp/.hpp        # status bits -> Parked/Slewing/… classification
-│   │   ├── SyncAdjustment.cpp/.hpp       # zero-point correction a sync applies
-│   │   ├── FirmwareVersion.cpp/.hpp      # VERSION -> EEPROM migration number
-│   │   ├── PersistentConfig.cpp/.hpp     # store load + version migration + DEC limits
-│   │   ├── CoordinateText.cpp/.hpp       # RA/DEC format table + menu cursor
-│   │   ├── SlewStart.cpp/.hpp            # what starting a slew must do first
-│   │   ├── ManualSlew.cpp/.hpp           # direction bits -> axis targets
-│   │   ├── RelativeMove.cpp/.hpp         # per-axis preconditions of a nudge
-│   │   ├── DecLimitClamp.cpp/.hpp        # DEC travel-limit policy ("0" = no limit)
-│   │   ├── MountRuntimeSettings.hpp      # live EEPROM-backed motion settings
-│   │   ├── SiteTime.cpp/.hpp             # latitude/longitude/LST + RA zero point + clock
-│   │   ├── SiteTimeService.cpp/.hpp      # IMountSiteTime write protocol over SiteTime
-│   │   ├── TrackingController.hpp/.cpp  # sidereal rate, tracker-stop compensation
-│   │   ├── SlewController.hpp/.cpp      # slew state machine
-│   │   ├── GuidingController.hpp/.cpp   # guide-pulse math and timing
-│   │   ├── HomingController.hpp/.cpp    # hall-sensor / end-switch state machine
-│   │   ├── ParkingController.hpp/.cpp   # park position and transitions
-│   │   ├── FocusController.hpp/.cpp     # optional focus axis
-│   │   ├── AzAltController.hpp/.cpp     # optional AZ/ALT axes
-│   │   ├── MountState.hpp/.cpp          # typed mount-status enum API
-│   │   ├── MountCoordinator.hpp/.cpp    # admission, axis grants, tick order, completion
-│   │   ├── EventBus.hpp/.cpp            # PositionChanged, SlewStarted, Parked, ...
-│   │   └── MountConfig.hpp              # runtime configuration struct
 │   │
 │   ├── macros/gcc/Macros.hpp            # PUSH/POP_NO_WARNINGS pragmas (force-included)
 │   └── libs/                            # vendored libraries
@@ -400,16 +441,16 @@ OpenAstroTracker-Firmware/
 
 | Rule | Enforcement |
 |------|-------------|
-| `core/` never includes `<Arduino.h>`, `String`, `Serial`, `millis()`, `LOG()`, or a board pin header | `scripts/check_architecture.py`, run by the `architecture` CI job |
-| `core/` and `ports/` contain zero feature `#ifdef`s | `scripts/check_architecture.py`, run by the `architecture` CI job |
-| `src/app/main.cpp` contains zero conditional directives: the entry point starts the app and runs it, and every board decision lives in `app/AppBootstrap.cpp` or a wiring module | `scripts/check_architecture.py` (PLAN.md Phase 9) |
-| Guards outside `hal/`, the `app/` wiring modules and `Configuration*.hpp` may only select **which hardware a build uses and how it is configured** — the audit rule of PLAN.md §4.3 | Code review, backed by the census in PLAN.md §0 |
-| `types/` depends on nothing but the standard headers; it never includes `core/`, `ports/`, `hal/` or `adapters/` | Code review — it is the bottom of the dependency graph |
-| `adapters/` never includes `core/`: the Meade driver and the presentation helpers reach the domain only through `ports/` and `types/` | Code review — the whole point of moving the protocol and the vocabulary out of `core/` |
-| From PLAN.md Phase 8.8: `src/app/ui/` obeys the same rules as `core/` (it is compiled by `[env:native]` and host-tested), so a menu screen may reach hardware only through a port | `scripts/check_architecture.py` scans `src/app/ui` with the `core/` rule set |
-| `core/` and `ports/` never include `hal/` or `adapters/` (the dependency arrow only points down) | `scripts/check_architecture.py`, run by the `architecture` CI job |
-| `hal/` never includes `ports/`: a backend exposes a capability, and composing it to satisfy a port is the adapter's job | `scripts/check_architecture.py`, run by the `architecture` CI job |
-| `ports/` never includes `core/`: a port names the `types/` vocabulary it speaks and nothing that consumes it, so the arrow cannot turn back on itself | `scripts/check_architecture.py`, run by the `architecture` CI job |
+| `core/` never includes `<Arduino.h>`, `String`, `Serial`, `millis()`, `LOG()`, or a board pin header | `scripts/check_layering.py`, run by the `layering` CI job; also a compile error in `[env:native]`, which has no Arduino core |
+| `core/` and `ports/` contain zero feature `#ifdef`s | `scripts/check_layering.py`, run by the `layering` CI job; also a compile error in `[env:native]`, which has no Arduino core |
+| `src/app/main.cpp` contains zero conditional directives: the entry point starts the app and runs it, and every board decision lives in `app/AppBootstrap.cpp` or a wiring module | `scripts/check_layering.py`, run by the `layering` CI job |
+| Guards outside `hal/`, the `app/` wiring modules and `Configuration*.hpp` may only select **which hardware a build uses and how it is configured** — the audit rule of PLAN.md §4.3 | Code review, backed by the census in PLAN.md §0 and by `scripts/check_layering.py` for the host-tested layers |
+| `types/` depends on nothing but the standard headers; it never includes `core/`, `ports/`, `hal/` or `adapters/` | `lib/oat-types/library.json` declares no dependency, and `scripts/check_layering.py` rejects a cross-layer include that is not declared |
+| `adapters/` never includes `core/`: the Meade driver and the presentation helpers reach the domain only through `ports/` and `types/` | `lib/oat-adapters/library.json` does not declare `oat-core`, and `scripts/check_layering.py` rejects an undeclared include |
+| From PLAN.md Phase 8.8: `src/app/ui/` obeys the same rules as `core/` (it is compiled by `[env:native]` and host-tested), so a menu screen may reach hardware only through a port | `scripts/check_layering.py` scans `src/app/ui` with the `core/` rule set |
+| `core/` and `ports/` never include `hal/` or `adapters/` (the dependency arrow only points down) | `scripts/check_layering.py`, run by the `layering` CI job; also a compile error in `[env:native]`, which has no Arduino core |
+| `hal/` never includes `ports/`: a backend exposes a capability, and composing it to satisfy a port is the adapter's job | `scripts/check_layering.py`, run by the `layering` CI job; also a compile error in `[env:native]`, which has no Arduino core |
+| `ports/` never includes `core/`: a port names the `types/` vocabulary it speaks and nothing that consumes it, so the arrow cannot turn back on itself | `scripts/check_layering.py`, run by the `layering` CI job; also a compile error in `[env:native]`, which has no Arduino core |
 | Time comes from `IClock`; no direct `millis()` below `adapters/` | Interface contract |
 | Logging goes through `ILogger`; no direct `Serial.print()` below `adapters/`, and `hal/` owns no logger at all — a backend that needs to trace reports through its caller | Interface contract |
 | Configuration macros are read only in `app/` | CI grep check |
@@ -627,8 +668,8 @@ the need in `ports/`, touch hardware only in `hal/` and `adapters/`, and wire th
 |---|---|---|
 | A **Meade command** | the family handler in `adapters/meade/MeadeParser*.cpp` + a method on the matching `IMeade*Handlers`, then the method body in `MeadeCommandAdapter` | `unit_tests/test_adapters/meade/` (wire bytes) and `test_adapters/test_meade_pipeline.cpp` (a whole command) |
 | A **domain decision** (a rule, a state machine, an algorithm) | a `core/` class or a static function on one; no Arduino, no ports unless it needs time or hardware | `unit_tests/test_core/`, with fakes from `test_common/hal_fakes/` |
-| A **hardware capability** | an interface in `src/hal/`, plus one backend per platform under `hal/<platform>/` | the board builds; behaviour on the bench |
-| A **port → hardware binding** | an adapter in `src/adapters/`, `final`, holding HAL references | `unit_tests/test_adapters/` over `fakes::Fake*` |
+| A **hardware capability** | an interface in `lib/oat-hal/src/hal/`, plus one backend per platform under `hal/<platform>/` | the board builds; behaviour on the bench |
+| A **port → hardware binding** | an adapter in `lib/oat-adapters/src/adapters/`, `final`, holding HAL references | `unit_tests/test_adapters/` over `fakes::Fake*` |
 | A **persisted setting** | a field in `hal/EepromLayout.hpp`, an accessor pair on `ports::IMountSettings`, the read/write in `EepromPersistentStore` + `MountSettingsStore` | `test_hal/test_eeprom_layout.cpp` (layout), `test_adapters` (round-trip) |
 | An **optional axis or peripheral** | a port entry that is a no-op when absent (the null-object shape), not an `#if` | the null object's no-op behaviour, plus the board that has it |
 | A **status panel element** (128×64) | the field that feeds it in `ports::InfoDisplayState`, the drawing in `adapters::Ssd1306InfoDisplay` with the arithmetic in `adapters::InfoDisplayLayout`; the panel's refresh policy is a `ports::IEventSink` subscriber fed by `core::EventBus` and ticked from the loop — never called by the executor | `test_adapters/test_info_display_layout.cpp` (frozen pixels) and the board with the panel |

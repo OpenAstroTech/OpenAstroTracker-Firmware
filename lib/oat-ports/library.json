@@ -1,0 +1,14 @@
+{
+  "name": "oat-ports",
+  "version": "1.0.0",
+  "description": "Abstract interfaces the domain needs from the outside world.",
+  "license": "MIT",
+  "frameworks": "*",
+  "platforms": "*",
+  "dependencies": {
+    "oat-types": "*"
+  },
+  "build": {
+    "srcDir": "src"
+  }
+}

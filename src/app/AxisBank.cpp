@@ -5,7 +5,7 @@ POP_NO_WARNINGS
 #include "AxisBank.hpp"
 
 #include "ConfigBuilder.hpp"
-#include "../adapters/NullMotorDriver.hpp"
+#include "adapters/NullMotorDriver.hpp"
 
 namespace
 {

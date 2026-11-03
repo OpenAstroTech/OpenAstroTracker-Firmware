@@ -1,11 +1,11 @@
 #pragma once
 
-#include "../../Configuration.hpp"
+#include "Configuration.hpp"
 #include "ports/PortVocabulary.hpp"
-#include "../core/MountCoordinator.hpp"
-#include "../core/MountRuntimeSettings.hpp"
-#include "../ports/ILogger.hpp"
-#include "../ports/IMountSettings.hpp"
+#include "core/MountCoordinator.hpp"
+#include "core/MountRuntimeSettings.hpp"
+#include "ports/ILogger.hpp"
+#include "ports/IMountSettings.hpp"
 #include "AxisBank.hpp"
 
 namespace app

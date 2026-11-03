@@ -2,7 +2,7 @@
 // step below is one function, in the order the firmware has always run them, so the sketch no
 // longer carries the board conditionals that decide what to bring up.
 
-#include "../../Configuration.hpp"
+#include "Configuration.hpp"
 
 #include "AppBootstrap.hpp"
 #include "BoardWiring.hpp"
@@ -33,7 +33,7 @@
 #endif
 
 #ifndef NEW_STEPPER_LIB
-    #include "../hal/InterruptCallback.hpp"
+    #include "hal/InterruptCallback.hpp"
 #endif
 
 namespace

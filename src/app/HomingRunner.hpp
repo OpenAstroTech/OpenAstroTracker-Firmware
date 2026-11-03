@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Configuration.hpp"
+#include "Configuration.hpp"
 
 PUSH_NO_WARNINGS
 #include <WString.h>

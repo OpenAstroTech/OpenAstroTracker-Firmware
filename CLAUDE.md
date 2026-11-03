@@ -65,18 +65,19 @@ python scripts/MeadeCommandParser.py
 4. **`Configuration_adv.hpp`** - Advanced settings (motor steps, speed, microstepping, TMC driver params)
 5. **`Constants.hpp`** - System constants (board IDs, feature flag values). **Do not modify for user configuration.**
 
-### Layers (`src/` holds nothing but directories; no source file lives at its top)
+### Layers (each layer is a local PlatformIO library under `lib/`; `src/` holds only the app, the
+force-included `macros/` and the vendored `libs/`)
 
 | Layer | Directory | Contains |
 |---|---|---|
-| **types/** | `src/types/` | Dependency-free value vocabulary (`DayTime`, `RightAscension`, `Declination`, `Latitude`, `Longitude`, `MathUtil`, `Button`, `FocuserDirection`, `MountEvent`). Standard headers only — every other layer may name these. |
-| **core/** | `src/core/` | Pure domain: controllers (`MountCoordinator` + tracking/slew/guiding/homing/focus/parking/az-alt/drift-alignment), `MountState`, `EventBus`, `SiteTime`/`SiteTimeService`, the menu model. No Arduino, no `String`, no `millis()`, no board config — host-tested. |
-| **ports/** | `src/ports/` | Pure abstract interfaces the domain needs (`IMountMotion`, `IMountReadModel`, `IMountConfiguration`, `IMountSiteTime`, `IDisplay`, `IButtons`, `IClock`, `ILogger`, `IStepperAxis`, …). |
-| **hal/** | `src/hal/` | Hardware abstraction and one backend per platform (`arduino/`, `avr/`, `esp32/`, `rp2040/`): pin toggles, UART, EEPROM, timer services, stepper engines, panels. |
-| **adapters/** | `src/adapters/` | Port implementations that stitch HAL together: `MeadeCommandAdapter`, the Meade protocol driver (`adapters/meade/`), `StepperAxis`, `EepromSettingsFormat`/`MountSettingsStore`, `SerialLogger`, displays, GPS, Wi-Fi, the `String`-based wire/format overlays, and the presentation/input helpers (`InfoDisplayLayout`, `ConsoleLog`, `ButtonDebounce`). |
+| **types/** | `lib/oat-types/src/types/` | Dependency-free value vocabulary (`DayTime`, `RightAscension`, `Declination`, `Latitude`, `Longitude`, `MathUtil`, `Button`, `FocuserDirection`, `MountEvent`). Standard headers only — every other layer may name these. |
+| **core/** | `lib/oat-core/src/core/` | Pure domain: controllers (`MountCoordinator` + tracking/slew/guiding/homing/focus/parking/az-alt/drift-alignment), `MountState`, `EventBus`, `SiteTime`/`SiteTimeService`, the menu model. No Arduino, no `String`, no `millis()`, no board config — host-tested. |
+| **ports/** | `lib/oat-ports/src/ports/` | Pure abstract interfaces the domain needs (`IMountMotion`, `IMountReadModel`, `IMountConfiguration`, `IMountSiteTime`, `IDisplay`, `IButtons`, `IClock`, `ILogger`, `IStepperAxis`, …). |
+| **hal/** | `lib/oat-hal/src/hal/` | Hardware abstraction and one backend per platform (`arduino/`, `avr/`, `esp32/`, `rp2040/`): pin toggles, UART, EEPROM, timer services, stepper engines, panels. |
+| **adapters/** | `lib/oat-adapters/src/adapters/` | Port implementations that stitch HAL together: `MeadeCommandAdapter`, the Meade protocol driver (`adapters/meade/`), `StepperAxis`, `EepromSettingsFormat`/`MountSettingsStore`, `SerialLogger`, displays, GPS, Wi-Fi, the `String`-based wire/format overlays, and the presentation/input helpers (`InfoDisplayLayout`, `ConsoleLog`, `ButtonDebounce`). |
 | **app/** | `src/app/` | Composition root and device policy: `main.cpp` (`setup`), `MenuHost.hpp` (`loop`), `BoardWiring`, `MotorWiring`/`DriverWiring`/`SensorWiring`, `MountExecutor` + `AxisBank`/`MountReadout`/`MountSettings`/`StepPump`, and the Arduino-free, host-tested UI (`app/ui/` screens + `MenuHost`). |
 
-Dependencies point inward: `app → adapters → ports → types`, `app → hal`, `core → ports → types`. `core/` and `ports/` may not include `hal/`, `adapters/` or `<Arduino.h>`; `adapters/` never includes `core/`; `types/` includes nothing but the standard headers. `scripts/check_architecture.py` enforces the `core/`/`ports/`/`app/ui` rules.
+Dependencies point inward: `app → adapters → ports → types`, `app → hal`, `core → ports → types`. Each library's `library.json` declares the layers it may use, which is the same statement: `oat-adapters` does not declare `oat-core`, `oat-hal` does not declare `oat-ports`, `oat-ports` does not declare `oat-core`. `core/` and `ports/` may not include `hal/`, `adapters/` or `<Arduino.h>`; `types/` includes nothing but the standard headers. `scripts/check_layering.py` checks that every cross-layer include is declared and keeps `core/`/`ports/`/`app/ui` hardware-free; `[env:native]` compiles the inner layers with no Arduino core, so a vendor header there is a compile error.
 
 - **`app::MountExecutor`** (`src/app/MountExecutor*.cpp`) — the actuator side: axes, drivers, microstep switching and the hardware side effects. The decision layer is `core::MountCoordinator`.
 - **`adapters::MeadeCommandAdapter`** (`src/adapters/`) — the Meade LX200 command layer; the parse itself is `adapters/meade/`.

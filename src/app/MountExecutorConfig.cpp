@@ -3,9 +3,9 @@
 #include "ConfigBuilder.hpp"
 #include "adapters/DayTimeText.hpp"
 #include "ports/ILogger.hpp"
-#include "../core/FirmwareVersion.hpp"
-#include "../core/Microsteps.hpp"
-#include "../core/PersistentConfig.hpp"
+#include "core/FirmwareVersion.hpp"
+#include "core/Microsteps.hpp"
+#include "core/PersistentConfig.hpp"
 
 namespace app
 {

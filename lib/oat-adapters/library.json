@@ -1,0 +1,16 @@
+{
+  "name": "oat-adapters",
+  "version": "1.0.0",
+  "description": "Port implementations that stitch the HAL backends together.",
+  "license": "MIT",
+  "frameworks": "*",
+  "platforms": "*",
+  "dependencies": {
+    "oat-types": "*",
+    "oat-ports": "*",
+    "oat-hal": "*"
+  },
+  "build": {
+    "srcDir": "src"
+  }
+}

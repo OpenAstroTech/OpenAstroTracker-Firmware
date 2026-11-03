@@ -10,7 +10,7 @@ POP_NO_WARNINGS
 #include "ports/ILogger.hpp"
 
 #if USE_GYRO_LEVEL == 1
-    #include "../core/DecLimitClamp.hpp"
+    #include "core/DecLimitClamp.hpp"
 #endif
 
 namespace app

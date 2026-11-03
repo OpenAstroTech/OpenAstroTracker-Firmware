@@ -4,8 +4,8 @@
 #include "ConfigBuilder.hpp"
 
 #include "ports/ILogger.hpp"
-#include "../adapters/Tmc2209Driver.hpp"
-#include "../hal/arduino/ArduinoGpioPin.hpp"
+#include "adapters/Tmc2209Driver.hpp"
+#include "hal/arduino/ArduinoGpioPin.hpp"
 #include "../libs/MappedDict/MappedDict.hpp"
 
 /// How many times the UART self-test asks a driver to answer before giving up on it.

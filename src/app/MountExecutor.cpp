@@ -1,15 +1,15 @@
-#include "../Configuration.hpp"
+#include "Configuration.hpp"
 #include "ConfigBuilder.hpp"
 #include "ports/ILogger.hpp"
 #include "adapters/EepromSettingsFormat.hpp"
 #include "HomingRunner.hpp"
 #include "EndSwitchMonitor.hpp"
 #include "MountExecutor.hpp"
-#include "../core/CalendarMath.hpp"
-#include "../core/CoordinateFormatter.hpp"
-#include "../core/CoordinateText.hpp"
-#include "../core/ManualSlew.hpp"
-#include "../core/RelativeMove.hpp"
+#include "core/CalendarMath.hpp"
+#include "core/CoordinateFormatter.hpp"
+#include "core/CoordinateText.hpp"
+#include "core/ManualSlew.hpp"
+#include "core/RelativeMove.hpp"
 
 // The menu screens pass the historical `B0xxx` constants through `ports::IMountReadModel`; core
 // owns the format vocabulary, so the two must not drift.
@@ -26,28 +26,28 @@ static_assert(static_cast<uint8_t>(core::SlewDirection::East) == EAST, "directio
 static_assert(static_cast<uint8_t>(core::SlewDirection::South) == SOUTH, "direction value drift: South");
 static_assert(static_cast<uint8_t>(core::SlewDirection::West) == WEST, "direction value drift: West");
 static_assert(static_cast<uint8_t>(core::SlewDirection::Tracking) == TRACKING, "direction value drift: Tracking");
-#include "../core/CoordinateMath.hpp"
-#include "../core/ActivityState.hpp"
-#include "../adapters/meade/MountStatusReport.hpp"
-#include "../core/CoordinateRead.hpp"
-#include "../core/DecLimitClamp.hpp"
-#include "../core/FirmwareVersion.hpp"
-#include "../core/PersistentConfig.hpp"
-#include "../core/SiderealClock.hpp"
-#include "../core/RaTrackingLimit.hpp"
-#include "../core/SlewProgressReport.hpp"
-#include "../core/SlewStart.hpp"
-#include "../core/SyncAdjustment.hpp"
+#include "core/CoordinateMath.hpp"
+#include "core/ActivityState.hpp"
+#include "adapters/meade/MountStatusReport.hpp"
+#include "core/CoordinateRead.hpp"
+#include "core/DecLimitClamp.hpp"
+#include "core/FirmwareVersion.hpp"
+#include "core/PersistentConfig.hpp"
+#include "core/SiderealClock.hpp"
+#include "core/RaTrackingLimit.hpp"
+#include "core/SlewProgressReport.hpp"
+#include "core/SlewStart.hpp"
+#include "core/SyncAdjustment.hpp"
 #include "../libs/MappedDict/MappedDict.hpp"
 
 #include "UiPorts.hpp"
-#include "../adapters/GpioEndSwitch.hpp"
-#include "../adapters/HallHomingSensor.hpp"
-#include "../adapters/NullMotorDriver.hpp"
-#include "../adapters/Tmc2209Driver.hpp"
+#include "adapters/GpioEndSwitch.hpp"
+#include "adapters/HallHomingSensor.hpp"
+#include "adapters/NullMotorDriver.hpp"
+#include "adapters/Tmc2209Driver.hpp"
 
-#include "../hal/CriticalSection.hpp"
-#include "../hal/arduino/ArduinoGpioPin.hpp"
+#include "hal/CriticalSection.hpp"
+#include "hal/arduino/ArduinoGpioPin.hpp"
 
 // slewStatus()
 #define SLEWING_DEC      B00000010

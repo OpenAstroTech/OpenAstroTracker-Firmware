@@ -2,16 +2,16 @@
 
 #include "BoardWiring.hpp"
 
-#include "../../Configuration.hpp"
+#include "Configuration.hpp"
 #include "ConfigBuilder.hpp"
 #include "MountConfigBuilder.hpp"
 #include "ports/ILogger.hpp"
 
-#include "../adapters/StepperAxis.hpp"
-#include "../hal/StepperMotorFactory.hpp"
+#include "adapters/StepperAxis.hpp"
+#include "hal/StepperMotorFactory.hpp"
 
 #ifdef NEW_STEPPER_LIB
-    #include "../hal/avr/StepperConfiguration.hpp"
+    #include "hal/avr/StepperConfiguration.hpp"
 #endif
 
 namespace

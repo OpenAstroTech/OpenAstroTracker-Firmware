@@ -1,6 +1,6 @@
 #include "EndSwitchMonitor.hpp"
 
-#include "../Configuration.hpp"
+#include "Configuration.hpp"
 #include "ConfigBuilder.hpp"
 #include "ports/ILogger.hpp"
 
