@@ -36,6 +36,11 @@ class FakeSystemClock final : public oat::hal::ISystemClock
         _micros += microseconds;
     }
 
+    void yield() const override
+    {
+        _yields++;
+    }
+
     /// Moves time forward without recording a delay request.
     void advance(uint32_t milliseconds) const
     {
@@ -59,11 +64,17 @@ class FakeSystemClock final : public oat::hal::ISystemClock
         return _microDelaysRequested;
     }
 
+    uint32_t yields() const
+    {
+        return _yields;
+    }
+
   private:
     mutable uint32_t _millis               = 0;
     mutable uint32_t _micros               = 0;
     mutable uint32_t _delaysRequested      = 0;
     mutable uint32_t _microDelaysRequested = 0;
+    mutable uint32_t _yields               = 0;
 };
 
 /// The domain-side clock (`ports::IClock`) backed by a hand-moved counter.

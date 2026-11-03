@@ -64,6 +64,36 @@ HARDWARE_FREE_DIRS = (
     ROOT / "src" / "app" / "ui",
 )
 
+# `app/` and `adapters/` may name the Arduino `String` and the `LOW`/`HIGH` vocabulary the user
+# configuration is written in — that is the presentation and wire layer's text type, not a platform
+# service. Everything else the platform offers (its chip headers, pin maps, buses, radio, vendor
+# libraries) has to arrive through a port or a HAL capability, so these are forbidden there. The
+# two Arduino headers that carry `String` are the only ones allowed.
+STRING_HEADERS = {"Arduino.h", "WString.h"}
+VENDOR_INCLUDE = re.compile(r'#\s*include\s*[<"]([^">]+)[">]')
+VENDOR_PREFIXES = ("avr/", "esp_", "hardware/", "freertos/", "pico/", "pins_")
+VENDOR_HEADERS = {
+    "EEPROM.h",
+    "Wire.h",
+    "SPI.h",
+    "SD.h",
+    "SoftwareSerial.h",
+    "HardwareSerial.h",
+    "Stream.h",
+    "Printable.h",
+    "IPAddress.h",
+    "U8g2lib.h",
+    "SSD1306.h",
+    "SSD1306Wire.h",
+    "LiquidCrystal.h",
+    "LiquidCrystal_I2C.h",
+    "LiquidTWI2.h",
+    "TMCStepper.h",
+    "TinyGPSPlus.h",
+    "AccelStepper.h",
+}
+PLATFORM_FREE_DIRS = (ROOT / "src" / "app", LAYER_DIRS["adapters"] / "src")
+
 # Files that may contain no preprocessor conditional at all.
 CONDITIONAL_FREE_FILES = (ROOT / "src" / "app" / "main.cpp",)
 ANY_CONDITIONAL = re.compile(r"^\s*#\s*(?:if|ifdef|ifndef|elif)\b", re.M)
@@ -240,6 +270,30 @@ def check_namespace(verbose: bool) -> int:
     return violations
 
 
+def check_vendor_isolation(verbose: bool) -> int:
+    """`app/` and `adapters/` reach the platform only through a port or a HAL capability."""
+    violations = 0
+    scanned = 0
+    for base in PLATFORM_FREE_DIRS:
+        for path in sources(base):
+            scanned += 1
+            code = strip_comments(path.read_text(encoding="utf-8", errors="ignore"))
+            for match in VENDOR_INCLUDE.finditer(code):
+                header = match.group(1)
+                basename = header.rsplit("/", 1)[-1]
+                if basename in STRING_HEADERS:
+                    continue
+                if not (header in VENDOR_HEADERS or header.startswith(VENDOR_PREFIXES)):
+                    continue
+                line = code.count("\n", 0, match.start()) + 1
+                rel = path.relative_to(ROOT)
+                print(f"{rel}:{line}: vendor header: `{header}` belongs behind a port or in hal/")
+                violations += 1
+    if verbose:
+        print(f"check-layering: scanned {scanned} app/adapters files for vendor headers")
+    return violations
+
+
 def check_entry_point(verbose: bool) -> int:
     violations = 0
     for path in CONDITIONAL_FREE_FILES:
@@ -266,6 +320,7 @@ def main() -> int:
         check_graph(args.verbose)
         + check_namespace(args.verbose)
         + check_allocation(args.verbose)
+        + check_vendor_isolation(args.verbose)
         + check_hardware_free(args.verbose)
         + check_entry_point(args.verbose)
     )

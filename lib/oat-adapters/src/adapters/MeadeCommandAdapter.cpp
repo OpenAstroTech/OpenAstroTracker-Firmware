@@ -1,5 +1,5 @@
 PUSH_NO_WARNINGS
-#include <Arduino.h>
+#include <WString.h>  // `String`: the command handler takes one from the transport
 POP_NO_WARNINGS
 #include "Configuration.hpp"
 #include "types/MathUtil.hpp"
@@ -400,7 +400,8 @@ bool MeadeCommandAdapter::onStartGpsAcquisition(const char *timeoutPayload)
     // One probe per call, plus a short bounded wait so a fix that is one second away still
     // answers in the same exchange. The cap keeps the handler from ever owning the loop.
     constexpr unsigned long kMaxWaitPerCall = 250UL;
-    const unsigned long deadline            = millis() + ((budgetMs < kMaxWaitPerCall) ? budgetMs : kMaxWaitPerCall);
+    const uint32_t waitMs                   = (budgetMs < kMaxWaitPerCall) ? static_cast<uint32_t>(budgetMs) : kMaxWaitPerCall;
+    const uint32_t deadline                 = _clock->now() + waitMs;
 
     if (_gps == nullptr)
     {
@@ -415,8 +416,8 @@ bool MeadeCommandAdapter::onStartGpsAcquisition(const char *timeoutPayload)
             LOG(DEBUG_MEADE, "[MEADE]: GPS startup, GPS acquired");
             return true;
         }
-        delay(10);
-    } while (millis() < deadline);
+        _clock->delay(10);
+    } while (static_cast<int32_t>(_clock->now() - deadline) < 0);
 #else
     (void) timeoutPayload;
 #endif
@@ -1000,7 +1001,7 @@ bool MeadeCommandAdapter::onFocusGetState()
 
 namespace
 {
-byte toMountDirection(oat::adapters::meade::MoveDirection dir)
+uint8_t toMountDirection(oat::adapters::meade::MoveDirection dir)
 {
     switch (dir)
     {

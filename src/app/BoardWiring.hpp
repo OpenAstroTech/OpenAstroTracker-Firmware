@@ -17,7 +17,7 @@
 
 #include "adapters/ArduinoClock.hpp"
 #include "adapters/EepromSettingsFormat.hpp"
-#include "adapters/ArduinoScheduler.hpp"
+#include "adapters/SystemScheduler.hpp"
 #include "adapters/InfoDisplayPanel.hpp"
 #include "core/SiteTimeService.hpp"
 #include "UiPorts.hpp"
@@ -53,7 +53,7 @@ extern oat::ports::ILogRetention *const logRetention;
 
 extern oat::hal::ArduinoSystemClock arduinoSystemClock;
 extern oat::adapters::ArduinoClock clockPort;
-extern oat::adapters::ArduinoScheduler schedulerPort;
+extern oat::adapters::SystemScheduler schedulerPort;
 
 // --- the optional levelling sensor ------------------------------------------------------
 //

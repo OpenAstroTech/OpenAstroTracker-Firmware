@@ -20,6 +20,8 @@ class ArduinoSystemClock final : public ISystemClock
     void delay(uint32_t milliseconds) const override;
 
     void delayMicroseconds(uint16_t microseconds) const override;
+
+    void yield() const override;
 };
 
 }  // namespace hal

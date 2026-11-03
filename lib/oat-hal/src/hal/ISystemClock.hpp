@@ -30,6 +30,11 @@ class ISystemClock
 
     /// Busy delay. Blocks the calling context.
     virtual void delayMicroseconds(uint16_t microseconds) const = 0;
+
+    /// Runs whatever housekeeping the platform owes a long-running loop: `yield()` on Arduino
+    /// cores, a task yield on a FreeRTOS build. A blocking wait calls this between checks so it
+    /// cannot starve the runtime.
+    virtual void yield() const = 0;
 };
 
 }  // namespace hal

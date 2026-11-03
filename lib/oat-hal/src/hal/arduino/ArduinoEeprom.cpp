@@ -11,6 +11,10 @@ namespace oat
 namespace hal
 {
 
+ArduinoEeprom::ArduinoEeprom() : _eeprom(EEPROM)
+{
+}
+
 ArduinoEeprom::ArduinoEeprom(EEPROMClass &eeprom) : _eeprom(eeprom)
 {
 }

@@ -7,10 +7,6 @@
 
     #include "hal/WarningGuard.hpp"
 
-PUSH_NO_WARNINGS
-    #include <Arduino.h>  // `millis`
-POP_NO_WARNINGS
-
 namespace
 {
 /// The stack's status in the words the status menu and `:GX#` have always shown.
@@ -52,7 +48,8 @@ oat::hal::IpAddress toIp(uint8_t a, uint8_t b, uint8_t c, uint8_t d)
 }
 }  // namespace
 
-WifiControl::WifiControl(oat::hal::IWifiStack &stack, void (*mountTick)()) : _stack(stack)
+WifiControl::WifiControl(oat::hal::IWifiStack &stack, oat::ports::IClock &clock, void (*mountTick)())
+    : _stack(stack), _clock(clock)
 {
     _mountTick = mountTick;
 }
@@ -79,7 +76,7 @@ void WifiControl::setup()
             break;
         case WIFI_MODE_ATTEMPT_INFRASTRUCTURE_FAIL_TO_AP:  // Attempt Infra, fail over to AP
             startInfrastructureMode();
-            _infraStart = millis();
+            _infraStart = _clock.now();
             break;
         case WIFI_MODE_DISABLED:  // Disabled
             _stack.setMode(oat::hal::WifiMode::Off);
@@ -217,7 +214,7 @@ void WifiControl::loop()
 
 void WifiControl::infraToAPFailover()
 {
-    if (_infraStart != 0 && _stack.status() != oat::hal::WifiStatus::Connected && _infraStart + _infraWait < millis())
+    if (_infraStart != 0 && _stack.status() != oat::hal::WifiStatus::Connected && _infraStart + _infraWait < _clock.now())
     {
         _stack.disconnect();
         startAccessPointMode();

@@ -36,10 +36,6 @@
 #include "hal/arduino/U8x8CharLcd.hpp"
 #include "hal/arduino/TinyGpsReceiver.hpp"
 
-PUSH_NO_WARNINGS
-#include <EEPROM.h>
-POP_NO_WARNINGS
-
 #if (INFO_DISPLAY_TYPE == INFO_DISPLAY_TYPE_I2C_SSD1306_128x64)
     #include "adapters/Ssd1306InfoDisplay.hpp"
     #include "hal/arduino/Ssd1306Panel.hpp"
@@ -78,7 +74,7 @@ LoopState loopState = makeLoopState();
 // constructed first; all of these are stateless or trivially initialised.
 oat::hal::ArduinoSystemClock arduinoSystemClock;
 oat::adapters::ArduinoClock clockPort(arduinoSystemClock);
-oat::adapters::ArduinoScheduler schedulerPort;
+oat::adapters::SystemScheduler schedulerPort(arduinoSystemClock);
 
 // Diagnostics. `DEBUG_LEVEL` is the same mask the legacy `LOG()` macro was compiled
 // against, so a build that logged nothing still emits nothing here. With logging
@@ -113,7 +109,7 @@ oat::ports::IGyro *gyro = &nullGyro;
 // A development switch: boot without touching the board's EEPROM.
 oat::hal::InMemoryEeprom<oat::hal::eeprom::STORE_SIZE> eeprom;
 #else
-oat::hal::ArduinoEeprom eeprom(EEPROM);
+oat::hal::ArduinoEeprom eeprom;
 #endif
 
 oat::adapters::EepromPersistentStore persistentStore(eeprom, oat::hal::eeprom::STORE_SIZE);
@@ -355,7 +351,7 @@ struct UiPortsInit {
 
 #if (WIFI_ENABLED == 1)
 oat::hal::Esp32WifiStack wifiStack;
-WifiControl wifiControl(wifiStack, []() { mount.loop(); });
+WifiControl wifiControl(wifiStack, clockPort, []() { mount.loop(); });
 #endif
 
 /////////////////////////////////

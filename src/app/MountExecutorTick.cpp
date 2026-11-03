@@ -1,5 +1,6 @@
 #include "MountExecutor.hpp"
 
+#include "hal/CriticalSection.hpp"
 #include "ports/ILogger.hpp"
 #include "core/ActivityState.hpp"
 #include "core/SlewCompletion.hpp"
@@ -274,9 +275,12 @@ void MountExecutor::loop()
             // Both ways of finishing a park end in the same two writes.
             if (plan.parkComplete || parkLegIsNoOp)
             {
-                noInterrupts();
-                setStatus(STATUS_PARKED);
-                interrupts();
+                {
+                    // The status word is read from interrupt context, so the two writes that make
+                    // up "parked" have to land together.
+                    oat::hal::CriticalSection guard;
+                    setStatus(STATUS_PARKED);
+                }
                 publishEvent(oat::types::MountEventType::Parked);
                 _coordinator.parking().markParked();
                 applyParkingStatus();

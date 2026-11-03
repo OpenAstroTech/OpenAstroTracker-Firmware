@@ -3,6 +3,7 @@
 #include <stdint.h>
 
 #include "core/menu/MenuModel.hpp"
+#include "ports/IClock.hpp"
 #include "ports/IDisplay.hpp"
 
 #include "hal/WarningGuard.hpp"
@@ -30,12 +31,12 @@ class MenuSurface
     void startup();
 
     /// Paints the boot splash and pauses on it.
-    void showSplash();
+    void showSplash(oat::ports::IClock &clock);
 
     /// Waits for a held DOWN key to be released, for at most three seconds. True when the operator
     /// asked for a factory reset: painting the request is this object's job, performing it is the
     /// caller's.
-    bool awaitFactoryResetRequest();
+    bool awaitFactoryResetRequest(oat::ports::IClock &clock);
 
     /// Appends an item. A full table drops the item and logs it.
     void addItem(const char *display, uint8_t id);

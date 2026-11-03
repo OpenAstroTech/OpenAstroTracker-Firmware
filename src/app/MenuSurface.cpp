@@ -30,7 +30,7 @@ void MenuSurface::startup()
     }
 }
 
-void MenuSurface::showSplash()
+void MenuSurface::showSplash(oat::ports::IClock &clock)
 {
     setCursor(0, 0);
 #ifdef OAM
@@ -42,25 +42,25 @@ void MenuSurface::showSplash()
 #endif
     setCursor(5, 1);
     printMenu(VERSION);
-    delay(1000);  // Pause on splash screen
+    clock.delay(1000);  // Pause on splash screen
 }
 
-bool MenuSurface::awaitFactoryResetRequest()
+bool MenuSurface::awaitFactoryResetRequest(oat::ports::IClock &clock)
 {
     if ((menuButtons == nullptr) || (menuButtons->pressed() != oat::types::Button::Down))
     {
         return false;
     }
 
-    const long checkStart = millis();
+    const uint32_t checkStart = clock.now();
     setCursor(13, 1);
     printMenu(F("CLR"));
     LOG(DEBUG_INFO, "[SYSTEM]: DOWN pressed, waiting for button release!");
     while ((menuButtons != nullptr) && (menuButtons->pressed() != oat::types::Button::None))
     {
-        delay(10);
+        clock.delay(10);
         // Wait 3s maximum for the button to be released.
-        if (millis() - checkStart > 3000)
+        if (clock.now() - checkStart > 3000)
         {
             LOG(DEBUG_INFO, "[SYSTEM]: Timedout waiting for button release. LCD not installed?");
             return false;

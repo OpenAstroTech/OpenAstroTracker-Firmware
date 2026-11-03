@@ -8,7 +8,7 @@
 #include "ports/IInfoDisplay.hpp"
 
 PUSH_NO_WARNINGS
-#include <Arduino.h>
+#include <WString.h>  // `String`: the boot console takes and hands back one
 POP_NO_WARNINGS
 
 namespace oat

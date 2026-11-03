@@ -24,6 +24,11 @@ namespace hal
 class ArduinoEeprom final : public IEeprom
 {
   public:
+    /// Binds to the platform's `EEPROM` object, which is what every board uses. The default
+    /// constructor is here so a caller above `hal/` never has to name that symbol — or the header
+    /// that declares it.
+    ArduinoEeprom();
+
     explicit ArduinoEeprom(EEPROMClass &eeprom);
 
     void begin(size_t size) override;

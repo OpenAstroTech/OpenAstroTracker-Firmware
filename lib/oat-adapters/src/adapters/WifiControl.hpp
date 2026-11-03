@@ -10,6 +10,7 @@ POP_NO_WARNINGS
     #include "SerialTransport.hpp"
     #include "TcpConnectionPort.hpp"
     #include "hal/IWifiStack.hpp"
+    #include "ports/IClock.hpp"
 
     #define WIFI_UDP_DISCOVERY_PORT 4031
 
@@ -25,7 +26,7 @@ class MeadeCommandAdapter;
 class WifiControl
 {
   public:
-    WifiControl(oat::hal::IWifiStack &stack, void (*mountTick)());
+    WifiControl(oat::hal::IWifiStack &stack, oat::ports::IClock &clock, void (*mountTick)());
     ~WifiControl();
     void setup();
     void loop();
@@ -42,6 +43,7 @@ class WifiControl
 
     oat::hal::WifiStatus _status = oat::hal::WifiStatus::Disconnected;
     oat::hal::IWifiStack &_stack;
+    oat::ports::IClock &_clock;
     void (*_mountTick)();
     MeadeCommandAdapter *_cmdProcessor;
 

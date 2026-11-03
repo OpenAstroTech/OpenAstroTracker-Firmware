@@ -31,5 +31,10 @@ void ArduinoSystemClock::delayMicroseconds(uint16_t microseconds) const
     ::delayMicroseconds(microseconds);
 }
 
+void ArduinoSystemClock::yield() const
+{
+    ::yield();
+}
+
 }  // namespace hal
 }  // namespace oat

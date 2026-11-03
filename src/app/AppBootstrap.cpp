@@ -273,11 +273,11 @@ void startMenu()
         int lcdLine = addConsoleText(F("Init LCD..."));
         menu.startup();
 
-        menu.showSplash();
+        menu.showSplash(clockPort);
 
         // Check for EEPROM reset (button down during boot). The surface paints the request;
         // clearing the store is the mount's, so it stays here.
-        if (menu.awaitFactoryResetRequest())
+        if (menu.awaitFactoryResetRequest(clockPort))
         {
             LOG(DEBUG_INFO, "[SYSTEM]: Erasing configuration in EEPROM!");
             mount.clearConfiguration();
