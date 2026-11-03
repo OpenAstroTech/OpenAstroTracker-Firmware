@@ -71,7 +71,7 @@ class SiteTimeService final : public oat::ports::IMountSiteTime
 
     oat::types::DayTime getUtcTime() override;
 
-    LocalDate getLocalDate() override;
+    oat::ports::LocalDate getLocalDate() override;
 
     int getLocalUtcOffset() const override;
 

@@ -59,7 +59,7 @@ oat::types::DayTime SiteTimeService::getUtcTime()
     return _siteTime.utcTimeAt(_clock.now());
 }
 
-LocalDate SiteTimeService::getLocalDate()
+oat::ports::LocalDate SiteTimeService::getLocalDate()
 {
     const oat::core::CalendarDate date = _siteTime.localDateAt(_clock.now());
     return {date.year, date.month, date.day};

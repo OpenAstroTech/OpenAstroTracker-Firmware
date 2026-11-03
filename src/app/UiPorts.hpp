@@ -58,8 +58,8 @@ struct UiPorts {
     /// Ticks the mount between checks, as `app::MountExecutor::waitUntilStopped()` did.
     void waitUntilStopped(int direction)
     {
-        while (((direction & (EAST | WEST)) && read->isAxisRunning(RA_STEPS))
-               || ((direction & (NORTH | SOUTH)) && read->isAxisRunning(DEC_STEPS)) || ((direction & FOCUSING) && axes->isRunningFocus()))
+        while (((direction & (EAST | WEST)) && read->isAxisRunning(oat::ports::RA_STEPS))
+               || ((direction & (NORTH | SOUTH)) && read->isAxisRunning(oat::ports::DEC_STEPS)) || ((direction & FOCUSING) && axes->isRunningFocus()))
         {
             tick();
             scheduler->yield();

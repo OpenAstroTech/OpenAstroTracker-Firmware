@@ -50,7 +50,7 @@ class FakeGps final : public oat::ports::IGps
         return hasFix;
     }
 
-    oat::ports::GpsFix fix() override
+    oat::types::GpsFix fix() override
     {
         return currentFix;
     }
@@ -58,7 +58,7 @@ class FakeGps final : public oat::ports::IGps
     bool hasFix    = false;
     int beginCalls = 0;
     int pollCalls  = 0;
-    oat::ports::GpsFix currentFix {};
+    oat::types::GpsFix currentFix {};
 };
 
 /// The ports the screen needs, wired to the fakes and to a clock the test controls.

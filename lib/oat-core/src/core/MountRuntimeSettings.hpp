@@ -28,14 +28,14 @@ class MountRuntimeSettings
         _moveRate                = 4;
     }
 
-    float stepsPerDegree(StepperAxis axis) const
+    float stepsPerDegree(oat::ports::StepperAxis axis) const
     {
-        return axis == DEC_STEPS ? _decStepsPerDegree : _raStepsPerDegree;
+        return axis == oat::ports::DEC_STEPS ? _decStepsPerDegree : _raStepsPerDegree;
     }
 
-    void setStepsPerDegree(StepperAxis axis, float value)
+    void setStepsPerDegree(oat::ports::StepperAxis axis, float value)
     {
-        (axis == DEC_STEPS ? _decStepsPerDegree : _raStepsPerDegree) = value;
+        (axis == oat::ports::DEC_STEPS ? _decStepsPerDegree : _raStepsPerDegree) = value;
     }
 
     long decLowerLimitSteps() const

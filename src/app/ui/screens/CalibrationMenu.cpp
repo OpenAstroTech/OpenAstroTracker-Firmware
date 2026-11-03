@@ -126,10 +126,10 @@ void CalibrationMenu::moveHighlight(int direction, UiPorts &ports, oat::ports::I
     switch (_state)
     {
         case State::HighlightRaSteps:
-            _raStepsPerDegree = static_cast<long>(ports.config->getStepsPerDegree(RA_STEPS) * 10.0F);
+            _raStepsPerDegree = static_cast<long>(ports.config->getStepsPerDegree(oat::ports::RA_STEPS) * 10.0F);
             break;
         case State::HighlightDecSteps:
-            _decStepsPerDegree = static_cast<long>(ports.config->getStepsPerDegree(DEC_STEPS) * 10.0F);
+            _decStepsPerDegree = static_cast<long>(ports.config->getStepsPerDegree(oat::ports::DEC_STEPS) * 10.0F);
             break;
         case State::HighlightBacklash:
             _backlashSteps = ports.config->getBacklashCorrection();
@@ -199,16 +199,16 @@ void CalibrationMenu::updatePolarDrive(oat::types::Button held, UiPorts &ports)
 
     if (_board.hasAltitude && (up || down))
     {
-        if (!ports.read->isAxisRunning(ALTITUDE_STEPS))
+        if (!ports.read->isAxisRunning(oat::ports::ALTITUDE_STEPS))
         {
-            ports.config->setSpeed(ALTITUDE_STEPS, up ? _board.altitudeSpeed : -_board.altitudeSpeed);
+            ports.config->setSpeed(oat::ports::ALTITUDE_STEPS, up ? _board.altitudeSpeed : -_board.altitudeSpeed);
         }
     }
     if (_board.hasAzimuth && (right || left))
     {
-        if (!ports.read->isAxisRunning(AZIMUTH_STEPS))
+        if (!ports.read->isAxisRunning(oat::ports::AZIMUTH_STEPS))
         {
-            ports.config->setSpeed(AZIMUTH_STEPS, right ? _board.azimuthSpeed : -_board.azimuthSpeed);
+            ports.config->setSpeed(oat::ports::AZIMUTH_STEPS, right ? _board.azimuthSpeed : -_board.azimuthSpeed);
         }
     }
 
@@ -220,13 +220,13 @@ void CalibrationMenu::updatePolarDrive(oat::types::Button held, UiPorts &ports)
     // Released: stop whichever axis is still running. Note the legacy code tested the *altitude* axis
     // with a negated `isAxisRunning()` and re-commanded a downwards speed on release; that is kept
     // verbatim, because it is what these boards have always done.
-    if (_board.hasAzimuth && ports.read->isAxisRunning(AZIMUTH_STEPS))
+    if (_board.hasAzimuth && ports.read->isAxisRunning(oat::ports::AZIMUTH_STEPS))
     {
-        ports.config->setSpeed(AZIMUTH_STEPS, 0.0F);
+        ports.config->setSpeed(oat::ports::AZIMUTH_STEPS, 0.0F);
     }
-    if (_board.hasAltitude && !ports.read->isAxisRunning(ALTITUDE_STEPS))
+    if (_board.hasAltitude && !ports.read->isAxisRunning(oat::ports::ALTITUDE_STEPS))
     {
-        ports.config->setSpeed(ALTITUDE_STEPS, -_board.altitudeSpeed);
+        ports.config->setSpeed(oat::ports::ALTITUDE_STEPS, -_board.altitudeSpeed);
     }
 }
 
@@ -434,7 +434,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
         case State::RaStepCalibration:
             if (key == oat::types::Button::Select)
             {
-                ports.config->setStepsPerDegree(RA_STEPS, 0.1F * static_cast<float>(_raStepsPerDegree));
+                ports.config->setStepsPerDegree(oat::ports::RA_STEPS, 0.1F * static_cast<float>(_raStepsPerDegree));
                 addMessage(outcome, "RA steps stored", kStoredDelay);
                 _state = State::HighlightRaSteps;
             }
@@ -449,7 +449,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
         case State::DecStepCalibration:
             if (key == oat::types::Button::Select)
             {
-                ports.config->setStepsPerDegree(DEC_STEPS, 0.1F * static_cast<float>(_decStepsPerDegree));
+                ports.config->setStepsPerDegree(oat::ports::DEC_STEPS, 0.1F * static_cast<float>(_decStepsPerDegree));
                 addMessage(outcome, "DEC steps stored.", kStoredDelay);
                 _state = State::HighlightDecSteps;
             }
@@ -485,7 +485,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
                 }
                 else
                 {
-                    ports.axes->moveBy(AZIMUTH_STEPS, 1.0F * static_cast<float>(_azimuthMinutes));
+                    ports.axes->moveBy(oat::ports::AZIMUTH_STEPS, 1.0F * static_cast<float>(_azimuthMinutes));
                     _azimuthMinutes = 0;
                 }
             }
@@ -500,7 +500,7 @@ CalibrationOutcome CalibrationMenu::handleKey(
                 }
                 else
                 {
-                    ports.axes->moveBy(ALTITUDE_STEPS, 1.0F * static_cast<float>(_altitudeMinutes));
+                    ports.axes->moveBy(oat::ports::ALTITUDE_STEPS, 1.0F * static_cast<float>(_altitudeMinutes));
                     _altitudeMinutes = 0;
                 }
             }

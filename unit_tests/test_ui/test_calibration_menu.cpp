@@ -321,7 +321,7 @@ TEST(CalibrationMenuTest, TheAzimuthEntryNudgesTheAxisByArcMinutes)
 
     menu.handleKey(pressed(Button::Select), harness.ports, nullptr, harness.display, false);
     EXPECT_EQ(1, harness.axes.moveByCalls);
-    EXPECT_EQ(AZIMUTH_STEPS, harness.axes.lastMoveDirection);
+    EXPECT_EQ(oat::ports::AZIMUTH_STEPS, harness.axes.lastMoveDirection);
     EXPECT_NEAR(1.0, static_cast<double>(harness.axes.lastArcMinutes), 1e-6);
 }
 

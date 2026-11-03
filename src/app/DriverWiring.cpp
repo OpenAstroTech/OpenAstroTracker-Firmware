@@ -11,6 +11,7 @@ constexpr float kRSense = 0.11F;
 
 #include "adapters/Tmc2209Driver.hpp"
 #include "hal/arduino/ArduinoGpioPin.hpp"
+#include "hal/arduino/Tmc2209Stepper.hpp"
 
 // The driver register programming is board knowledge, so it lives here with the pin maps and the
 // `Configuration*.hpp` macros rather than in `Mount`. The bodies are the ones `app::MountExecutor::configure*
@@ -121,18 +122,23 @@ struct Tmc2209Axis {
 
 /// Opens the transport and applies its two preamble registers. The software-serial driver needs
 /// them before the first UART write can be understood; the hardware-serial one needs nothing.
+///
+/// The backend and the port adapter around it are one static object per mounting point: a board
+/// builds its drivers once, at boot, and keeps them for the lifetime of the program. `Slot` is
+/// what gives each axis its own storage.
+template <oat::hal::Tmc2209Slot Slot>
 oat::ports::IMotorDriver *openTmc2209(const Tmc2209Port &port, float rsense, byte address)
 {
     #if SW_SERIAL_UART == 0
-    auto *driver = new oat::adapters::Tmc2209Driver(port.serial, rsense, address);
-    driver->begin();
+    static oat::adapters::Tmc2209Driver driver(oat::hal::makeTmc2209Driver<Slot>(*port.serial, rsense, address));
+    driver.begin();
     #else
-    auto *driver = new oat::adapters::Tmc2209Driver(port.rx, port.tx, rsense, address);
-    driver->beginSerial(19200);
-    driver->mstep_reg_select(true);
-    driver->pdn_disable(true);
+    static oat::adapters::Tmc2209Driver driver(oat::hal::makeTmc2209Driver<Slot>(port.rx, port.tx, rsense, address));
+    driver.beginSerial(19200);
+    driver.mstep_reg_select(true);
+    driver.pdn_disable(true);
     #endif
-    return driver;
+    return &driver;
 }
 
 /// The one configuration sequence every TMC2209 axis shares.
@@ -140,9 +146,10 @@ oat::ports::IMotorDriver *openTmc2209(const Tmc2209Port &port, float rsense, byt
 /// The order is the hardware-serial one. The software-serial builders used to write `semin` before
 /// `microsteps`; `semin` (CoolStep minimum) and `microsteps` are different registers, so the swap
 /// changed nothing, and one order for both transports is the point of this function.
+template <oat::hal::Tmc2209Slot Slot>
 oat::ports::IMotorDriver *buildTmc2209Axis(const Tmc2209Port &port, float rsense, byte address, const Tmc2209Axis &axis)
 {
-    oat::ports::IMotorDriver *driver = openTmc2209(port, rsense, address);
+    oat::ports::IMotorDriver *driver = openTmc2209<Slot>(port, rsense, address);
 
     bool uartRxConnected = false;
     #if UART_CONNECTION_TEST_TXRX == 1
@@ -170,7 +177,7 @@ oat::ports::IMotorDriver *buildTmc2209Axis(const Tmc2209Port &port, float rsense
         driver->iholddelay(15);
         driver->TPOWERDOWN(255);
     }
-    driver->toff(oat::adapters::kTmc2209Toff);
+    driver->toff(oat::hal::kTmc2209Toff);
     driver->en_spreadCycle(axis.spreadCycle);
     driver->blank_time(24);
     driver->microsteps(axis.microsteps);
@@ -215,7 +222,7 @@ oat::ports::IMotorDriver *buildRADriver(
                               static_cast<uint16_t>(oat::core::microstepRegisterValue(config.raTrackingMicrosteps())),  // starts in tracking
                               RA_EN_PIN,
                               {/*pdnDisable=*/true, /*standstillPowerDown=*/false, /*trimClock=*/true}};
-    return buildTmc2209Axis(port, rsense, address, axis);
+    return buildTmc2209Axis<oat::hal::Tmc2209Slot::Ra>(port, rsense, address, axis);
 }
 #endif
 
@@ -241,7 +248,7 @@ oat::ports::IMotorDriver *buildDECDriver(
                               static_cast<uint16_t>(oat::core::microstepRegisterValue(config.decGuidingMicrosteps())),  // starts in guiding
                               DEC_EN_PIN,
                               {/*pdnDisable=*/true, /*standstillPowerDown=*/kDecStandstillPowerDown, /*trimClock=*/false}};
-    return buildTmc2209Axis(port, rsense, address, axis);
+    return buildTmc2209Axis<oat::hal::Tmc2209Slot::Dec>(port, rsense, address, axis);
 }
 #endif
 
@@ -259,7 +266,7 @@ oat::ports::IMotorDriver *buildAZDriver(const Tmc2209Port &port, float rsense, b
                               static_cast<uint16_t>(oat::core::microstepRegisterValue(AZ_MICROSTEPPING)),
                               AZ_EN_PIN,
                               {/*pdnDisable=*/false, /*standstillPowerDown=*/false, /*trimClock=*/false}};
-    return buildTmc2209Axis(port, rsense, address, axis);
+    return buildTmc2209Axis<oat::hal::Tmc2209Slot::Az>(port, rsense, address, axis);
 }
 #endif
 
@@ -277,7 +284,7 @@ oat::ports::IMotorDriver *buildALTDriver(const Tmc2209Port &port, float rsense, 
                               static_cast<uint16_t>(oat::core::microstepRegisterValue(ALT_MICROSTEPPING)),
                               ALT_EN_PIN,
                               {/*pdnDisable=*/false, /*standstillPowerDown=*/false, /*trimClock=*/false}};
-    return buildTmc2209Axis(port, rsense, address, axis);
+    return buildTmc2209Axis<oat::hal::Tmc2209Slot::Alt>(port, rsense, address, axis);
 }
 #endif
 
@@ -295,7 +302,7 @@ oat::ports::IMotorDriver *buildFocusDriver(const Tmc2209Port &port, float rsense
                                    static_cast<uint16_t>(oat::core::microstepRegisterValue(FOCUS_MICROSTEPPING)),
                                    FOCUS_EN_PIN,
                                    {/*pdnDisable=*/false, /*standstillPowerDown=*/false, /*trimClock=*/false}};
-    oat::ports::IMotorDriver *driver = buildTmc2209Axis(port, rsense, address, axis);
+    oat::ports::IMotorDriver *driver = buildTmc2209Axis<oat::hal::Tmc2209Slot::Focus>(port, rsense, address, axis);
 
     #if FOCUSER_ALWAYS_ON == 1
     OAT_LOG(logSink, DEBUG_FOCUS, "[FOCUS]: Always on -> TMC2209U enabling driver pin.");

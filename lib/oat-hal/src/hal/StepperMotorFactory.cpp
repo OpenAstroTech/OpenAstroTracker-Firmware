@@ -23,6 +23,72 @@ namespace oat
 namespace hal
 {
 
+#if !(defined(ARDUINO_AVR_ATmega2560) && defined(NEW_STEPPER_LIB))
+namespace
+{
+/// One engine per role, in static storage: the mount keeps every axis for the lifetime of the
+/// program, so building a fresh engine per call would only allocate. Each role has its own engine
+/// because the two RA engines and the two DEC engines run at different microstep resolutions.
+IStepperMotor &motorFor(AxisRole role, uint8_t pin1, uint8_t pin2)
+{
+    switch (role)
+    {
+        case AxisRole::RaSlew:
+        {
+            static AccelStepper engine(AccelStepper::DRIVER, pin1, pin2);
+            static AccelStepperMotor motor(engine);
+            return motor;
+        }
+        case AxisRole::RaTracking:
+        {
+            static AccelStepper engine(AccelStepper::DRIVER, pin1, pin2);
+            static AccelStepperMotor motor(engine);
+            return motor;
+        }
+        case AxisRole::DecSlew:
+        {
+            static AccelStepper engine(AccelStepper::DRIVER, pin1, pin2);
+            static AccelStepperMotor motor(engine);
+            return motor;
+        }
+        case AxisRole::DecGuide:
+        {
+            static AccelStepper engine(AccelStepper::DRIVER, pin1, pin2);
+            static AccelStepperMotor motor(engine);
+            return motor;
+        }
+    #if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE)
+        case AxisRole::Az:
+        {
+            static AccelStepper engine(AccelStepper::DRIVER, pin1, pin2);
+            static AccelStepperMotor motor(engine);
+            return motor;
+        }
+    #endif
+    #if (ALT_STEPPER_TYPE != STEPPER_TYPE_NONE)
+        case AxisRole::Alt:
+        {
+            static AccelStepper engine(AccelStepper::DRIVER, pin1, pin2);
+            static AccelStepperMotor motor(engine);
+            return motor;
+        }
+    #endif
+    #if (FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE)
+        case AxisRole::Focus:
+        {
+            static AccelStepper engine(AccelStepper::DRIVER, pin1, pin2);
+            static AccelStepperMotor motor(engine);
+            return motor;
+        }
+    #endif
+    }
+    static AccelStepper engine(AccelStepper::DRIVER, pin1, pin2);
+    static AccelStepperMotor motor(engine);
+    return motor;
+}
+}  // namespace
+#endif
+
 IStepperMotor *makeAxisMotor(AxisRole role, uint8_t pin1, uint8_t pin2)
 {
 #if defined(ARDUINO_AVR_ATmega2560) && defined(NEW_STEPPER_LIB)
@@ -51,8 +117,7 @@ IStepperMotor *makeAxisMotor(AxisRole role, uint8_t pin1, uint8_t pin2)
     }
     return nullptr;
 #else
-    (void) role;
-    return new AccelStepperMotor(*new AccelStepper(AccelStepper::DRIVER, pin1, pin2));
+    return &motorFor(role, pin1, pin2);
 #endif
 }
 

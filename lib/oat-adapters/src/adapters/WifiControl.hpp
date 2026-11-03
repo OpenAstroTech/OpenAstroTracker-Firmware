@@ -45,10 +45,12 @@ class WifiControl
     void (*_mountTick)();
     MeadeCommandAdapter *_cmdProcessor;
 
+    /// The stack's own sockets, borrowed for the lifetime of the program.
     oat::hal::ITcpListener *_tcpServer = nullptr;
     oat::hal::IUdpSocket *_udp         = nullptr;
 
-    /// The accepted peer, if any. Owned: every accept yields a new connection.
+    /// The accepted peer, if any, borrowed from the listener: it is the same object for every
+    /// peer, so the port and the transport below are built once over it and only reset.
     oat::hal::ITcpConnection *_client                     = nullptr;
     oat::adapters::TcpConnectionPort *_clientPort         = nullptr;
     oat::adapters::SerialTransport<128> *_clientTransport = nullptr;

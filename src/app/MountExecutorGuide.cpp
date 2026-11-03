@@ -97,7 +97,7 @@ void MountExecutor::guidePulse(byte direction, int duration)
             OAT_LOG(_deps.logger,
                     DEBUG_STEPPERS | DEBUG_GUIDE,
                     "[GUIDE]: guidePulse:   DEC steps/deg       : %f",
-                    _settings.stepsPerDegree(DEC_STEPS));
+                    _settings.stepsPerDegree(oat::ports::DEC_STEPS));
             OAT_LOG(_deps.logger,
                     DEBUG_STEPPERS | DEBUG_GUIDE,
                     "[GUIDE]: guidePulse:   DEC Microstep ratio : %f",
@@ -112,7 +112,7 @@ void MountExecutor::guidePulse(byte direction, int duration)
             OAT_LOG(_deps.logger,
                     DEBUG_STEPPERS | DEBUG_GUIDE,
                     "[GUIDE]: guidePulse:   RA  steps/deg       : %f",
-                    _settings.stepsPerDegree(RA_STEPS));
+                    _settings.stepsPerDegree(oat::ports::RA_STEPS));
             OAT_LOG(_deps.logger,
                     DEBUG_STEPPERS | DEBUG_GUIDE,
                     "[GUIDE]: guidePulse:   RA  Microstep ratio : %f",
@@ -123,9 +123,9 @@ void MountExecutor::guidePulse(byte direction, int duration)
         // RA stepper moves at either 2.5x sidereal rate or 0.5x sidereal rate.
         // Also compensate for microstepping mode change between slew & guiding/tracking
         const oat::core::GuideAxisGeometry raGeometry
-            = {_settings.stepsPerDegree(RA_STEPS), _config.raTrackingMicrosteps(), _config.raSlewMicrosteps, guide.raPulseMultiplier};
+            = {_settings.stepsPerDegree(oat::ports::RA_STEPS), _config.raTrackingMicrosteps(), _config.raSlewMicrosteps, guide.raPulseMultiplier};
         const oat::core::GuideAxisGeometry decGeometry
-            = {_settings.stepsPerDegree(DEC_STEPS), _config.decGuidingMicrosteps(), _config.decSlewMicrosteps, guide.decPulseMultiplier};
+            = {_settings.stepsPerDegree(oat::ports::DEC_STEPS), _config.decGuidingMicrosteps(), _config.decSlewMicrosteps, guide.decPulseMultiplier};
 
         // TODO: Do we need to track how many steps the steppers took and add them to the GoHome calculation?
         // If so, we need to remember where we were when we started the guide pulse. Then at the end,
@@ -260,7 +260,7 @@ void MountExecutor::guidePulse(byte direction, int duration)
 /////////////////////////////////
 void MountExecutor::startDriftAlignment(int durationSecs)
 {
-    _coordinator.drift().begin(durationSecs, _settings.stepsPerDegree(RA_STEPS));
+    _coordinator.drift().begin(durationSecs, _settings.stepsPerDegree(oat::ports::RA_STEPS));
 }
 
 void MountExecutor::updateDriftAlignment(unsigned long now)

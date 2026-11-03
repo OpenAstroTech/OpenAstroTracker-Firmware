@@ -59,11 +59,8 @@ WifiControl::WifiControl(oat::hal::IWifiStack &stack, void (*mountTick)()) : _st
 
 WifiControl::~WifiControl()
 {
-    delete _clientTransport;
-    delete _clientPort;
-    delete _client;
-    delete _tcpServer;
-    delete _udp;
+    // Nothing to destroy: the stack owns the sockets and the listener owns the accepted
+    // connection, so this object only ever held references to them.
 }
 
 void WifiControl::setup()
@@ -158,7 +155,6 @@ String WifiControl::getStatus()
 
 void WifiControl::establishServers()
 {
-    delete _tcpServer;
     _tcpServer = _stack.createTcpListener();
     if (_tcpServer != nullptr)
     {
@@ -166,7 +162,6 @@ void WifiControl::establishServers()
         _tcpServer->setNoDelay(true);
     }
 
-    delete _udp;
     _udp = _stack.createUdpSocket();
     if (_udp != nullptr)
     {
@@ -246,18 +241,22 @@ void WifiControl::tcpLoop()
             _cmdProcessor->transportGone(_clientTransport);
         }
 
-        delete _clientPort;
-        delete _client;
         _client = _tcpServer->accept();
         if (_client == nullptr || !_client->connected())
         {
             return;
         }
 
-        // The port and the transport are per-connection, because the accepted socket is a new
-        // object every time while the framing state is not.
-        _clientPort      = new oat::adapters::TcpConnectionPort(*_client);
-        _clientTransport = new oat::adapters::SerialTransport<128>(*_clientPort, true);
+        // The listener hands out one connection object and re-attaches it to each peer, so the
+        // port and the transport are built once and then reused: the framing state lives in the
+        // transport and is reset when a peer leaves.
+        if (_clientPort == nullptr)
+        {
+            static oat::adapters::TcpConnectionPort port(*_client);
+            static oat::adapters::SerialTransport<128> transport(port, true);
+            _clientPort      = &port;
+            _clientTransport = &transport;
+        }
     }
 
     // Framing, the 0x06 handshake reply and the write-back all live in the transport, so this

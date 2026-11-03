@@ -73,15 +73,15 @@ class FakeOptionalAxes final : public oat::ports::IMountOptionalAxes
     }
 
     // --- configuration (the optional axes port extends it) ---
-    float getStepsPerDegree(StepperAxis) override
+    float getStepsPerDegree(oat::ports::StepperAxis) override
     {
         return stepsPerDegree;
     }
-    void setStepsPerDegree(StepperAxis, float steps) override
+    void setStepsPerDegree(oat::ports::StepperAxis, float steps) override
     {
         stepsPerDegree = steps;
     }
-    void setSpeed(StepperAxis, float speedDegsPerSec) override
+    void setSpeed(oat::ports::StepperAxis, float speedDegsPerSec) override
     {
         lastSpeed = speedDegsPerSec;
     }
@@ -116,11 +116,11 @@ class FakeOptionalAxes final : public oat::ports::IMountOptionalAxes
         lowerLimit = 0.0f;
         upperLimit = 0.0f;
     }
-    void setHomingOffset(StepperAxis, long offset) override
+    void setHomingOffset(oat::ports::StepperAxis, long offset) override
     {
         homingOffset = offset;
     }
-    long getHomingOffset(StepperAxis) override
+    long getHomingOffset(oat::ports::StepperAxis) override
     {
         return homingOffset;
     }
@@ -146,7 +146,7 @@ class FakeOptionalAxes final : public oat::ports::IMountOptionalAxes
     void stopSlewing(int) override
     {
     }
-    void stopSlewing(StepperAxis) override
+    void stopSlewing(oat::ports::StepperAxis) override
     {
     }
     void startSlewingToTarget() override
@@ -161,10 +161,10 @@ class FakeOptionalAxes final : public oat::ports::IMountOptionalAxes
     void guidePulse(uint8_t, int) override
     {
     }
-    void moveStepperBy(StepperAxis, long) override
+    void moveStepperBy(oat::ports::StepperAxis, long) override
     {
     }
-    void moveStepperTo(StepperAxis, long) override
+    void moveStepperTo(oat::ports::StepperAxis, long) override
     {
     }
     bool isSlewingRAorDEC() const override
@@ -187,7 +187,7 @@ class FakeOptionalAxes final : public oat::ports::IMountOptionalAxes
     void startDriftAlignment(int) override
     {
     }
-    bool findHomeByHallSensor(StepperAxis, int, int) override
+    bool findHomeByHallSensor(oat::ports::StepperAxis, int, int) override
     {
         return false;
     }

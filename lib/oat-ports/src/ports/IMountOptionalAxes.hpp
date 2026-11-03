@@ -52,7 +52,7 @@ class IMountOptionalAxes : public IMountConfiguration
     // --- azimuth / altitude ---
 
     /// Nudges one AZ/ALT axis by `arcMinutes`. `direction` selects the axis
-    /// (`AZIMUTH_STEPS` or `ALTITUDE_STEPS`).
+    /// (`oat::ports::AZIMUTH_STEPS` or `oat::ports::ALTITUDE_STEPS`).
     virtual void moveBy(int direction, float arcMinutes) = 0;
 
     /// Declares the current AZ/ALT position to be the home position and persists it. A no-op on a

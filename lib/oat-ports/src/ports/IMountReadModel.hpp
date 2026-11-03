@@ -59,11 +59,11 @@ class IMountReadModel
 
     /// Current stepper position of one axis, in its own microsteps. The `int` overload takes a
     /// movement direction (`WEST`, `NORTH`, `TRACKING`) as the menu screens do.
-    virtual long getCurrentStepperPosition(StepperAxis which) = 0;
+    virtual long getCurrentStepperPosition(oat::ports::StepperAxis which) = 0;
     virtual long getCurrentStepperPosition(int direction)     = 0;
 
     /// Whether the step generator is driving this axis right now.
-    virtual bool isAxisRunning(StepperAxis axis) = 0;
+    virtual bool isAxisRunning(oat::ports::StepperAxis axis) = 0;
 
     /// True when neither the RA nor the DEC axis is moving and no park sequence is running.
     virtual bool isSlewingIdle() const = 0;

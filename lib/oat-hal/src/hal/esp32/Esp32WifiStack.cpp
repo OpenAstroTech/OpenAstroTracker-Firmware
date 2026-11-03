@@ -56,6 +56,13 @@ WifiStatus toHalStatus(wl_status_t status)
 class Esp32TcpConnection final : public ITcpConnection
 {
   public:
+    /// Takes over the accepted socket. The listener owns this object and re-attaches it to each
+    /// new peer, so a caller's reference to it stays valid across connections.
+    void attach(const WiFiClient &client)
+    {
+        _client = client;
+    }
+
     bool connected() override
     {
         return _client.connected();
@@ -111,9 +118,11 @@ class Esp32TcpListener final : public ITcpListener
             return nullptr;
         }
 
-        Esp32TcpConnection *connection = new Esp32TcpConnection();
-        connection->_client            = client;
-        return connection;
+        // One peer at a time: the mount serves a single host, and a second one would be answered
+        // in the first one's framing state.
+        static Esp32TcpConnection connection;
+        connection.attach(client);
+        return &connection;
     }
 
     void stop() override
@@ -246,12 +255,14 @@ void Esp32WifiStack::disconnect()
 
 ITcpListener *Esp32WifiStack::createTcpListener()
 {
-    return new Esp32TcpListener();
+    static Esp32TcpListener listener;
+    return &listener;
 }
 
 IUdpSocket *Esp32WifiStack::createUdpSocket()
 {
-    return new Esp32UdpSocket();
+    static Esp32UdpSocket socket;
+    return &socket;
 }
 
 }  // namespace hal

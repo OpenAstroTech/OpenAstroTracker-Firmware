@@ -50,11 +50,11 @@ void MountExecutor::readPersistentData()
 
     const oat::core::PersistedSettings stored = oat::core::loadPersistedSettings(*_deps.settings);
 
-    _settings.setStepsPerDegree(RA_STEPS, stored.raStepsPerDegree);
-    OAT_LOG(_deps.logger, DEBUG_INFO, "[MOUNT]: EEPROM: RA steps/deg is %f", _settings.stepsPerDegree(RA_STEPS));
+    _settings.setStepsPerDegree(oat::ports::RA_STEPS, stored.raStepsPerDegree);
+    OAT_LOG(_deps.logger, DEBUG_INFO, "[MOUNT]: EEPROM: RA steps/deg is %f", _settings.stepsPerDegree(oat::ports::RA_STEPS));
 
-    _settings.setStepsPerDegree(DEC_STEPS, stored.decStepsPerDegree);
-    OAT_LOG(_deps.logger, DEBUG_INFO, "[MOUNT]: EEPROM: DEC steps/deg is %f", _settings.stepsPerDegree(DEC_STEPS));
+    _settings.setStepsPerDegree(oat::ports::DEC_STEPS, stored.decStepsPerDegree);
+    OAT_LOG(_deps.logger, DEBUG_INFO, "[MOUNT]: EEPROM: DEC steps/deg is %f", _settings.stepsPerDegree(oat::ports::DEC_STEPS));
 
     if (kHasAzStepper)
     {
@@ -94,7 +94,7 @@ void MountExecutor::readPersistentData()
     const oat::core::LimitConfig limits  = buildLimitConfig();
     const oat::core::DecLimits decLimits = oat::core::decLimitsFromStored(stored.decLowerLimitDegrees,
                                                                 stored.decUpperLimitDegrees,
-                                                                _settings.stepsPerDegree(DEC_STEPS),
+                                                                _settings.stepsPerDegree(oat::ports::DEC_STEPS),
                                                                 limits.decLimitDownDegrees,
                                                                 limits.decLimitUpDegrees);
     _settings.setDecLowerLimitSteps(decLimits.lowerSteps);

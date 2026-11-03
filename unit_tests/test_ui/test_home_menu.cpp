@@ -29,7 +29,7 @@ class RecordingMotion final : public oat::ports::IMountMotion
     void stopSlewing(int) override
     {
     }
-    void stopSlewing(StepperAxis) override
+    void stopSlewing(oat::ports::StepperAxis) override
     {
     }
     void startSlewingToTarget() override
@@ -46,10 +46,10 @@ class RecordingMotion final : public oat::ports::IMountMotion
     void guidePulse(uint8_t, int) override
     {
     }
-    void moveStepperBy(StepperAxis, long) override
+    void moveStepperBy(oat::ports::StepperAxis, long) override
     {
     }
-    void moveStepperTo(StepperAxis, long) override
+    void moveStepperTo(oat::ports::StepperAxis, long) override
     {
     }
     bool isSlewingRAorDEC() const override
@@ -72,7 +72,7 @@ class RecordingMotion final : public oat::ports::IMountMotion
     void startDriftAlignment(int) override
     {
     }
-    bool findHomeByHallSensor(StepperAxis, int, int) override
+    bool findHomeByHallSensor(oat::ports::StepperAxis, int, int) override
     {
         return false;
     }

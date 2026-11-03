@@ -155,7 +155,7 @@ class FocusController
 
     /// A signed speed picks the direction; the axis then targets a far position so it
     /// keeps moving until something stops it. A speed of zero stops the axis, which is
-    /// what the legacy `setSpeed(FOCUS_STEPS, 0)` did.
+    /// what the legacy `setSpeed(oat::ports::FOCUS_STEPS, 0)` did.
     void runAtSpeed(float signedSpeed)
     {
         if (!attached())

@@ -9,8 +9,8 @@ namespace hal
 
 /// Register-level access to a TMC stepper driver (UART variants).
 ///
-/// Names mirror the TMCStepper library so `Tmc2209Driver` stays a translation
-/// layer. The surface is what `Mount` configures today; register access is
+/// Names mirror the TMCStepper library so `adapters::Tmc2209Driver` stays a
+/// translation layer and never names a library type. The surface is what `Mount` configures today; register access is
 /// write-mostly and the handful of readable fields are the getters at the bottom.
 class ITmcDriver
 {
@@ -24,6 +24,9 @@ class ITmcDriver
     virtual void begin() = 0;
 
     virtual void beginSerial(uint32_t baudRate) = 0;
+
+    /// Asks the driver to identify itself over UART. True when it answered.
+    virtual bool testConnection() = 0;
 
     // --- current and chopper configuration ---------------------------------
 
@@ -62,6 +65,14 @@ class ITmcDriver
     virtual void I_scale_analog(bool value) = 0;
 
     virtual void fclktrim(uint8_t value) = 0;
+
+    // --- motion and shaft ---------------------------------------------------
+
+    /// Raw velocity mode: drives the shaft at a fixed rate with no step pulses from the MCU.
+    virtual void VACTUAL(int32_t value) = 0;
+
+    /// Selects which coil pair the self-test velocity drives.
+    virtual void shaft(bool value) = 0;
 
     // --- read-back ---------------------------------------------------------
 

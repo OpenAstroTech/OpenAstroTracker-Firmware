@@ -188,7 +188,7 @@ void InfoMenu::render(oat::ports::IMountReadModel &read,
 
         case 9:
             {
-                const LocalDate date = siteTime.getLocalDate();
+                const oat::ports::LocalDate date = siteTime.getLocalDate();
                 OAT_SNPRINTF(row, sizeof(row), "Date: %04d-%02d-%02d", date.year, date.month, date.day);
             }
             break;

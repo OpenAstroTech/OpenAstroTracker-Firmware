@@ -15,47 +15,29 @@
 
 namespace
 {
-/// Splits on `splitChar` into a heap array of `String`s terminated by an empty one. Moved here from
-/// `Utility.cpp`: this console is its only caller, and it is the one place in the firmware that is
-/// allowed to allocate for formatting.
-String *splitStringBy(String str, char splitChar)
+/// The next `splitChar`-separated field of `cursor`, which it advances past.
+///
+/// Moved here from `Utility.cpp`, where it built a heap array of every field: this console is its
+/// only caller and it walks the fields in order, so a cursor does the same job without allocating.
+/// Returns an empty `String` when the input is exhausted, which is the sentinel the array ended in.
+String nextField(String &cursor, char splitChar)
 {
-    unsigned int count = 1;  // At least one string if input is non-empty
-
-    // Count occurrences of splitChar to determine the number of splits
-    for (unsigned int i = 0; i < str.length(); i++)
+    if (cursor.length() == 0)
     {
-        if (str[i] == splitChar)
-        {
-            count++;
-        }
+        return String();
     }
 
-    // Dynamically allocate memory for the resulting array
-    String *array  = new String[count + 1];  // +1 for the nullptr terminator
-    unsigned int r = 0;                      // Start of the substring
-    unsigned int t = 0;                      // Index in the result array
-
-    // Iterate through the string to split it
-    for (unsigned int i = 0; i < str.length(); i++)
+    const int separator = cursor.indexOf(splitChar);
+    if (separator < 0)
     {
-        if (str[i] == splitChar)
-        {
-            array[t++] = str.substring(r, i);  // Store substring
-            r          = i + 1;                // Move start to next character
-        }
+        const String field = cursor;
+        cursor             = String();
+        return field;
     }
 
-    // Add the last part of the string
-    if (r < str.length())
-    {
-        array[t++] = str.substring(r);
-    }
-
-    // Mark the end of the array with ""
-    array[t] = "";
-
-    return array;
+    const String field = cursor.substring(0, separator);
+    cursor             = cursor.substring(separator + 1);
+    return field;
 }
 
 }  // namespace
@@ -220,7 +202,8 @@ TestMenu::TestMenu(int level, String name, String parent, TestMenuItem *choices,
     _secondaryDistance = 1;
     if (_currentMenu == nullptr)
     {
-        _backItem = new TestMenuItem(MENU_BACK);
+        static TestMenuItem backItem(MENU_BACK);
+        _backItem = &backItem;
         TestMenu::_backItem->setKey(0);
     }
     _currentMenu = this;  // Set the last created menu as the current menu
@@ -263,38 +246,36 @@ String getComponent(const String &comp)
     return F("Unknown component");
 }
 
-void printStepperInfo(StepperAxis axis, String info)
+void printStepperInfo(oat::ports::StepperAxis axis, String info)
 {
-    String *splitInfo = splitStringBy(info, '|');
-    String *stp       = splitInfo;
-    Serial.println(axis == RA_STEPS ? "RA Info" : "DEC Info");
+    String cursor = info;
+    Serial.println(axis == oat::ports::RA_STEPS ? "RA Info" : "DEC Info");
     Serial.println(F("--------"));
     Serial.print(F("       Stepper type: "));
-    Serial.println(*stp);
-    stp++;
+    Serial.println(nextField(cursor, '|'));
     Serial.print(F("               Gear: "));
-    Serial.print(*stp);
+    Serial.print(nextField(cursor, '|'));
     Serial.println(F("-tooth"));
-    stp++;
-    if (*stp == "400")
+    const String stepsPerRevolution = nextField(cursor, '|');
+    if (stepsPerRevolution == "400")
     {
         Serial.println(F("         Resolution: 0.9 deg (400 steps/revolution)"));
     }
-    else if (*stp == "200")
+    else if (stepsPerRevolution == "200")
     {
         Serial.println(F("         Resolution: 1.8 deg (200 steps/revolution)"));
     }
     else
     {
         Serial.print(F("         Resolution: "));
-        Serial.print(*stp);
+        Serial.print(stepsPerRevolution);
         Serial.println(F(" steps/revolution"));
     }
     const oat::core::MountConfig motion = oat::app::buildMountConfig();
 
     Serial.print(F("    Slew Microsteps: "));
-    Serial.println(axis == RA_STEPS ? motion.raSlewMicrosteps : motion.decSlewMicrosteps);
-    if (axis == RA_STEPS)
+    Serial.println(axis == oat::ports::RA_STEPS ? motion.raSlewMicrosteps : motion.decSlewMicrosteps);
+    if (axis == oat::ports::RA_STEPS)
     {
         Serial.print(F("Tracking Microsteps: "));
         Serial.println(motion.raTrackingMicrosteps());
@@ -309,15 +290,13 @@ void printStepperInfo(StepperAxis axis, String info)
 
     Serial.print(F("       Steps/degree: "));
     Serial.println(ui.config->getStepsPerDegree(axis));
-    delete[] splitInfo;
 }
 
 void TestMenu::listHardware() const
 {
     Serial.println(F("Firmware is configured to support these hardware components:"));
-    String *hw = splitStringBy(String(ui.read->getMountHardwareInfo()), ',');
-    String *p  = hw;
-    int index  = 0;
+    String cursor = String(ui.read->getMountHardwareInfo());
+    int index     = 0;
     Serial.print(F("              Mount: "));
     #ifdef OAM
     Serial.println(F("OpenAstroMount (OAM)"));
@@ -329,13 +308,19 @@ void TestMenu::listHardware() const
         #endif
     #endif
 
-    while (p->length() > 0)
+    while (true)
     {
+        const String field = nextField(cursor, ',');
+        if (field.length() == 0)
+        {
+            break;
+        }
+
         switch (index)
         {
             case 0:
                 Serial.print(F("              Board: "));
-                Serial.println(*p);
+                Serial.println(field);
                 Serial.print(F("    Stepper library: "));
     #ifdef NEW_STEPPER_LIB
                 Serial.println(F("InterruptAccelStepper (new)"));
@@ -344,26 +329,24 @@ void TestMenu::listHardware() const
     #endif
                 break;
             case 1:
-                printStepperInfo(RA_STEPS, *p);
+                printStepperInfo(oat::ports::RA_STEPS, field);
                 break;
             case 2:
-                printStepperInfo(DEC_STEPS, *p);
+                printStepperInfo(oat::ports::DEC_STEPS, field);
                 Serial.println(F("Add-Ons"));
                 Serial.println(F("--------"));
                 break;
             default:
-                if (!p->startsWith("NO_"))
+                if (!field.startsWith("NO_"))
                 {
-                    String component = getComponent(*p);
+                    String component = getComponent(field);
                     Serial.print(F("          Component: "));
                     Serial.println(component);
                 }
                 break;
         }
-        p++;
         index++;
     }
-    delete[] hw;
 }
 
 void TestMenu::connectDriver(String axisStr)
@@ -454,8 +437,8 @@ void TestMenu::onKeyPressed(int key)
                 }
                 else if (action == F("GoHome"))
                 {
-                    _startDEC  = ui.read->getCurrentStepperPosition(DEC_STEPS);
-                    _startRA   = ui.read->getCurrentStepperPosition(RA_STEPS);
+                    _startDEC  = ui.read->getCurrentStepperPosition(oat::ports::DEC_STEPS);
+                    _startRA   = ui.read->getCurrentStepperPosition(oat::ports::RA_STEPS);
                     _targetDEC = 0;
                     _targetRA  = 0;
                     ui.motion->startSlewingToHome();
@@ -468,28 +451,28 @@ void TestMenu::onKeyPressed(int key)
                 }
                 else if (action == F("MoveRAAxis"))
                 {
-                    long stepsPerDegree = ui.config->getStepsPerDegree(RA_STEPS);
+                    long stepsPerDegree = ui.config->getStepsPerDegree(oat::ports::RA_STEPS);
                     String output       = F("Moving RA axis by 1hr (15 degrees, ");
                     output += stepsPerDegree * 15;
                     output += " steps) " + actionArg;
                     Serial.println(output);
-                    TestMenu::_startRA  = ui.read->getCurrentStepperPosition(RA_STEPS);
+                    TestMenu::_startRA  = ui.read->getCurrentStepperPosition(oat::ports::RA_STEPS);
                     long steps          = (actionArg == "CCW" ? -1 : 1) * stepsPerDegree * 15;
                     TestMenu::_targetRA = TestMenu::_startRA + steps;
-                    ui.motion->moveStepperBy(RA_STEPS, steps);
+                    ui.motion->moveStepperBy(oat::ports::RA_STEPS, steps);
                     _internalState |= DISPLAY_RA;
                 }
                 else if (action == F("MoveDECAxis"))
                 {
-                    long stepsPerDegree = ui.config->getStepsPerDegree(DEC_STEPS);
+                    long stepsPerDegree = ui.config->getStepsPerDegree(oat::ports::DEC_STEPS);
                     String output       = F("Moving DEC axis by 15 degrees (");
                     output += stepsPerDegree * 15;
                     output += " steps) " + actionArg;
                     Serial.println(output);
-                    TestMenu::_startDEC  = ui.read->getCurrentStepperPosition(DEC_STEPS);
+                    TestMenu::_startDEC  = ui.read->getCurrentStepperPosition(oat::ports::DEC_STEPS);
                     long steps           = (actionArg == "DOWN" ? -1 : 1) * stepsPerDegree * 15;
                     TestMenu::_targetDEC = TestMenu::_startDEC + steps;
-                    ui.motion->moveStepperBy(DEC_STEPS, steps);
+                    ui.motion->moveStepperBy(oat::ports::DEC_STEPS, steps);
                     _internalState |= DISPLAY_DEC;
                 }
     #if AZ_STEPPER_TYPE != STEPPER_TYPE_NONE
@@ -499,9 +482,9 @@ void TestMenu::onKeyPressed(int key)
                     output += String(AZIMUTH_STEPS_PER_ARC_MINUTE * _secondaryDistance, 0) + " steps) " + actionArg;
                     Serial.println(output);
                     float arcmins       = actionArg == "LEFT" ? _secondaryDistance : -_secondaryDistance;
-                    TestMenu::_startAZ  = ui.read->getCurrentStepperPosition(AZIMUTH_STEPS);
+                    TestMenu::_startAZ  = ui.read->getCurrentStepperPosition(oat::ports::AZIMUTH_STEPS);
                     TestMenu::_targetAZ = TestMenu::_startAZ + arcmins * AZIMUTH_STEPS_PER_ARC_MINUTE;
-                    ui.axes->moveBy(AZIMUTH_STEPS, arcmins);
+                    ui.axes->moveBy(oat::ports::AZIMUTH_STEPS, arcmins);
                     _internalState |= DISPLAY_AZ;
                 }
     #endif
@@ -512,9 +495,9 @@ void TestMenu::onKeyPressed(int key)
                     output += String(ALTITUDE_STEPS_PER_ARC_MINUTE * _secondaryDistance, 0) + " steps) " + actionArg;
                     Serial.println(output);
                     float arcmins        = actionArg == "UP" ? _secondaryDistance : -_secondaryDistance;
-                    TestMenu::_startALT  = ui.read->getCurrentStepperPosition(ALTITUDE_STEPS);
+                    TestMenu::_startALT  = ui.read->getCurrentStepperPosition(oat::ports::ALTITUDE_STEPS);
                     TestMenu::_targetALT = TestMenu::_startALT + arcmins * ALTITUDE_STEPS_PER_ARC_MINUTE;
-                    ui.axes->moveBy(ALTITUDE_STEPS, arcmins);
+                    ui.axes->moveBy(oat::ports::ALTITUDE_STEPS, arcmins);
                     _internalState |= DISPLAY_ALT;
                 }
     #endif
@@ -562,10 +545,10 @@ void TestMenu::displayStepperPos() const
     snprintf_P(buffer,
                sizeof(buffer),
                (const char *) F("  RA: %8ld%c   ALT: %8ld%c   TRK: %8ld%c"),
-               ui.read->getCurrentStepperPosition(RA_STEPS),
-               ui.read->isAxisRunning(RA_STEPS) ? '^' : ' ',
-               ui.read->getCurrentStepperPosition(ALTITUDE_STEPS),
-               ui.read->isAxisRunning(ALTITUDE_STEPS) ? '^' : ' ',
+               ui.read->getCurrentStepperPosition(oat::ports::RA_STEPS),
+               ui.read->isAxisRunning(oat::ports::RA_STEPS) ? '^' : ' ',
+               ui.read->getCurrentStepperPosition(oat::ports::ALTITUDE_STEPS),
+               ui.read->isAxisRunning(oat::ports::ALTITUDE_STEPS) ? '^' : ' ',
                ui.read->getCurrentStepperPosition(TRACKING),
                ui.motion->isSlewingTRK() ? '^' : ' ');
     Serial.println(buffer);
@@ -573,12 +556,12 @@ void TestMenu::displayStepperPos() const
     snprintf_P(buffer,
                sizeof(buffer),
                (const char *) F(" DEC: %8ld%c    AZ: %8ld%c   FOC: %8ld%c"),
-               ui.read->getCurrentStepperPosition(DEC_STEPS),
-               ui.read->isAxisRunning(DEC_STEPS) ? '^' : ' ',
-               ui.read->getCurrentStepperPosition(AZIMUTH_STEPS),
-               ui.read->isAxisRunning(AZIMUTH_STEPS) ? '^' : ' ',
-               ui.read->getCurrentStepperPosition(FOCUS_STEPS),
-               ui.read->isAxisRunning(FOCUS_STEPS) ? '^' : ' ');
+               ui.read->getCurrentStepperPosition(oat::ports::DEC_STEPS),
+               ui.read->isAxisRunning(oat::ports::DEC_STEPS) ? '^' : ' ',
+               ui.read->getCurrentStepperPosition(oat::ports::AZIMUTH_STEPS),
+               ui.read->isAxisRunning(oat::ports::AZIMUTH_STEPS) ? '^' : ' ',
+               ui.read->getCurrentStepperPosition(oat::ports::FOCUS_STEPS),
+               ui.read->isAxisRunning(oat::ports::FOCUS_STEPS) ? '^' : ' ');
     Serial.println(buffer);
 }
 
@@ -641,13 +624,13 @@ void TestMenu::tick()
             if (_internalState & DISPLAY_RA)
             {
                 Serial.print(F("RA : "));
-                Serial.print(ui.read->getCurrentStepperPosition(RA_STEPS));
+                Serial.print(ui.read->getCurrentStepperPosition(oat::ports::RA_STEPS));
                 Serial.print(" (");
-                Serial.print(String(100.0 * (ui.read->getCurrentStepperPosition(RA_STEPS) - TestMenu::_startRA)
+                Serial.print(String(100.0 * (ui.read->getCurrentStepperPosition(oat::ports::RA_STEPS) - TestMenu::_startRA)
                                         / (TestMenu::_targetRA - TestMenu::_startRA),
                                     0));
                 Serial.print(F("%)   "));
-                if (!ui.read->isAxisRunning(RA_STEPS))
+                if (!ui.read->isAxisRunning(oat::ports::RA_STEPS))
                 {
                     _internalState = static_cast<testMenuInternalState>(static_cast<int>(_internalState) & ~static_cast<int>(DISPLAY_RA));
                 }
@@ -656,13 +639,13 @@ void TestMenu::tick()
             if (_internalState & DISPLAY_DEC)
             {
                 Serial.print(F("DEC: "));
-                Serial.print(ui.read->getCurrentStepperPosition(DEC_STEPS));
+                Serial.print(ui.read->getCurrentStepperPosition(oat::ports::DEC_STEPS));
                 Serial.print(" (");
-                Serial.print(String(100.0 * (ui.read->getCurrentStepperPosition(DEC_STEPS) - TestMenu::_startDEC)
+                Serial.print(String(100.0 * (ui.read->getCurrentStepperPosition(oat::ports::DEC_STEPS) - TestMenu::_startDEC)
                                         / (TestMenu::_targetDEC - TestMenu::_startDEC),
                                     0));
                 Serial.print(F("%)   "));
-                if (!ui.read->isAxisRunning(DEC_STEPS))
+                if (!ui.read->isAxisRunning(oat::ports::DEC_STEPS))
                 {
                     _internalState = static_cast<testMenuInternalState>(static_cast<int>(_internalState) & ~static_cast<int>(DISPLAY_DEC));
                 }
@@ -672,13 +655,13 @@ void TestMenu::tick()
             if (_internalState & DISPLAY_AZ)
             {
                 Serial.print(F("AZ: "));
-                Serial.print(ui.read->getCurrentStepperPosition(AZIMUTH_STEPS));
+                Serial.print(ui.read->getCurrentStepperPosition(oat::ports::AZIMUTH_STEPS));
                 Serial.print(" (");
-                Serial.print(String(100.0 * (ui.read->getCurrentStepperPosition(AZIMUTH_STEPS) - TestMenu::_startAZ)
+                Serial.print(String(100.0 * (ui.read->getCurrentStepperPosition(oat::ports::AZIMUTH_STEPS) - TestMenu::_startAZ)
                                         / (TestMenu::_targetAZ - TestMenu::_startAZ),
                                     0));
                 Serial.print(F("%)   "));
-                if (!ui.read->isAxisRunning(AZIMUTH_STEPS))
+                if (!ui.read->isAxisRunning(oat::ports::AZIMUTH_STEPS))
                 {
                     _internalState = static_cast<testMenuInternalState>(static_cast<int>(_internalState) & ~static_cast<int>(DISPLAY_AZ));
                 }
@@ -689,13 +672,13 @@ void TestMenu::tick()
             if (_internalState & DISPLAY_ALT)
             {
                 Serial.print(F("ALT: "));
-                Serial.print(ui.read->getCurrentStepperPosition(ALTITUDE_STEPS));
+                Serial.print(ui.read->getCurrentStepperPosition(oat::ports::ALTITUDE_STEPS));
                 Serial.print(" (");
-                Serial.print(String(100.0 * (ui.read->getCurrentStepperPosition(ALTITUDE_STEPS) - TestMenu::_startALT)
+                Serial.print(String(100.0 * (ui.read->getCurrentStepperPosition(oat::ports::ALTITUDE_STEPS) - TestMenu::_startALT)
                                         / (TestMenu::_targetALT - TestMenu::_startALT),
                                     0));
                 Serial.print(F("%)   "));
-                if (!ui.read->isAxisRunning(ALTITUDE_STEPS))
+                if (!ui.read->isAxisRunning(oat::ports::ALTITUDE_STEPS))
                 {
                     _internalState = static_cast<testMenuInternalState>(static_cast<int>(_internalState) & ~static_cast<int>(DISPLAY_ALT));
                 }

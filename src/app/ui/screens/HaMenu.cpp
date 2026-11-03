@@ -40,7 +40,7 @@ bool HaMenu::applyFix(oat::ports::IGps &gps, UiPorts &ports)
         return false;
     }
 
-    const oat::ports::GpsFix fix = gps.fix();
+    const oat::types::GpsFix fix = gps.fix();
     _satellites             = fix.satellites;
 
     if (!fix.locationValid || (fix.locationAgeMs >= kMaximumFixAgeMs) || (fix.longitude == 0.0))

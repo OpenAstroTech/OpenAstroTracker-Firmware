@@ -107,7 +107,7 @@ void MountExecutor::testRA_UART_TX()
     const int speed = (mechanics.ra.speed / 2) / 0.715255737f;
     //Duration in ms to move X degrees at half of the max speed
     const int duration
-        = buildDriverConfig().uartConnectionTestTxDeg * (_settings.stepsPerDegree(RA_STEPS) / (mechanics.ra.speed / 2)) * 1000;
+        = buildDriverConfig().uartConnectionTestTxDeg * (_settings.stepsPerDegree(oat::ports::RA_STEPS) / (mechanics.ra.speed / 2)) * 1000;
     OAT_LOG(_deps.logger,
             DEBUG_STEPPERS,
             "[STEPPERS]: uartTest: Switching RA driver to microsteps(%d) for UART test",
@@ -130,7 +130,7 @@ void MountExecutor::testDEC_UART_TX()
     const int speed = (mechanics.dec.speed / 2) / 0.715255737f;
     //Duration in ms to move X degrees at half of the max speed
     const int duration
-        = buildDriverConfig().uartConnectionTestTxDeg * (_settings.stepsPerDegree(DEC_STEPS) / (mechanics.dec.speed / 2)) * 1000;
+        = buildDriverConfig().uartConnectionTestTxDeg * (_settings.stepsPerDegree(oat::ports::DEC_STEPS) / (mechanics.dec.speed / 2)) * 1000;
     OAT_LOG(_deps.logger,
             DEBUG_STEPPERS,
             "[STEPPERS]: uartTest: Switching DEC driver to microsteps(%d) for UART test",

@@ -1,43 +1,23 @@
 #pragma once
 
-#include <stdint.h>
-
+#include "hal/ITmcDriver.hpp"
 #include "ports/IMotorDriver.hpp"
-
-class Stream;
-class TMC2209Stepper;
 
 namespace oat
 {
 namespace adapters
 {
 
-/// The `toff` (off-time) the TMC2209 is configured with.
+/// `ports::IMotorDriver` over a `hal::ITmcDriver`.
 ///
-/// StealthChop needs `toff >= 3` for its slow-decay phase, but the boards do not agree on the
-/// value: the RP2040 boards run 4, every other board 1. That used to be a `#if
-/// defined(ARDUINO_ARCH_RP2040)` pair repeated once per driver in `Mount.cpp`; it is one
-/// platform fact, so it is stated once here.
-#if defined(ARDUINO_ARCH_RP2040)
-static constexpr uint8_t kTmc2209Toff = 4;
-#else
-static constexpr uint8_t kTmc2209Toff = 1;
-#endif
-
-/// `ports::IMotorDriver` over a TMC2209, in either UART wiring.
-///
-/// Two constructors rather than a flag: a driver behind a shared `Stream` (hardware
-/// UART, or a `Stream` the caller already created) and one behind the library's own
-/// software serial. Both own the `TMC2209Stepper` they create.
+/// The transport (a shared `Stream` or the library's own software serial) and the library object
+/// itself live in the HAL backend; this class is the one line between the domain's driver port and
+/// that capability, so it names no vendor type and never owns anything.
 class Tmc2209Driver final : public oat::ports::IMotorDriver
 {
   public:
-    Tmc2209Driver(Stream *serial, float rsense, uint8_t address);
-
-    /// Software-serial wiring. On platforms without software serial the resulting
-    /// driver is inert (every call is a no-op), matching the library's own
-    /// "unsupported platform" behaviour.
-    Tmc2209Driver(uint16_t softwareSerialRxPin, uint16_t softwareSerialTxPin, float rsense, uint8_t address);
+    /// The backend is built by the composition root and lives as long as the mount does.
+    explicit Tmc2209Driver(oat::hal::ITmcDriver &driver);
 
     void begin() override;
 
@@ -89,10 +69,7 @@ class Tmc2209Driver final : public oat::ports::IMotorDriver
     bool vsense() override;
 
   private:
-    // Owned but never freed: the driver lives for the lifetime of the program, which
-    // is how the mount has always used it. TMCStepper's classes have no virtual
-    // destructor, so deleting through this pointer would rely on the exact type.
-    TMC2209Stepper *_driver;
+    oat::hal::ITmcDriver &_driver;
 };
 
 }  // namespace adapters

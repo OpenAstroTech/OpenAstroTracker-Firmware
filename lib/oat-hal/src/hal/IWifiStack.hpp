@@ -70,8 +70,11 @@ class ITcpListener
 
     virtual void setNoDelay(bool enabled) = 0;
 
-    /// Accepts a pending client. Returns nullptr when none is waiting; the caller
-    /// owns the returned connection and must delete it.
+    /// Accepts a pending client. Returns nullptr when none is waiting.
+    ///
+    /// The returned connection belongs to the listener and always has the same address, so a
+    /// caller can bind its own objects to it once; a new peer reuses that object rather than
+    /// producing another one. It stops being usable when the listener is destroyed.
     virtual ITcpConnection *accept() = 0;
 
     virtual void stop() = 0;
@@ -105,8 +108,9 @@ class IUdpSocket
 
 /// Network stack: connection management plus factories for the sockets above.
 ///
-/// Sockets returned by the factories are owned by the caller, which must delete
-/// them through the returned interface pointer (`stop()` alone does not free).
+/// The sockets returned by the factories belong to the stack and live as long as it does, so a
+/// caller binds them once and re-`begin()`s them rather than recreating them: the firmware has no
+/// heap to hand them out from, and one listener plus one UDP socket is all it ever needs.
 class IWifiStack
 {
   public:

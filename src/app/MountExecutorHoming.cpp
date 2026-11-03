@@ -10,10 +10,10 @@ namespace app
 {
 
 #if (USE_HALL_SENSOR_RA_AUTOHOME == 1) || (USE_HALL_SENSOR_DEC_AUTOHOME == 1)
-bool MountExecutor::findHomeByHallSensor(StepperAxis axis, int initialDirection, int searchDistance)
+bool MountExecutor::findHomeByHallSensor(oat::ports::StepperAxis axis, int initialDirection, int searchDistance)
 {
     #if USE_HALL_SENSOR_RA_AUTOHOME == 1
-    if (axis == StepperAxis::RA_STEPS)
+    if (axis == oat::ports::StepperAxis::RA_STEPS)
     {
         if (_axes.raHoming() == nullptr)
         {
@@ -29,7 +29,7 @@ bool MountExecutor::findHomeByHallSensor(StepperAxis axis, int initialDirection,
     #endif
 
     #if USE_HALL_SENSOR_DEC_AUTOHOME == 1
-    if (axis == StepperAxis::DEC_STEPS)
+    if (axis == oat::ports::StepperAxis::DEC_STEPS)
     {
         if (_axes.decHoming() == nullptr)
         {

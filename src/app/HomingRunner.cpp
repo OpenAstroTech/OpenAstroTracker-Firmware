@@ -88,7 +88,7 @@ String HallSensorHoming::getLastResult() const
 // CTOR
 //
 /////////////////////////////////
-HallSensorHoming::HallSensorHoming(oat::app::UiPorts &ports, oat::core::MountState &state, StepperAxis axis, oat::ports::IHomingSensor &sensor)
+HallSensorHoming::HallSensorHoming(oat::app::UiPorts &ports, oat::core::MountState &state, oat::ports::StepperAxis axis, oat::ports::IHomingSensor &sensor)
     : _ui(ports), _state(state), _axis(axis), _sensor(sensor), _savedRate(0), _wasTracking(ports.motion->isSlewingTRK())
 {
     // `_wasTracking` is re-read at the start of every run; see findHomeByHallSensor(), because one

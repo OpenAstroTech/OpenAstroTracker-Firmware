@@ -38,8 +38,10 @@ objects constructed in the composition root, never as different code paths in th
    from an inner layer.
 
 2. **The domain is hardware-free.** `core/` never includes `<Arduino.h>`, never uses `String`,
-   `Serial`, `millis()`, `LOG()`, or a board pin header. It uses standard C++ and `etl::` where a
-   container is required, because the firmware builds with `-D ETL_NO_STL`.
+   `Serial`, `millis()`, `LOG()`, or a board pin header. It uses standard C++ only: there is no
+   `etl::` container in the domain, and no STL container anywhere in the firmware. (`-D ETL_NO_STL`
+   is still set for the AVR builds, because the vendored interrupt-stepper engine's headers use
+   `etl::delegate` and are compiled from our own translation units.)
 
 3. **Ports describe needs, HAL describes capabilities.** A port answers "what does the domain
    want" (`IStepperAxis::moveTo`, `IClock::now`). A HAL interface answers "what can this platform
@@ -84,7 +86,12 @@ objects constructed in the composition root, never as different code paths in th
     ask `MountCoordinator` for anything that changes another controller's behaviour. No handler
     blocks waiting for an action to finish.
 
-11. **One namespace for the firmware.** Every layer namespace sits inside `oat::` — `oat::core`,
+11. **Nothing is allocated after boot.** No `new`, no `delete`, no STL or `etl::` container: the
+    object graph is built into static storage by the composition root and lives as long as the
+    firmware does, so the heap has nothing to fragment and the memory cost is the same number every
+    build reports.
+
+12. **One namespace for the firmware.** Every layer namespace sits inside `oat::` — `oat::core`,
     `oat::ports`, `oat::adapters` (and `oat::adapters::meade`), `oat::hal`, `oat::app`, `oat::types`.
     No layer namespace is declared at the global scope, so a name in the firmware can never collide
     with a library's, and `oat::` says at a call site that the symbol is ours.
@@ -450,6 +457,7 @@ OpenAstroTracker-Firmware/
 | `core/` and `ports/` contain zero feature `#ifdef`s | `scripts/check_layering.py`, run by the `layering` CI job; also a compile error in `[env:native]`, which has no Arduino core |
 | `src/app/main.cpp` contains zero conditional directives: the entry point starts the app and runs it, and every board decision lives in `app/AppBootstrap.cpp` or a wiring module | `scripts/check_layering.py`, run by the `layering` CI job |
 | Guards outside `hal/`, the `app/` wiring modules and `Configuration*.hpp` may only select **which hardware a build uses and how it is configured** — the audit rule of PLAN.md §4.3 | Code review, backed by the census in PLAN.md §0 and by `scripts/check_layering.py` for the host-tested layers |
+| Nothing allocates after boot: no `new`, no `delete`, no STL or `etl::` container anywhere in the firmware | `scripts/check_layering.py` (allocation rule), run by the `layering` CI job |
 | Every layer namespace sits inside `oat::`; no `namespace core`/`ports`/`adapters`/`hal`/`app`/`types`/`meade` is declared at the global scope | `scripts/check_layering.py` (namespace nesting rule), run by the `layering` CI job |
 | `types/` depends on nothing but the standard headers; it never includes `core/`, `ports/`, `hal/` or `adapters/` | `lib/oat-types/library.json` declares no dependency, and `scripts/check_layering.py` rejects a cross-layer include that is not declared |
 | `adapters/` never includes `core/`: the Meade driver and the presentation helpers reach the domain only through `ports/` and `types/` | `lib/oat-adapters/library.json` does not declare `oat-core`, and `scripts/check_layering.py` rejects an undeclared include |
@@ -460,7 +468,7 @@ OpenAstroTracker-Firmware/
 | Time comes from `IClock`; no direct `millis()` below `adapters/` | Interface contract |
 | Logging goes through `ILogger`; no direct `Serial.print()` below `adapters/`, and `hal/` owns no logger at all — a backend that needs to trace reports through its caller | Interface contract |
 | Configuration macros are read only in `app/` | CI grep check |
-| Optional axes use `etl::optional` or a null object, never `#ifdef` branches | Code review |
+| Optional axes use a null object, never `#ifdef` branches | Code review |
 | ISR-safe methods are named and documented on `IStepperAxis` | Interface contract |
 | AVR builds link `-lprintf_flt` (`[avr_float_printf]` in `platformio.ini`) so `ILogger` still prints `%f` | Build config |
 | String literals that outlive one call go in flash on AVR: `F("…")` for `String`/`print` paths and `OAT_SNPRINTF(buf, size, "…", …)` for printf paths — a plain literal is linked into `.data`, i.e. SRAM | Code review; `ramps` RAM budget (see PLAN.md) |

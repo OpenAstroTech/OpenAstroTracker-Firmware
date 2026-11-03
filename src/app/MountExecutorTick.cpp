@@ -231,14 +231,14 @@ void MountExecutor::loop()
                         "[MOUNT]: Loop:   Was parking, so no tracking. Proceeding to park position...");
                 _coordinator.parking().beginPositionLeg();
                 applyParkingStatus();
-                _axes.ra()->moveTo(-getHomingOffset(StepperAxis::RA_STEPS));
-                _axes.dec()->moveTo(-getHomingOffset(StepperAxis::DEC_STEPS));
+                _axes.ra()->moveTo(-getHomingOffset(oat::ports::StepperAxis::RA_STEPS));
+                _axes.dec()->moveTo(-getHomingOffset(oat::ports::StepperAxis::DEC_STEPS));
                 _coordinator.slew().setTotalMove(1.0f * _axes.ra()->distanceToGo(), 1.0f * _axes.dec()->distanceToGo());
                 OAT_LOG(_deps.logger,
                         DEBUG_MOUNT | DEBUG_STEPPERS,
                         "[MOUNT]: Loop:   Park Position is R:%ld  D:%ld, TotalMove is R:%f, D:%f",
-                        -getHomingOffset(StepperAxis::RA_STEPS),
-                        -getHomingOffset(StepperAxis::DEC_STEPS),
+                        -getHomingOffset(oat::ports::StepperAxis::RA_STEPS),
+                        -getHomingOffset(oat::ports::StepperAxis::DEC_STEPS),
                         _coordinator.slew().totalRaSteps(),
                         _coordinator.slew().totalDecSteps());
                 parkLegIsNoOp = oat::core::SlewCompletion::parkLegIsNoOp(_axes.ra()->distanceToGo(), _axes.dec()->distanceToGo());

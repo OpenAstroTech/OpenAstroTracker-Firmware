@@ -41,7 +41,7 @@ class IMountMotion
     virtual void stopSlewing(int direction) = 0;
 
     /// Stops one axis outright, whichever role was driving it.
-    virtual void stopSlewing(StepperAxis axis) = 0;
+    virtual void stopSlewing(oat::ports::StepperAxis axis) = 0;
 
     /// Slews both axes to the coordinates last written to the targets (`:MS#`). Refused while a
     /// park sequence owns the axes.
@@ -59,11 +59,11 @@ class IMountMotion
     virtual void guidePulse(uint8_t direction, int duration) = 0;
 
     /// Adds `steps` to one axis' position, as the handbox's move keys do. One axis only;
-    /// `RA_AND_DEC_STEPS` is refused.
-    virtual void moveStepperBy(StepperAxis which, long steps) = 0;
+    /// `oat::ports::RA_AND_DEC_STEPS` is refused.
+    virtual void moveStepperBy(oat::ports::StepperAxis which, long steps) = 0;
 
     /// Moves one axis to an absolute position without changing the tracking/guide axes.
-    virtual void moveStepperTo(StepperAxis which, long position) = 0;
+    virtual void moveStepperTo(oat::ports::StepperAxis which, long position) = 0;
 
     /// True while the RA or DEC axis is in a slew, or a park sequence is running.
     virtual bool isSlewingRAorDEC() const = 0;
@@ -103,7 +103,7 @@ class IMountMotion
     /// Virtual with a "not found" default rather than pure: `Mount` declares it only when the
     /// build has a hall sensor, so a board without one would otherwise be an abstract class. The
     /// same null-object shape the level calibration uses.
-    virtual bool findHomeByHallSensor(StepperAxis axis, int initialDirection, int searchDistance)
+    virtual bool findHomeByHallSensor(oat::ports::StepperAxis axis, int initialDirection, int searchDistance)
     {
         (void) axis;
         (void) initialDirection;

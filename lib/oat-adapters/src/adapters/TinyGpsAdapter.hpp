@@ -1,27 +1,23 @@
 #pragma once
 
-#include "hal/ISerialPort.hpp"
+#include "hal/IGnssReceiver.hpp"
 #include "ports/IGps.hpp"
-
-class Stream;
-class TinyGPSPlus;
 
 namespace oat
 {
 namespace adapters
 {
 
-/// `ports::IGps` over a `TinyGPSPlus` decoder and a serial stream.
+/// `ports::IGps` over a `hal::IGnssReceiver`.
 ///
-/// Its only consumer today is the HA/GPS menu, so it is deliberately small: pump the
-/// stream, then read the flattened `GpsFix`.
+/// The only consumer today is the HA/GPS menu, so the port is deliberately small: pump the
+/// receiver, then read the flattened fix. The decoding itself is a HAL capability, which is what
+/// keeps this adapter free of the receiver library.
 class TinyGpsAdapter final : public oat::ports::IGps
 {
   public:
-    /// The stream's owner configures the port (baud rate, pins).
-    explicit TinyGpsAdapter(Stream &serial);
-
-    ~TinyGpsAdapter() override;
+    /// The receiver is built by the composition root and lives as long as the mount does.
+    explicit TinyGpsAdapter(oat::hal::IGnssReceiver &receiver);
 
     bool begin() override;
 
@@ -29,11 +25,10 @@ class TinyGpsAdapter final : public oat::ports::IGps
 
     bool hasLocation() override;
 
-    oat::ports::GpsFix fix() override;
+    oat::types::GpsFix fix() override;
 
   private:
-    Stream &_serial;
-    TinyGPSPlus *_gps;
+    oat::hal::IGnssReceiver &_receiver;
 };
 
 }  // namespace adapters

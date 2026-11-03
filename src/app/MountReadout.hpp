@@ -83,7 +83,7 @@ class MountReadout final : public oat::ports::IMountReadModel, public oat::ports
     /// The motion predicates. Every one of them is a question about `core::MountState` plus the
     /// axes, so they belong with the rest of the reads.
     byte slewStatus() const;
-    bool isAxisRunning(StepperAxis axis);
+    bool isAxisRunning(oat::ports::StepperAxis axis);
     bool isSlewingTRK() const;
     bool isGuiding() const;
     bool isFindingHome() const;
@@ -91,10 +91,10 @@ class MountReadout final : public oat::ports::IMountReadModel, public oat::ports
     bool getStepperProgress(int &raPercentage, int &decPercentage);
     oat::ports::InfoDisplayActivity activity() override;
 
-    float getStepsPerDegree(StepperAxis which);
+    float getStepsPerDegree(oat::ports::StepperAxis which);
     bool isRunningAZ() const;
     bool isRunningALT() const;
-    long getCurrentStepperPosition(StepperAxis which);
+    long getCurrentStepperPosition(oat::ports::StepperAxis which);
     long getCurrentStepperPosition(int direction);
     oat::types::DayTime calculateLst();
     oat::types::DayTime calculateHa();

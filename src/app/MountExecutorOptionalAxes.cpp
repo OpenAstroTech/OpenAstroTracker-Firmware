@@ -59,13 +59,13 @@ void MountExecutor::moveBy(int direction, float arcMinutes)
 {
     const oat::core::AxisMechanicsConfig mechanics = buildAxisMechanicsConfig();
 
-    if (kHasAzStepper && direction == AZIMUTH_STEPS)
+    if (kHasAzStepper && direction == oat::ports::AZIMUTH_STEPS)
     {
         enableAzMotor();
         long stepsToMove = arcMinutes * mechanics.azimuthStepsPerArcMinute;
         _axes.az()->move(stepsToMove);
     }
-    if (kHasAltStepper && direction == ALTITUDE_STEPS)
+    if (kHasAltStepper && direction == oat::ports::ALTITUDE_STEPS)
     {
         enableAltMotor();
         long stepsToMove = arcMinutes * mechanics.altitudeStepsPerArcMinute;
@@ -174,7 +174,7 @@ void MountExecutor::focusContinuousMove(FocuserDirection direction)
             "[FOCUS]: focusContinuousMove: direction is %d, maxspeed %f",
             direction,
             _coordinator.focus().maxRateSpeed());
-    setSpeed(FOCUS_STEPS, static_cast<int>(direction) * _coordinator.focus().maxRateSpeed());
+    setSpeed(oat::ports::FOCUS_STEPS, static_cast<int>(direction) * _coordinator.focus().maxRateSpeed());
 }
 
 /////////////////////////////////

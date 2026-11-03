@@ -174,11 +174,11 @@ class MountExecutor final : public oat::ports::IMountOptionalAxes
 #endif
 
     // Returns the number of slew microsteps the given motor turns to move one degree
-    float getStepsPerDegree(StepperAxis which);
+    float getStepsPerDegree(oat::ports::StepperAxis which);
 
     // Function to set the number of slew microsteps the given motor turns to move one
     // degree for each axis. This function stores the value in persistent storage
-    void setStepsPerDegree(StepperAxis which, float steps);
+    void setStepsPerDegree(oat::ports::StepperAxis which, float steps);
 
     // Sets the slew rate of the mount. rate is between 1 (slowest) and 4 (fastest)
     void setSlewRate(int rate);
@@ -237,7 +237,7 @@ class MountExecutor final : public oat::ports::IMountOptionalAxes
 
     // Stop manual slewing in one of two directions or tracking. NS is the same. EW is the same
     void stopSlewing(int direction);
-    void stopSlewing(StepperAxis axis);
+    void stopSlewing(oat::ports::StepperAxis axis);
 
     // Block until the motors specified (NORTH, EAST, TRACKING, etc.) are stopped
     void waitUntilStopped(byte direction);
@@ -311,8 +311,8 @@ class MountExecutor final : public oat::ports::IMountOptionalAxes
     // --- ports::IMountReadModel (UI-facing reads) ------------------------------------------
 
     oat::types::DayTime hourAngle();
-    long getCurrentStepperPosition(StepperAxis axis);
-    bool isAxisRunning(StepperAxis axis);
+    long getCurrentStepperPosition(oat::ports::StepperAxis axis);
+    bool isAxisRunning(oat::ports::StepperAxis axis);
     const char *raText(uint8_t type, uint8_t active = 0);
     const char *decText(uint8_t type, uint8_t active = 0);
 
@@ -331,7 +331,7 @@ class MountExecutor final : public oat::ports::IMountOptionalAxes
     void setManualSlewMode(bool state);
 
     // Set the speed of the given motor
-    void setSpeed(StepperAxis which, float speedDegsPerSec);
+    void setSpeed(oat::ports::StepperAxis which, float speedDegsPerSec);
 
     /// Creates the end switches this board has. A board without them calls a function
     /// that creates nothing, and every reader below null-checks instead of branching on a
@@ -356,7 +356,7 @@ class MountExecutor final : public oat::ports::IMountOptionalAxes
     void focusStop() override;
 
 #if (USE_HALL_SENSOR_RA_AUTOHOME == 1) || (USE_HALL_SENSOR_DEC_AUTOHOME == 1)
-    bool findHomeByHallSensor(StepperAxis axis, int initialDirection, int searchDistance);
+    bool findHomeByHallSensor(oat::ports::StepperAxis axis, int initialDirection, int searchDistance);
 #endif
     /// Advances whichever hall-sensor homing run is active; a no-op on a board without
     /// one. Called once per tick, so the mount loop needs no `#if` for it.
@@ -367,14 +367,14 @@ class MountExecutor final : public oat::ports::IMountOptionalAxes
     const char *getAutoHomingStates() const;
     String homingStateText(bool present, const HallSensorHoming *sensor) const;
 
-    void setHomingOffset(StepperAxis axis, long offset);
-    long getHomingOffset(StepperAxis axis);
+    void setHomingOffset(oat::ports::StepperAxis axis, long offset);
+    long getHomingOffset(oat::ports::StepperAxis axis);
 
     // Move the given stepper motor by the given amount of steps.
-    void moveStepperBy(StepperAxis which, long steps);
+    void moveStepperBy(oat::ports::StepperAxis which, long steps);
 
     // Move the given stepper motor to the given step position.
-    void moveStepperTo(StepperAxis which, long position);
+    void moveStepperTo(oat::ports::StepperAxis which, long position);
 
     // Set the number of steps to use for backlash correction
     void setBacklashCorrection(int steps);
@@ -448,7 +448,7 @@ class MountExecutor final : public oat::ports::IMountOptionalAxes
     void setRaMicrosteps(int microsteps);
     void setDecMicrosteps(int microsteps);
 
-    void moveSteppersTo(float targetRA, float targetDEC, StepperAxis direction);
+    void moveSteppersTo(float targetRA, float targetDEC, oat::ports::StepperAxis direction);
 
     /// The sequence both slew entry points run once their target is known. `plan` says which of
     /// the pre-steps apply; see `core/SlewStart.hpp`.

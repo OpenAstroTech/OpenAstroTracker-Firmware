@@ -60,8 +60,8 @@ void MountSettings::setSpeedCalibration(float val, bool saveToStorage)
     OAT_LOG(&_logger, DEBUG_MOUNT, "[MOUNT]: Current tracking speed is %f steps/sec", _coordinator.tracking().speed());
 
     // The tracking rate is derived from the slewing geometry; see core/TrackingController.hpp.
-    _coordinator.tracking().setStepsPerDegree(_settings.stepsPerDegree(RA_STEPS));
-    OAT_LOG(&_logger, DEBUG_MOUNT, "[MOUNT]: RA steps per degree is %f steps/deg", _settings.stepsPerDegree(RA_STEPS));
+    _coordinator.tracking().setStepsPerDegree(_settings.stepsPerDegree(oat::ports::RA_STEPS));
+    OAT_LOG(&_logger, DEBUG_MOUNT, "[MOUNT]: RA steps per degree is %f steps/deg", _settings.stepsPerDegree(oat::ports::RA_STEPS));
     OAT_LOG(&_logger, DEBUG_MOUNT, "[MOUNT]: New tracking speed is %f steps/sec", _coordinator.tracking().speed());
 
     OAT_LOG(&_logger,
@@ -105,25 +105,25 @@ void MountSettings::setRollCalibrationAngle(float angle)
 }
 #endif
 
-void MountSettings::setStepsPerDegree(StepperAxis which, float steps)
+void MountSettings::setStepsPerDegree(oat::ports::StepperAxis which, float steps)
 {
-    if (which == DEC_STEPS)
+    if (which == oat::ports::DEC_STEPS)
     {
-        _settings.setStepsPerDegree(DEC_STEPS, steps);
-        _store.storeDECStepsPerDegree(_settings.stepsPerDegree(DEC_STEPS));
+        _settings.setStepsPerDegree(oat::ports::DEC_STEPS, steps);
+        _store.storeDECStepsPerDegree(_settings.stepsPerDegree(oat::ports::DEC_STEPS));
     }
-    else if (which == RA_STEPS)
+    else if (which == oat::ports::RA_STEPS)
     {
-        _settings.setStepsPerDegree(RA_STEPS, steps);
-        _store.storeRAStepsPerDegree(_settings.stepsPerDegree(RA_STEPS));
+        _settings.setStepsPerDegree(oat::ports::RA_STEPS, steps);
+        _store.storeRAStepsPerDegree(_settings.stepsPerDegree(oat::ports::RA_STEPS));
         setSpeedCalibration(_coordinator.tracking().calibration(), false);
     }
-    else if (kHasAzStepper && which == AZIMUTH_STEPS)
+    else if (kHasAzStepper && which == oat::ports::AZIMUTH_STEPS)
     {
         _axes.setAzStepsPerDegree(steps);
         _store.storeAZStepsPerDegree(_axes.azStepsPerDegree());
     }
-    else if (kHasAltStepper && which == ALTITUDE_STEPS)
+    else if (kHasAltStepper && which == oat::ports::ALTITUDE_STEPS)
     {
         _axes.setAltStepsPerDegree(steps);
         _store.storeALTStepsPerDegree(_axes.altStepsPerDegree());
@@ -156,27 +156,27 @@ int MountSettings::getSlewRate()
     return _settings.moveRate();
 }
 
-void MountSettings::setHomingOffset(StepperAxis axis, long offset)
+void MountSettings::setHomingOffset(oat::ports::StepperAxis axis, long offset)
 {
-    if (axis == StepperAxis::RA_STEPS)
+    if (axis == oat::ports::StepperAxis::RA_STEPS)
     {
         _store.storeRAHomingOffset(offset);
         OAT_LOG(&_logger, DEBUG_MOUNT, "[MOUNT]: setHomingOffset(RA): Offset: %ld", offset);
     }
-    if (axis == StepperAxis::DEC_STEPS)
+    if (axis == oat::ports::StepperAxis::DEC_STEPS)
     {
         _store.storeDECHomingOffset(offset);
         OAT_LOG(&_logger, DEBUG_MOUNT, "[MOUNT]: setDECHomingOffset(DEC): Offset: %ld", offset);
     }
 }
 
-long MountSettings::getHomingOffset(StepperAxis axis)
+long MountSettings::getHomingOffset(oat::ports::StepperAxis axis)
 {
-    if (axis == StepperAxis::RA_STEPS)
+    if (axis == oat::ports::StepperAxis::RA_STEPS)
     {
         return _store.getRAHomingOffset();
     }
-    else if (axis == StepperAxis::DEC_STEPS)
+    else if (axis == oat::ports::StepperAxis::DEC_STEPS)
     {
         return _store.getDECHomingOffset();
     }
@@ -190,11 +190,11 @@ void MountSettings::setDecLimitPosition(bool upper, float limitAngle)
         if (limitAngle == 0)
         {
             _settings.setDecUpperLimitSteps(_axes.dec()->currentPosition());
-            _store.storeDECUpperLimit(fabsf(_settings.decUpperLimitSteps() / _settings.stepsPerDegree(DEC_STEPS)));
+            _store.storeDECUpperLimit(fabsf(_settings.decUpperLimitSteps() / _settings.stepsPerDegree(oat::ports::DEC_STEPS)));
         }
         else
         {
-            _settings.setDecUpperLimitSteps((limitAngle * _settings.stepsPerDegree(DEC_STEPS)));
+            _settings.setDecUpperLimitSteps((limitAngle * _settings.stepsPerDegree(oat::ports::DEC_STEPS)));
             _store.storeDECUpperLimit(limitAngle);
         }
         OAT_LOG(&_logger,
@@ -209,11 +209,11 @@ void MountSettings::setDecLimitPosition(bool upper, float limitAngle)
         if (limitAngle == 0)
         {
             _settings.setDecLowerLimitSteps(_axes.dec()->currentPosition());
-            _store.storeDECLowerLimit(fabsf(_settings.decLowerLimitSteps() / _settings.stepsPerDegree(DEC_STEPS)));
+            _store.storeDECLowerLimit(fabsf(_settings.decLowerLimitSteps() / _settings.stepsPerDegree(oat::ports::DEC_STEPS)));
         }
         else
         {
-            _settings.setDecLowerLimitSteps(-(limitAngle * _settings.stepsPerDegree(DEC_STEPS)));
+            _settings.setDecLowerLimitSteps(-(limitAngle * _settings.stepsPerDegree(oat::ports::DEC_STEPS)));
             _store.storeDECLowerLimit(limitAngle);
         }
         OAT_LOG(&_logger,
@@ -230,7 +230,7 @@ void MountSettings::clearDecLimitPosition(bool upper)
     const oat::core::LimitConfig limits = buildLimitConfig();
     if (upper)
     {
-        _settings.setDecUpperLimitSteps(limits.decLimitUpDegrees * _settings.stepsPerDegree(DEC_STEPS));
+        _settings.setDecUpperLimitSteps(limits.decLimitUpDegrees * _settings.stepsPerDegree(oat::ports::DEC_STEPS));
         _store.storeDECUpperLimit(limits.decLimitUpDegrees);
         OAT_LOG(&_logger,
                 DEBUG_MOUNT,
@@ -240,7 +240,7 @@ void MountSettings::clearDecLimitPosition(bool upper)
     }
     else
     {
-        _settings.setDecLowerLimitSteps(-(limits.decLimitDownDegrees * _settings.stepsPerDegree(DEC_STEPS)));
+        _settings.setDecLowerLimitSteps(-(limits.decLimitDownDegrees * _settings.stepsPerDegree(oat::ports::DEC_STEPS)));
         _store.storeDECLowerLimit(limits.decLimitDownDegrees);
         OAT_LOG(&_logger,
                 DEBUG_MOUNT,
@@ -252,8 +252,8 @@ void MountSettings::clearDecLimitPosition(bool upper)
 
 void MountSettings::getDecLimitPositions(float &lowerLimit, float &upperLimit)
 {
-    lowerLimit = -1.0f * _settings.decLowerLimitSteps() / _settings.stepsPerDegree(DEC_STEPS);
-    upperLimit = 1.0f * _settings.decUpperLimitSteps() / _settings.stepsPerDegree(DEC_STEPS);
+    lowerLimit = -1.0f * _settings.decLowerLimitSteps() / _settings.stepsPerDegree(oat::ports::DEC_STEPS);
+    upperLimit = 1.0f * _settings.decUpperLimitSteps() / _settings.stepsPerDegree(oat::ports::DEC_STEPS);
     OAT_LOG(&_logger,
             DEBUG_MOUNT,
             "[MOUNT]: getDecLimitPositions: limit DEC: %ld -> %ld (%f -> %f)",

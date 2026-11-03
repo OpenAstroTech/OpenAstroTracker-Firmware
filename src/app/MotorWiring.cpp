@@ -16,11 +16,25 @@
 
 namespace
 {
-/// Wraps an engine in its axis adapter. Both objects live for the lifetime of the program, like
-/// the concrete steppers they replace.
+/// The axis adapter for one mounting point. The wrapper has static storage duration: the engine it
+/// drives does too, and the mount keeps both for the lifetime of the program, so building the
+/// wrapper on the heap bought nothing.
+enum class AxisSlot
+{
+    Ra,
+    RaTracking,
+    Dec,
+    DecGuide,
+    Az,
+    Alt,
+    Focus,
+};
+
+template <AxisSlot Slot>
 oat::ports::IStepperAxis *makeAxis(oat::hal::IStepperMotor &motor)
 {
-    return new oat::adapters::StepperAxis(motor);
+    static oat::adapters::StepperAxis axis(motor);
+    return &axis;
 }
 
 #ifdef NEW_STEPPER_LIB
@@ -61,8 +75,8 @@ void attachSteppers(oat::app::MountExecutor &mount)
     LOG(DEBUG_ANY, "[STEPPERS]: Speed TrkComp   : %f", config::Ra::SPEED_COMPENSATION);
     #endif
 
-    steppers.ra       = makeAxis(*oat::hal::makeAxisMotor(oat::hal::AxisRole::RaSlew, RA_STEP_PIN, RA_DIR_PIN));
-    steppers.tracking = makeAxis(*oat::hal::makeAxisMotor(oat::hal::AxisRole::RaTracking, RA_STEP_PIN, RA_DIR_PIN));
+    steppers.ra       = makeAxis<AxisSlot::Ra>(*oat::hal::makeAxisMotor(oat::hal::AxisRole::RaSlew, RA_STEP_PIN, RA_DIR_PIN));
+    steppers.tracking = makeAxis<AxisSlot::RaTracking>(*oat::hal::makeAxisMotor(oat::hal::AxisRole::RaTracking, RA_STEP_PIN, RA_DIR_PIN));
 
     #ifdef NEW_STEPPER_LIB
     limits.raSpeed        = raSlewSpeed;
@@ -95,8 +109,8 @@ void attachSteppers(oat::app::MountExecutor &mount)
     LOG(DEBUG_ANY, "[STEPPERS]: Speed Trk        : %f", config::Dec::SPEED_TRK);
     #endif
 
-    steppers.dec   = makeAxis(*oat::hal::makeAxisMotor(oat::hal::AxisRole::DecSlew, DEC_STEP_PIN, DEC_DIR_PIN));
-    steppers.guide = makeAxis(*oat::hal::makeAxisMotor(oat::hal::AxisRole::DecGuide, DEC_STEP_PIN, DEC_DIR_PIN));
+    steppers.dec   = makeAxis<AxisSlot::Dec>(*oat::hal::makeAxisMotor(oat::hal::AxisRole::DecSlew, DEC_STEP_PIN, DEC_DIR_PIN));
+    steppers.guide = makeAxis<AxisSlot::DecGuide>(*oat::hal::makeAxisMotor(oat::hal::AxisRole::DecGuide, DEC_STEP_PIN, DEC_DIR_PIN));
 
     #ifdef NEW_STEPPER_LIB
     limits.decSpeed        = decSlewSpeed;
@@ -126,10 +140,10 @@ void attachSteppers(oat::app::MountExecutor &mount)
     LOG(DEBUG_ANY, "[STEPPERS]: AZ Stepper SPR   : %d", mechanics.azStepperSpr);
     LOG(DEBUG_ANY, "[STEPPERS]: AZ Circumference : %f", mechanics.azCircumference);
     LOG(DEBUG_ANY, "[STEPPERS]: AZ steps/rev     : %f", mechanics.azimuthStepsPerRev);
-    LOG(DEBUG_ANY, "[STEPPERS]: AZ steps/deg     : %f", mount.getStepsPerDegree(AZIMUTH_STEPS));
+    LOG(DEBUG_ANY, "[STEPPERS]: AZ steps/deg     : %f", mount.getStepsPerDegree(oat::ports::AZIMUTH_STEPS));
     LOG(DEBUG_ANY, "[STEPPERS]: AZ steps/minute  : %f", mechanics.azimuthStepsPerArcMinute);
 
-    steppers.az           = makeAxis(*oat::hal::makeAxisMotor(oat::hal::AxisRole::Az, AZ_STEP_PIN, AZ_DIR_PIN));
+    steppers.az           = makeAxis<AxisSlot::Az>(*oat::hal::makeAxisMotor(oat::hal::AxisRole::Az, AZ_STEP_PIN, AZ_DIR_PIN));
     limits.azSpeed        = mechanics.az.speed;
     limits.azAcceleration = mechanics.az.acceleration;
     steppers.az->setMaxSpeed(limits.azSpeed);
@@ -146,10 +160,10 @@ void attachSteppers(oat::app::MountExecutor &mount)
     LOG(DEBUG_ANY, "[STEPPERS]: ALT Stepper SPR   : %d", mechanics.altStepperSpr);
     LOG(DEBUG_ANY, "[STEPPERS]: ALT Circumference : %f", mechanics.altCircumference);
     LOG(DEBUG_ANY, "[STEPPERS]: ALT steps/rev     : %f", mechanics.altitudeStepsPerRev);
-    LOG(DEBUG_ANY, "[STEPPERS]: ALT steps/deg     : %f", mount.getStepsPerDegree(ALTITUDE_STEPS));
+    LOG(DEBUG_ANY, "[STEPPERS]: ALT steps/deg     : %f", mount.getStepsPerDegree(oat::ports::ALTITUDE_STEPS));
     LOG(DEBUG_ANY, "[STEPPERS]: ALT steps/minute  : %f", mechanics.altitudeStepsPerArcMinute);
 
-    steppers.alt           = makeAxis(*oat::hal::makeAxisMotor(oat::hal::AxisRole::Alt, ALT_STEP_PIN, ALT_DIR_PIN));
+    steppers.alt           = makeAxis<AxisSlot::Alt>(*oat::hal::makeAxisMotor(oat::hal::AxisRole::Alt, ALT_STEP_PIN, ALT_DIR_PIN));
     limits.altSpeed        = mechanics.alt.speed;
     limits.altAcceleration = mechanics.alt.acceleration;
     steppers.alt->setMaxSpeed(limits.altSpeed);
@@ -163,7 +177,7 @@ void attachSteppers(oat::app::MountExecutor &mount)
 #if (FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE)
     LOG(DEBUG_ANY, "[STEPPERS]: Configure Focus stepper...");
 
-    steppers.focus           = makeAxis(*oat::hal::makeAxisMotor(oat::hal::AxisRole::Focus, FOCUS_STEP_PIN, FOCUS_DIR_PIN));
+    steppers.focus           = makeAxis<AxisSlot::Focus>(*oat::hal::makeAxisMotor(oat::hal::AxisRole::Focus, FOCUS_STEP_PIN, FOCUS_DIR_PIN));
     limits.focusSpeed        = mechanics.focus.speed;
     limits.focusAcceleration = mechanics.focus.acceleration;
     steppers.focus->setMaxSpeed(limits.focusSpeed);

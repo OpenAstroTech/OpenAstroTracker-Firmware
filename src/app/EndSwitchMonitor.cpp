@@ -9,9 +9,9 @@ namespace
 {
 
 /// Debug-only: the axis name as it appears in the log lines below.
-const char *axisName(StepperAxis axis)
+const char *axisName(oat::ports::StepperAxis axis)
 {
-    return (axis == StepperAxis::RA_STEPS) ? "RA" : "DEC";
+    return (axis == oat::ports::StepperAxis::RA_STEPS) ? "RA" : "DEC";
 }
 
 }  // namespace
@@ -22,8 +22,8 @@ namespace oat
 namespace app
 {
 
-EndSwitchMonitor::EndSwitchMonitor(UiPorts &ports, StepperAxis axis, oat::ports::IEndSwitch &minSwitch, oat::ports::IEndSwitch &maxSwitch)
-    : _ui(ports), _axis(axis), _dir((axis == StepperAxis::RA_STEPS) ? (EAST | WEST) : (NORTH | SOUTH)), _posWhenTriggered(0),
+EndSwitchMonitor::EndSwitchMonitor(UiPorts &ports, oat::ports::StepperAxis axis, oat::ports::IEndSwitch &minSwitch, oat::ports::IEndSwitch &maxSwitch)
+    : _ui(ports), _axis(axis), _dir((axis == oat::ports::StepperAxis::RA_STEPS) ? (EAST | WEST) : (NORTH | SOUTH)), _posWhenTriggered(0),
       _state(oat::core::LimitState::NotActive), _minSwitch(minSwitch), _maxSwitch(maxSwitch)
 {
 }
@@ -70,7 +70,7 @@ void EndSwitchMonitor::checkSwitchState()
             {
                 int stopSlewDir = _dir;
                 // Tracking is stopped as well when RA runs into its maximum.
-                if ((_state == oat::core::LimitState::AtMaximum) && (_axis == StepperAxis::RA_STEPS))
+                if ((_state == oat::core::LimitState::AtMaximum) && (_axis == oat::ports::StepperAxis::RA_STEPS))
                 {
                     stopSlewDir |= TRACKING;
                 }
@@ -84,7 +84,7 @@ void EndSwitchMonitor::checkSwitchState()
                 const long currentPos            = _ui.read->getCurrentStepperPosition(_dir);
                 const oat::core::SensorConfig sensors = buildSensorConfig();
                 const long backSlewDegrees
-                    = (_axis == StepperAxis::DEC_STEPS) ? sensors.decEndSwitchBackslewDegrees : sensors.raEndSwitchBackslewDegrees;
+                    = (_axis == oat::ports::StepperAxis::DEC_STEPS) ? sensors.decEndSwitchBackslewDegrees : sensors.raEndSwitchBackslewDegrees;
                 const long distance
                     = oat::core::backOffDistance(_posWhenTriggered, currentPos, backSlewDegrees, _ui.config->getStepsPerDegree(_axis));
 

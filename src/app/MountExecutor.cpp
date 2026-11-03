@@ -213,7 +213,7 @@ float MountExecutor::checkRALimit()
     oat::core::RaLimitFacts facts;
     facts.homeRaHours        = oat::types::DayTime(_siteTime.raZeroPoint()).getTotalHours() + getTrackedHours();
     facts.currentRaHours     = currentRA().getTotalHours();
-    facts.decAxisDegrees     = (_axes.dec()->currentPosition() / _settings.stepsPerDegree(DEC_STEPS)) + _zeroPosDEC;
+    facts.decAxisDegrees     = (_axes.dec()->currentPosition() / _settings.stepsPerDegree(oat::ports::DEC_STEPS)) + _zeroPosDEC;
     facts.northernHemisphere = _coordinator.state().isNorthernHemisphere();
     facts.limitHours         = buildLimitConfig().raTrackingLimitHours;
 
@@ -268,7 +268,7 @@ byte MountExecutor::slewStatus() const
     return _readout.slewStatus();
 }
 
-bool MountExecutor::isAxisRunning(StepperAxis axis)
+bool MountExecutor::isAxisRunning(oat::ports::StepperAxis axis)
 {
     return _readout.isAxisRunning(axis);
 }
@@ -318,7 +318,7 @@ const char *MountExecutor::getAutoHomingStates() const
     return _readout.getAutoHomingStates();
 }
 
-float MountExecutor::getStepsPerDegree(StepperAxis which)
+float MountExecutor::getStepsPerDegree(oat::ports::StepperAxis which)
 {
     return _readout.getStepsPerDegree(which);
 }
@@ -333,7 +333,7 @@ bool MountExecutor::isRunningALT() const
     return _readout.isRunningALT();
 }
 
-long MountExecutor::getCurrentStepperPosition(StepperAxis which)
+long MountExecutor::getCurrentStepperPosition(oat::ports::StepperAxis which)
 {
     return _readout.getCurrentStepperPosition(which);
 }
@@ -414,7 +414,7 @@ void MountExecutor::setRollCalibrationAngle(float angle)
 }
 #endif
 
-void MountExecutor::setStepsPerDegree(StepperAxis which, float steps)
+void MountExecutor::setStepsPerDegree(oat::ports::StepperAxis which, float steps)
 {
     _persisted.setStepsPerDegree(which, steps);
 }
@@ -439,12 +439,12 @@ int MountExecutor::getSlewRate()
     return _persisted.getSlewRate();
 }
 
-void MountExecutor::setHomingOffset(StepperAxis axis, long offset)
+void MountExecutor::setHomingOffset(oat::ports::StepperAxis axis, long offset)
 {
     _persisted.setHomingOffset(axis, offset);
 }
 
-long MountExecutor::getHomingOffset(StepperAxis axis)
+long MountExecutor::getHomingOffset(oat::ports::StepperAxis axis)
 {
     return _persisted.getHomingOffset(axis);
 }

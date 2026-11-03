@@ -91,7 +91,7 @@ class FakeMountReadModel : public oat::ports::IMountReadModel
         return haTime;
     }
 
-    long getCurrentStepperPosition(StepperAxis) override
+    long getCurrentStepperPosition(oat::ports::StepperAxis) override
     {
         return 0;
     }
@@ -112,7 +112,7 @@ class FakeMountReadModel : public oat::ports::IMountReadModel
         return raStepperPosition;
     }
 
-    bool isAxisRunning(StepperAxis) override
+    bool isAxisRunning(oat::ports::StepperAxis) override
     {
         return false;
     }
@@ -233,7 +233,7 @@ class FakeMountConfiguration final : public oat::ports::IMountConfiguration
     void stopSlewing(int) override
     {
     }
-    void stopSlewing(StepperAxis) override
+    void stopSlewing(oat::ports::StepperAxis) override
     {
     }
     void startSlewingToTarget() override
@@ -248,10 +248,10 @@ class FakeMountConfiguration final : public oat::ports::IMountConfiguration
     void guidePulse(uint8_t, int) override
     {
     }
-    void moveStepperBy(StepperAxis, long) override
+    void moveStepperBy(oat::ports::StepperAxis, long) override
     {
     }
-    void moveStepperTo(StepperAxis, long) override
+    void moveStepperTo(oat::ports::StepperAxis, long) override
     {
     }
     bool isSlewingRAorDEC() const override
@@ -274,19 +274,19 @@ class FakeMountConfiguration final : public oat::ports::IMountConfiguration
     void startDriftAlignment(int) override
     {
     }
-    bool findHomeByHallSensor(StepperAxis, int, int) override
+    bool findHomeByHallSensor(oat::ports::StepperAxis, int, int) override
     {
         return false;
     }
 
-    float getStepsPerDegree(StepperAxis which) override
+    float getStepsPerDegree(oat::ports::StepperAxis which) override
     {
-        return (which == RA_STEPS) ? raStepsPerDegree : decStepsPerDegree;
+        return (which == oat::ports::RA_STEPS) ? raStepsPerDegree : decStepsPerDegree;
     }
-    void setStepsPerDegree(StepperAxis which, float steps) override
+    void setStepsPerDegree(oat::ports::StepperAxis which, float steps) override
     {
         setStepsCalls++;
-        if (which == RA_STEPS)
+        if (which == oat::ports::RA_STEPS)
         {
             raStepsPerDegree = steps;
         }
@@ -295,7 +295,7 @@ class FakeMountConfiguration final : public oat::ports::IMountConfiguration
             decStepsPerDegree = steps;
         }
     }
-    void setSpeed(StepperAxis, float) override
+    void setSpeed(oat::ports::StepperAxis, float) override
     {
     }
     float getSpeed(int direction) override
@@ -340,10 +340,10 @@ class FakeMountConfiguration final : public oat::ports::IMountConfiguration
         lowerLimit = decLowerLimit;
         upperLimit = decUpperLimit;
     }
-    void setHomingOffset(StepperAxis, long) override
+    void setHomingOffset(oat::ports::StepperAxis, long) override
     {
     }
-    long getHomingOffset(StepperAxis) override
+    long getHomingOffset(oat::ports::StepperAxis) override
     {
         return 0;
     }
@@ -390,7 +390,7 @@ class FakeSiteTime final : public oat::ports::IMountSiteTime
     oat::types::Longitude siteLongitude = oat::types::Longitude(-1.25F);
     oat::types::DayTime localTime       = oat::types::DayTime(21, 30, 15);
     oat::types::DayTime utcTime         = oat::types::DayTime(20, 30, 15);
-    LocalDate localDate            = {2024, 7, 9};
+    oat::ports::LocalDate localDate            = {2024, 7, 9};
     int utcOffset                  = 1;
 
     /// The last hour angle written, and how many times it was written.
@@ -421,7 +421,7 @@ class FakeSiteTime final : public oat::ports::IMountSiteTime
     {
         return utcTime;
     }
-    LocalDate getLocalDate() override
+    oat::ports::LocalDate getLocalDate() override
     {
         return localDate;
     }

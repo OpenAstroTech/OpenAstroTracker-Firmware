@@ -34,6 +34,7 @@
 #include "hal/arduino/I2cExpanderButtons.hpp"
 #include "hal/arduino/JoystickButtons.hpp"
 #include "hal/arduino/U8x8CharLcd.hpp"
+#include "hal/arduino/TinyGpsReceiver.hpp"
 
 PUSH_NO_WARNINGS
 #include <EEPROM.h>
@@ -48,8 +49,11 @@ POP_NO_WARNINGS
 
 #if USE_GPS == 1
 /// The receiver, behind the port the HA screen talks to. `begin()` is a no-op: `setup()` opens the
-/// stream, and the adapter only decodes what arrives on it.
-oat::adapters::TinyGpsAdapter gpsAdapter(GPS_SERIAL_PORT);
+/// stream, and the decoder only reads what arrives on it. Both objects are built once, into static
+/// storage, and live as long as the firmware does.
+oat::hal::ArduinoSerialPort gpsSerialPort(GPS_SERIAL_PORT);
+oat::hal::TinyGpsReceiver gpsReceiver(gpsSerialPort);
+oat::adapters::TinyGpsAdapter gpsAdapter(gpsReceiver);
 oat::ports::IGps *gpsPort = &gpsAdapter;
 #else
 oat::ports::IGps *gpsPort = nullptr;

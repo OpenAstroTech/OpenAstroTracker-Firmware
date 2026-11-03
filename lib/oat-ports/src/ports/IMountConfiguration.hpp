@@ -29,15 +29,15 @@ class IMountConfiguration : public IMountMotion
 
     /// Microsteps per degree of axis travel for the axis named: the calibration figure every
     /// conversion between steps and coordinates uses. AZ/ALT answer their fixed board constants.
-    virtual float getStepsPerDegree(StepperAxis which) = 0;
+    virtual float getStepsPerDegree(oat::ports::StepperAxis which) = 0;
 
     /// Persists a calibrated microsteps-per-degree figure for RA or DEC; the AZ/ALT figures are
     /// board constants and are not tunable.
-    virtual void setStepsPerDegree(StepperAxis which, float steps) = 0;
+    virtual void setStepsPerDegree(oat::ports::StepperAxis which, float steps) = 0;
 
     /// Sets the manual slew speed of one axis, in degrees per second. Only meaningful in manual
     /// slew mode, where the RA microstep rate is the slew rate rather than the tracking rate.
-    virtual void setSpeed(StepperAxis which, float speedDegsPerSec) = 0;
+    virtual void setSpeed(oat::ports::StepperAxis which, float speedDegsPerSec) = 0;
 
     /// The current speed for a movement direction (`TRACKING`, `NORTH`/`SOUTH`, `EAST`/`WEST`), in
     /// degrees per second. Returns 0 for a direction no axis is moving in.
@@ -87,8 +87,8 @@ class IMountConfiguration : public IMountMotion
 
     /// The persisted microstep offset the homing search records for one axis: the distance from
     /// the sensor trigger to the axis' declared zero position.
-    virtual void setHomingOffset(StepperAxis axis, long offset) = 0;
-    virtual long getHomingOffset(StepperAxis axis)              = 0;
+    virtual void setHomingOffset(oat::ports::StepperAxis axis, long offset) = 0;
+    virtual long getHomingOffset(oat::ports::StepperAxis axis)              = 0;
 
     /// The RA backlash correction, in microsteps, applied when the axis reverses direction.
     virtual void setBacklashCorrection(int steps) = 0;

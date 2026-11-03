@@ -49,7 +49,10 @@ python scripts/MeadeCommandParser.py
 ### Build Notes
 
 - `-Werror` is enabled: all warnings are errors
-- Uses ETL (Embedded Template Library) in non-STL mode (`-D ETL_NO_STL`), not the C++ standard library
+- No dynamic allocation: no `new`/`delete` and no STL or `etl::` container anywhere in the firmware — the object
+  graph lives in static storage, built once by the composition root (`scripts/check_layering.py` enforces it)
+- `-D ETL_NO_STL` stays for AVR: the vendored interrupt-stepper engine's headers use `etl::delegate` and are
+  compiled from our own translation units
 - Optimization: `-O2` (production), `-Og` (debug)
 - Monitor baud rate: 19200
 - `src/libs/TimerInterrupt/` is excluded from formatting checks

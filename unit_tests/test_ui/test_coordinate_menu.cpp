@@ -64,7 +64,7 @@ class RecordingReadModel final : public oat::ports::IMountReadModel
     {
         return oat::types::DayTime();
     }
-    long getCurrentStepperPosition(StepperAxis) override
+    long getCurrentStepperPosition(oat::ports::StepperAxis) override
     {
         return 0;
     }
@@ -72,7 +72,7 @@ class RecordingReadModel final : public oat::ports::IMountReadModel
     {
         return 0;
     }
-    bool isAxisRunning(StepperAxis) override
+    bool isAxisRunning(oat::ports::StepperAxis) override
     {
         return false;
     }
@@ -186,7 +186,7 @@ class ScreenMotion final : public oat::ports::IMountMotion
     {
         return slewing;
     }
-    void stopSlewing(StepperAxis) override
+    void stopSlewing(oat::ports::StepperAxis) override
     {
     }
     void startSlewingToHome() override
@@ -201,10 +201,10 @@ class ScreenMotion final : public oat::ports::IMountMotion
     void guidePulse(uint8_t, int) override
     {
     }
-    void moveStepperBy(StepperAxis, long) override
+    void moveStepperBy(oat::ports::StepperAxis, long) override
     {
     }
-    void moveStepperTo(StepperAxis, long) override
+    void moveStepperTo(oat::ports::StepperAxis, long) override
     {
     }
     bool isSlewingTRK() const override
@@ -223,7 +223,7 @@ class ScreenMotion final : public oat::ports::IMountMotion
     void startDriftAlignment(int) override
     {
     }
-    bool findHomeByHallSensor(StepperAxis, int, int) override
+    bool findHomeByHallSensor(oat::ports::StepperAxis, int, int) override
     {
         return false;
     }

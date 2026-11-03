@@ -199,7 +199,7 @@ void menuLoop()
 
     // The slew progress view owns the screen only while an axis is moving; the rest of the time
     // the menu draws it. This used to be a call from inside `Mount::loop()`.
-    if ((ui.read->isAxisRunning(RA_STEPS) || ui.read->isAxisRunning(DEC_STEPS)) && (menuDisplayPort != nullptr))
+    if ((ui.read->isAxisRunning(oat::ports::RA_STEPS) || ui.read->isAxisRunning(oat::ports::DEC_STEPS)) && (menuDisplayPort != nullptr))
     {
         oat::app::slewStatusView.renderThrottled(*ui.read, oat::app::serialHostOwnsDisplay(), ui.clock->now(), *menuDisplayPort);
     }

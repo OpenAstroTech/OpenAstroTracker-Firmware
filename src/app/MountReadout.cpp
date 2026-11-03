@@ -208,8 +208,8 @@ oat::types::DayTime MountReadout::currentRA() const
     oat::core::PositionFacts facts;
     facts.raSteps           = _axes.ra()->currentPosition();
     facts.decSteps          = _axes.dec()->currentPosition();
-    facts.raStepsPerDegree  = _settings.stepsPerDegree(RA_STEPS);
-    facts.decStepsPerDegree = _settings.stepsPerDegree(DEC_STEPS);
+    facts.raStepsPerDegree  = _settings.stepsPerDegree(oat::ports::RA_STEPS);
+    facts.decStepsPerDegree = _settings.stepsPerDegree(oat::ports::DEC_STEPS);
     facts.zeroPosRaHours    = oat::types::DayTime(_siteTime.raZeroPoint()).getTotalHours();
     facts.zeroPosDecDegrees = _zeroPosDec;
     return oat::core::currentRa(facts);
@@ -221,34 +221,34 @@ oat::types::Declination MountReadout::currentDEC() const
     oat::core::PositionFacts facts;
     facts.raSteps           = _axes.ra()->currentPosition();
     facts.decSteps          = _axes.dec()->currentPosition();
-    facts.raStepsPerDegree  = _settings.stepsPerDegree(RA_STEPS);
-    facts.decStepsPerDegree = _settings.stepsPerDegree(DEC_STEPS);
+    facts.raStepsPerDegree  = _settings.stepsPerDegree(oat::ports::RA_STEPS);
+    facts.decStepsPerDegree = _settings.stepsPerDegree(oat::ports::DEC_STEPS);
     facts.zeroPosRaHours    = oat::types::DayTime(_siteTime.raZeroPoint()).getTotalHours();
     facts.zeroPosDecDegrees = _zeroPosDec;
     return oat::core::currentDec(facts);
 }
 
-bool MountReadout::isAxisRunning(StepperAxis axis)
+bool MountReadout::isAxisRunning(oat::ports::StepperAxis axis)
 {
     switch (axis)
     {
-        case RA_STEPS:
+        case oat::ports::RA_STEPS:
             return _axes.ra()->isRunning();
-        case DEC_STEPS:
+        case oat::ports::DEC_STEPS:
             return _axes.dec()->isRunning();
             if (kHasAltStepper)
             {
-                case ALTITUDE_STEPS:
+                case oat::ports::ALTITUDE_STEPS:
                     return _axes.alt()->isRunning();
             }
             if (kHasAzStepper)
             {
-                case AZIMUTH_STEPS:
+                case oat::ports::AZIMUTH_STEPS:
                     return _axes.az()->isRunning();
             }
             if (kHasFocusStepper)
             {
-                case FOCUS_STEPS:
+                case oat::ports::FOCUS_STEPS:
                     return _axes.focus()->isRunning();
             }
         default:
@@ -446,7 +446,7 @@ const char *MountReadout::decText(uint8_t type, uint8_t active)
 
 oat::ports::InfoDisplayActivity MountReadout::activity()
 {
-    return oat::ports::InfoDisplayActivity {isAxisRunning(RA_STEPS), isAxisRunning(DEC_STEPS)};
+    return oat::ports::InfoDisplayActivity {isAxisRunning(oat::ports::RA_STEPS), isAxisRunning(oat::ports::DEC_STEPS)};
 }
 
 bool MountReadout::getStepperProgress(int &raPercentage, int &decPercentage)
@@ -459,21 +459,21 @@ bool MountReadout::getStepperProgress(int &raPercentage, int &decPercentage)
     return progress.inProgress;
 }
 
-float MountReadout::getStepsPerDegree(StepperAxis which)
+float MountReadout::getStepsPerDegree(oat::ports::StepperAxis which)
 {
-    if (which == RA_STEPS)
+    if (which == oat::ports::RA_STEPS)
     {
-        return _settings.stepsPerDegree(RA_STEPS);  // u-steps/degree
+        return _settings.stepsPerDegree(oat::ports::RA_STEPS);  // u-steps/degree
     }
-    if (which == DEC_STEPS)
+    if (which == oat::ports::DEC_STEPS)
     {
-        return _settings.stepsPerDegree(DEC_STEPS);  // u-steps/degree
+        return _settings.stepsPerDegree(oat::ports::DEC_STEPS);  // u-steps/degree
     }
-    if (which == AZIMUTH_STEPS)
+    if (which == oat::ports::AZIMUTH_STEPS)
     {
         return kHasAzStepper ? _axes.azStepsPerDegree() : 1;  // u-steps/degree
     }
-    if (which == ALTITUDE_STEPS)
+    if (which == oat::ports::ALTITUDE_STEPS)
     {
         return kHasAltStepper ? _axes.altStepsPerDegree() : 1;  // u-steps/degree
     }
@@ -508,31 +508,31 @@ long MountReadout::getCurrentStepperPosition(int direction)
     return 0;
 }
 
-long MountReadout::getCurrentStepperPosition(StepperAxis axis)
+long MountReadout::getCurrentStepperPosition(oat::ports::StepperAxis axis)
 {
-    if (axis == StepperAxis::DEC_STEPS)
+    if (axis == oat::ports::StepperAxis::DEC_STEPS)
     {
         return _axes.dec()->currentPosition();
     }
-    if (axis == StepperAxis::RA_STEPS)
+    if (axis == oat::ports::StepperAxis::RA_STEPS)
     {
         return _axes.ra()->currentPosition();
     }
-    if (axis == StepperAxis::FOCUS_STEPS)
+    if (axis == oat::ports::StepperAxis::FOCUS_STEPS)
     {
         if (kHasFocusStepper)
         {
             return _axes.focus()->currentPosition();
         }
     }
-    if (axis == StepperAxis::ALTITUDE_STEPS)
+    if (axis == oat::ports::StepperAxis::ALTITUDE_STEPS)
     {
         if (kHasAltStepper)
         {
             return _axes.alt()->currentPosition();
         }
     }
-    if (axis == StepperAxis::AZIMUTH_STEPS)
+    if (axis == oat::ports::StepperAxis::AZIMUTH_STEPS)
     {
         if (kHasAzStepper)
         {
@@ -544,14 +544,14 @@ long MountReadout::getCurrentStepperPosition(StepperAxis axis)
 
 void MountReadout::fillInfoDisplayState(oat::ports::InfoDisplayState &state)
 {
-    state.raSteps           = getCurrentStepperPosition(StepperAxis::RA_STEPS);
-    state.decSteps          = getCurrentStepperPosition(StepperAxis::DEC_STEPS);
+    state.raSteps           = getCurrentStepperPosition(oat::ports::StepperAxis::RA_STEPS);
+    state.decSteps          = getCurrentStepperPosition(oat::ports::StepperAxis::DEC_STEPS);
     state.trkSteps          = getCurrentStepperPosition(TRACKING);
-    state.raStepsPerDegree  = getStepsPerDegree(StepperAxis::RA_STEPS);
-    state.decStepsPerDegree = getStepsPerDegree(StepperAxis::DEC_STEPS);
+    state.raStepsPerDegree  = getStepsPerDegree(oat::ports::StepperAxis::RA_STEPS);
+    state.decStepsPerDegree = getStepsPerDegree(oat::ports::StepperAxis::DEC_STEPS);
 
-    state.raRunning  = isAxisRunning(RA_STEPS);
-    state.decRunning = isAxisRunning(DEC_STEPS);
+    state.raRunning  = isAxisRunning(oat::ports::RA_STEPS);
+    state.decRunning = isAxisRunning(oat::ports::DEC_STEPS);
     state.altRunning = isRunningALT();
     state.azRunning  = isRunningAZ();
     state.trkRunning = isSlewingTRK();
@@ -688,8 +688,8 @@ void MountReadout::calculateRAandDECSteppers(long &targetRASteps, long &targetDE
     facts.zeroPosRaHours     = oat::types::DayTime(_siteTime.raZeroPoint()).getTotalHours();
     facts.zeroPosDecDegrees  = _zeroPosDec;
     facts.trackedHours       = trackedHours;
-    facts.raStepsPerDegree   = _settings.stepsPerDegree(RA_STEPS);
-    facts.decStepsPerDegree  = _settings.stepsPerDegree(DEC_STEPS);
+    facts.raStepsPerDegree   = _settings.stepsPerDegree(oat::ports::RA_STEPS);
+    facts.decStepsPerDegree  = _settings.stepsPerDegree(oat::ports::DEC_STEPS);
     facts.raLimitLeftHours   = limits.raLimitLeftHours;
     facts.raLimitRightHours  = limits.raLimitRightHours;
     facts.northernHemisphere = isNorthernHemisphere();

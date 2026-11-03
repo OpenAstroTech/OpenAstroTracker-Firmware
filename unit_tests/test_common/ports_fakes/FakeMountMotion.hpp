@@ -23,7 +23,7 @@ class FakeMountMotion final : public oat::ports::IMountMotion
         stopSlewingAnyCalls++;
     }
 
-    void stopSlewing(StepperAxis axis) override
+    void stopSlewing(oat::ports::StepperAxis axis) override
     {
         lastStoppedAxis = axis;
     }
@@ -47,11 +47,11 @@ class FakeMountMotion final : public oat::ports::IMountMotion
     {
     }
 
-    void moveStepperBy(StepperAxis, long) override
+    void moveStepperBy(oat::ports::StepperAxis, long) override
     {
     }
 
-    void moveStepperTo(StepperAxis, long) override
+    void moveStepperTo(oat::ports::StepperAxis, long) override
     {
     }
 
@@ -86,7 +86,7 @@ class FakeMountMotion final : public oat::ports::IMountMotion
         lastDriftDuration = duration;
     }
 
-    bool findHomeByHallSensor(StepperAxis, int, int) override
+    bool findHomeByHallSensor(oat::ports::StepperAxis, int, int) override
     {
         return false;
     }
@@ -94,7 +94,7 @@ class FakeMountMotion final : public oat::ports::IMountMotion
     int lastSlewingDirection      = 0;
     int startSlewingCalls         = 0;
     int stopSlewingAnyCalls       = 0;
-    StepperAxis lastStoppedAxis   = RA_STEPS;
+    oat::ports::StepperAxis lastStoppedAxis   = oat::ports::RA_STEPS;
     int slewToTargetCalls         = 0;
     int slewToHomeCalls           = 0;
     int parkCalls                 = 0;

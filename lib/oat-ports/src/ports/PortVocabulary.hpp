@@ -28,6 +28,11 @@
 #define TARGET_STRING  0x08
 #define CURRENT_STRING 0x10
 
+namespace oat
+{
+namespace ports
+{
+
 /// Identifies one physical axis, or the RA/DEC pair where a call moves both.
 enum StepperAxis
 {
@@ -46,3 +51,6 @@ struct LocalDate {
     int month;  ///< 1-12.
     int day;    ///< 1-31.
 };
+
+}  // namespace ports
+}  // namespace oat

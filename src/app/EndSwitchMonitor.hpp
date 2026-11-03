@@ -22,7 +22,7 @@ namespace app
 class EndSwitchMonitor
 {
   public:
-    EndSwitchMonitor(UiPorts &ports, StepperAxis axis, oat::ports::IEndSwitch &minSwitch, oat::ports::IEndSwitch &maxSwitch);
+    EndSwitchMonitor(UiPorts &ports, oat::ports::StepperAxis axis, oat::ports::IEndSwitch &minSwitch, oat::ports::IEndSwitch &maxSwitch);
 
     void processEndSwitchState();
 
@@ -32,7 +32,7 @@ class EndSwitchMonitor
     void logEvent(oat::core::LimitEvent event);
 
     UiPorts &_ui;
-    StepperAxis _axis;
+    oat::ports::StepperAxis _axis;
     int _dir;
     volatile long _posWhenTriggered;
     oat::core::LimitState _state;

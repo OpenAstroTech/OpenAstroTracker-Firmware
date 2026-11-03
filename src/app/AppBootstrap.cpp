@@ -120,7 +120,10 @@ void startInfoDisplay()
     #endif
     if (infoDisplay != nullptr)
     {
-        infoDisplayPanel = new oat::adapters::InfoDisplayPanel(mount.readout(), *infoDisplay, clockPort, mountCoordinator);
+        // Static storage: the panel is built once here and lives as long as the firmware does, so
+        // the pointer below is the only thing that has to change.
+        static oat::adapters::InfoDisplayPanel panel(mount.readout(), *infoDisplay, clockPort, mountCoordinator);
+        infoDisplayPanel = &panel;
         infoDisplayPanel->begin();
         addConsoleText(F("BOOTING " VERSION));
     }

@@ -13,7 +13,7 @@ namespace core
 /// guessable from the call: RA has to take the tracker out of the way first, DEC does not, and
 /// AZ/ALT/focus never enter the slew state machine at all.
 struct RelativeMovePlan {
-    /// The request names one axis. `RA_AND_DEC_STEPS` is rejected: the relative move exists for
+    /// The request names one axis. `oat::ports::RA_AND_DEC_STEPS` is rejected: the relative move exists for
     /// single-axis nudges and the firmware has always refused the combined form.
     bool accepted = false;
 
@@ -31,7 +31,7 @@ struct RelativeMovePlan {
     bool entersSlewMode = false;
 };
 
-RelativeMovePlan planRelativeMove(StepperAxis axis, long steps, bool tracking);
+RelativeMovePlan planRelativeMove(oat::ports::StepperAxis axis, long steps, bool tracking);
 
 }  // namespace core
 }  // namespace oat

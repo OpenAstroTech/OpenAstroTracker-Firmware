@@ -74,7 +74,7 @@ class MountSettings
 #endif
 
     /// The getter stays on `app::MountReadout` — it is a read, and the info panel needs it there.
-    void setStepsPerDegree(StepperAxis which, float steps);
+    void setStepsPerDegree(oat::ports::StepperAxis which, float steps);
 
     int getBacklashCorrection();
     void setBacklashCorrection(int steps);
@@ -82,8 +82,8 @@ class MountSettings
     void setSlewRate(int rate);
     int getSlewRate();
 
-    void setHomingOffset(StepperAxis axis, long offset);
-    long getHomingOffset(StepperAxis axis);
+    void setHomingOffset(oat::ports::StepperAxis axis, long offset);
+    long getHomingOffset(oat::ports::StepperAxis axis);
 
     void setDecLimitPosition(bool upper, float limitAngle);
     void clearDecLimitPosition(bool upper);

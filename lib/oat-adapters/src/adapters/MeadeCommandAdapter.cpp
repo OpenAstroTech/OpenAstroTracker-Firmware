@@ -28,7 +28,10 @@ const char *MeadeCommandAdapter::store(oat::adapters::meade::MeadeResponse &resp
 /////////////////////////////
 MeadeCommandAdapter *MeadeCommandAdapter::createProcessor(const MeadeCommandPorts &ports, oat::ports::IDisplay *display)
 {
-    _instance = new MeadeCommandAdapter(ports, display);
+    // Static storage: the firmware has exactly one command layer, built once at boot from the
+    // object graph and kept for the lifetime of the program.
+    static MeadeCommandAdapter processor(ports, display);
+    _instance = &processor;
     return _instance;
 }
 
@@ -325,7 +328,7 @@ meade::MeadeLocalTime MeadeCommandAdapter::onLocalTime()
 
 meade::MeadeLocalDate MeadeCommandAdapter::onLocalDate()
 {
-    LocalDate d = _siteTime->getLocalDate();
+    oat::ports::LocalDate d = _siteTime->getLocalDate();
     return meade::MeadeLocalDate {
         static_cast<uint8_t>(d.month),
         static_cast<uint8_t>(d.day),
@@ -360,7 +363,7 @@ bool MeadeCommandAdapter::acquireGpsFix()
     }
 
     _gps->poll();
-    const oat::ports::GpsFix fix = _gps->fix();
+    const oat::types::GpsFix fix = _gps->fix();
 
     // The same window the HA screen uses: a fix is usable when the location is valid, recent and
     // not the null island.
@@ -581,19 +584,19 @@ void MeadeCommandAdapter::onDriftAlignment(int duration)
 
 float MeadeCommandAdapter::onGetRaStepsPerDegree()
 {
-    return _config->getStepsPerDegree(RA_STEPS);
+    return _config->getStepsPerDegree(oat::ports::RA_STEPS);
 }
 float MeadeCommandAdapter::onGetDecStepsPerDegree()
 {
-    return _config->getStepsPerDegree(DEC_STEPS);
+    return _config->getStepsPerDegree(oat::ports::DEC_STEPS);
 }
 float MeadeCommandAdapter::onGetAltStepsPerDegree()
 {
-    return _config->getStepsPerDegree(ALTITUDE_STEPS);
+    return _config->getStepsPerDegree(oat::ports::ALTITUDE_STEPS);
 }
 float MeadeCommandAdapter::onGetAzStepsPerDegree()
 {
-    return _config->getStepsPerDegree(AZIMUTH_STEPS);
+    return _config->getStepsPerDegree(oat::ports::AZIMUTH_STEPS);
 }
 
 oat::adapters::meade::ExtraDecLimits MeadeCommandAdapter::onGetDecLimits()
@@ -661,11 +664,11 @@ const char *MeadeCommandAdapter::onGetLogBuffer()
 }
 long MeadeCommandAdapter::onGetRaHomingOffset()
 {
-    return _config->getHomingOffset(StepperAxis::RA_STEPS);
+    return _config->getHomingOffset(oat::ports::StepperAxis::RA_STEPS);
 }
 long MeadeCommandAdapter::onGetDecHomingOffset()
 {
-    return _config->getHomingOffset(StepperAxis::DEC_STEPS);
+    return _config->getHomingOffset(oat::ports::StepperAxis::DEC_STEPS);
 }
 bool MeadeCommandAdapter::onGetHemisphere()
 {
@@ -704,19 +707,19 @@ const char *MeadeCommandAdapter::onGetNetworkStatus()
 
 void MeadeCommandAdapter::onSetRaStepsPerDegree(float v)
 {
-    _config->setStepsPerDegree(RA_STEPS, v);
+    _config->setStepsPerDegree(oat::ports::RA_STEPS, v);
 }
 void MeadeCommandAdapter::onSetDecStepsPerDegree(float v)
 {
-    _config->setStepsPerDegree(DEC_STEPS, v);
+    _config->setStepsPerDegree(oat::ports::DEC_STEPS, v);
 }
 void MeadeCommandAdapter::onSetAzStepsPerDegree(float v)
 {
-    _config->setStepsPerDegree(AZIMUTH_STEPS, v);
+    _config->setStepsPerDegree(oat::ports::AZIMUTH_STEPS, v);
 }
 void MeadeCommandAdapter::onSetAltStepsPerDegree(float v)
 {
-    _config->setStepsPerDegree(ALTITUDE_STEPS, v);
+    _config->setStepsPerDegree(oat::ports::ALTITUDE_STEPS, v);
 }
 
 void MeadeCommandAdapter::onSetDecLimitLower(bool havePayload, float value)
@@ -763,11 +766,11 @@ void MeadeCommandAdapter::onSetManualSlewMode(bool enable)
 }
 void MeadeCommandAdapter::onSetRaManualSpeed(float v)
 {
-    _config->setSpeed(RA_STEPS, v);
+    _config->setSpeed(oat::ports::RA_STEPS, v);
 }
 void MeadeCommandAdapter::onSetDecManualSpeed(float v)
 {
-    _config->setSpeed(DEC_STEPS, v);
+    _config->setSpeed(oat::ports::DEC_STEPS, v);
 }
 void MeadeCommandAdapter::onSetBacklashCorrection(int v)
 {
@@ -775,11 +778,11 @@ void MeadeCommandAdapter::onSetBacklashCorrection(int v)
 }
 void MeadeCommandAdapter::onSetRaHomingOffset(long v)
 {
-    _config->setHomingOffset(StepperAxis::RA_STEPS, static_cast<int>(v));
+    _config->setHomingOffset(oat::ports::StepperAxis::RA_STEPS, static_cast<int>(v));
 }
 void MeadeCommandAdapter::onSetDecHomingOffset(long v)
 {
-    _config->setHomingOffset(StepperAxis::DEC_STEPS, static_cast<int>(v));
+    _config->setHomingOffset(oat::ports::StepperAxis::DEC_STEPS, static_cast<int>(v));
 }
 
 bool MeadeCommandAdapter::onLevelIsAvailable()
@@ -863,9 +866,9 @@ void MeadeCommandAdapter::onStopAll()
     // mount could not give until it stopped. The axes decelerate on their own now and :D#
     // answers from MountState.
     _motion->stopSlewing(ALL_DIRECTIONS | TRACKING);
-    _motion->stopSlewing(AZIMUTH_STEPS);
-    _motion->stopSlewing(ALTITUDE_STEPS);
-    _motion->stopSlewing(FOCUS_STEPS);
+    _motion->stopSlewing(oat::ports::AZIMUTH_STEPS);
+    _motion->stopSlewing(oat::ports::ALTITUDE_STEPS);
+    _motion->stopSlewing(oat::ports::FOCUS_STEPS);
 }
 
 void MeadeCommandAdapter::onStopDirectionalAll()
@@ -1044,7 +1047,7 @@ void MeadeCommandAdapter::onMoveAzimuth(float arcMinutes)
 {
 #if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE)
     LOG(DEBUG_MEADE, "[MEADE]: Move AZ by %f arcmins", arcMinutes);
-    _axes->moveBy(AZIMUTH_STEPS, arcMinutes);
+    _axes->moveBy(oat::ports::AZIMUTH_STEPS, arcMinutes);
 #else
     (void) arcMinutes;
 #endif
@@ -1054,7 +1057,7 @@ void MeadeCommandAdapter::onMoveAltitude(float arcMinutes)
 {
 #if (ALT_STEPPER_TYPE != STEPPER_TYPE_NONE)
     LOG(DEBUG_MEADE, "[MEADE]: Move ALT by %f arcmins", arcMinutes);
-    _axes->moveBy(ALTITUDE_STEPS, arcMinutes);
+    _axes->moveBy(oat::ports::ALTITUDE_STEPS, arcMinutes);
 #else
     (void) arcMinutes;
 #endif
@@ -1086,19 +1089,19 @@ void MeadeCommandAdapter::onMoveStepper(oat::adapters::meade::MovementAxis axis,
     switch (axis)
     {
         case oat::adapters::meade::MovementAxis::Ra:
-            _motion->moveStepperBy(RA_STEPS, steps);
+            _motion->moveStepperBy(oat::ports::RA_STEPS, steps);
             break;
         case oat::adapters::meade::MovementAxis::Dec:
-            _motion->moveStepperBy(DEC_STEPS, steps);
+            _motion->moveStepperBy(oat::ports::DEC_STEPS, steps);
             break;
         case oat::adapters::meade::MovementAxis::Azimuth:
-            _motion->moveStepperBy(AZIMUTH_STEPS, steps);
+            _motion->moveStepperBy(oat::ports::AZIMUTH_STEPS, steps);
             break;
         case oat::adapters::meade::MovementAxis::Altitude:
-            _motion->moveStepperBy(ALTITUDE_STEPS, steps);
+            _motion->moveStepperBy(oat::ports::ALTITUDE_STEPS, steps);
             break;
         case oat::adapters::meade::MovementAxis::Focus:
-            _motion->moveStepperBy(FOCUS_STEPS, steps);
+            _motion->moveStepperBy(oat::ports::FOCUS_STEPS, steps);
             break;
     }
 }
@@ -1112,7 +1115,7 @@ bool MeadeCommandAdapter::onHomeRa(int direction, const char *distancePayload)
         distance = oat::types::clamp(static_cast<int>(strtol(distancePayload, nullptr, 10)), 5, 75);
         LOG(DEBUG_MEADE, "[MEADE]: RA AutoHome by %dh", distance);
     }
-    return _motion->findHomeByHallSensor(StepperAxis::RA_STEPS, direction, distance);
+    return _motion->findHomeByHallSensor(oat::ports::StepperAxis::RA_STEPS, direction, distance);
 #else
     (void) direction;
     (void) distancePayload;
@@ -1129,7 +1132,7 @@ bool MeadeCommandAdapter::onHomeDec(int direction, const char *distancePayload)
         distance = oat::types::clamp(static_cast<int>(strtol(distancePayload, nullptr, 10)), 5, 75);
         LOG(DEBUG_MEADE, "[MEADE]: DEC AutoHome by %dh", distance);
     }
-    return _motion->findHomeByHallSensor(StepperAxis::DEC_STEPS, direction, distance);
+    return _motion->findHomeByHallSensor(oat::ports::StepperAxis::DEC_STEPS, direction, distance);
 #else
     (void) direction;
     (void) distancePayload;

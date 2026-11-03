@@ -72,6 +72,11 @@ CROSS_LAYER_INCLUDE = re.compile(
     r'#\s*include\s*[<"](?:\.\./)*(%s)/[^">]*[">]' % "|".join(LAYERS)
 )
 
+# The firmware allocates nothing after boot: the object graph is built into static storage.
+ALLOCATION = re.compile(r"\b(new|delete)\b")
+ALLOCATION_DIRS = (ROOT / "lib", ROOT / "src")
+ALLOCATION_EXCLUDED = ("src/libs/",)
+
 # Every layer namespace lives inside `namespace oat`: the whole firmware surface is `oat::`.
 ROOT_NAMESPACE = "oat"
 NAMESPACE_BLOCK = re.compile(r'^namespace\s+([A-Za-z_]\w*)\s*$', re.M)
@@ -188,6 +193,29 @@ def check_hardware_free(verbose: bool) -> int:
     return violations
 
 
+def check_allocation(verbose: bool) -> int:
+    """No `new` or `delete` in the firmware: the object graph is statically allocated."""
+    violations = 0
+    scanned = 0
+    for root in ALLOCATION_DIRS:
+        for path in sources(root):
+            if any(excluded in path.as_posix() for excluded in ALLOCATION_EXCLUDED):
+                continue
+            scanned += 1
+            code = mask_literals(strip_comments(path.read_text(encoding="utf-8", errors="ignore")))
+            for match in ALLOCATION.finditer(code):
+                # `= delete` is the opposite of an allocation: it deletes a *function*.
+                if code[: match.start()].rstrip().endswith("="):
+                    continue
+                line = code.count("\n", 0, match.start()) + 1
+                rel = path.relative_to(ROOT)
+                print(f"{rel}:{line}: dynamic allocation: `{match.group(1)}` has no place in a firmware with static storage")
+                violations += 1
+    if verbose:
+        print(f"check-layering: scanned {scanned} files for dynamic allocation")
+    return violations
+
+
 def check_namespace(verbose: bool) -> int:
     """Every layer namespace must sit inside `namespace oat`."""
     violations = 0
@@ -237,6 +265,7 @@ def main() -> int:
     violations = (
         check_graph(args.verbose)
         + check_namespace(args.verbose)
+        + check_allocation(args.verbose)
         + check_hardware_free(args.verbose)
         + check_entry_point(args.verbose)
     )

@@ -36,7 +36,7 @@ void MountExecutor::syncPosition(const oat::types::DayTime &ra, const oat::types
     // The declination the stepper position maps to, before the correction: negative when the
     // mount sits on the far side of home, which is what flips the declination correction.
     const float degreePos
-        = (_axes.dec()->currentPosition() / _settings.stepsPerDegree(DEC_STEPS)) + _zeroPosDEC;  // u-steps / u-steps/deg = deg
+        = (_axes.dec()->currentPosition() / _settings.stepsPerDegree(oat::ports::DEC_STEPS)) + _zeroPosDEC;  // u-steps / u-steps/deg = deg
     OAT_LOG(_deps.logger, DEBUG_COORD_CALC, "[MOUNT]: syncPosition: DEC degreePos is: %f", degreePos);
 
     const oat::core::SyncAdjustment adjustment = oat::core::syncAdjustment(
@@ -129,7 +129,7 @@ void MountExecutor::beginSlew(const oat::core::SlewStartPlan &plan, oat::core::S
     // Normal state for DEC is guide microstepping, so switch to slew microstepping here.
     setDecMicrosteps(_config.decSlewMicrosteps);
     _coordinator.slew().noteRunning(true);
-    moveSteppersTo(raTarget, decTarget, RA_AND_DEC_STEPS);  // u-steps (in slew mode)
+    moveSteppersTo(raTarget, decTarget, oat::ports::RA_AND_DEC_STEPS);  // u-steps (in slew mode)
     _coordinator.slew().setTotalMove(static_cast<float>(_axes.ra()->distanceToGo()), static_cast<float>(_axes.dec()->distanceToGo()));
     OAT_LOG(_deps.logger, DEBUG_MOUNT, "[MOUNT]: RA Dist: %ld,   DEC Dist: %ld", _axes.ra()->distanceToGo(), _axes.dec()->distanceToGo());
 }
@@ -177,11 +177,11 @@ void MountExecutor::setManualSlewMode(bool state)
 }
 
 /////////////////////////////////
-void MountExecutor::setSpeed(StepperAxis which, float speedDegsPerSec)
+void MountExecutor::setSpeed(oat::ports::StepperAxis which, float speedDegsPerSec)
 {
-    if (which == RA_STEPS)
+    if (which == oat::ports::RA_STEPS)
     {
-        float stepsPerSec = speedDegsPerSec * _settings.stepsPerDegree(RA_STEPS);  // deg/sec * u-steps/deg = u-steps/sec
+        float stepsPerSec = speedDegsPerSec * _settings.stepsPerDegree(oat::ports::RA_STEPS);  // deg/sec * u-steps/deg = u-steps/sec
         OAT_LOG(_deps.logger,
                 DEBUG_STEPPERS,
                 "[STEPPERS]: setSpeed: Set RA speed %f degs/s, which is %f steps/s",
@@ -190,9 +190,9 @@ void MountExecutor::setSpeed(StepperAxis which, float speedDegsPerSec)
         // TODO: Are we already in slew mode?
         _axes.ra()->setSpeed(stepsPerSec);
     }
-    else if (which == DEC_STEPS)
+    else if (which == oat::ports::DEC_STEPS)
     {
-        float stepsPerSec = speedDegsPerSec * _settings.stepsPerDegree(DEC_STEPS);  // deg/sec * u-steps/deg = u-steps/sec
+        float stepsPerSec = speedDegsPerSec * _settings.stepsPerDegree(oat::ports::DEC_STEPS);  // deg/sec * u-steps/deg = u-steps/sec
         OAT_LOG(_deps.logger,
                 DEBUG_STEPPERS,
                 "[STEPPERS]: setSpeed: Set DEC speed %f degs/s, which is %f steps/s",
@@ -201,7 +201,7 @@ void MountExecutor::setSpeed(StepperAxis which, float speedDegsPerSec)
         // TODO: Are we already in slew mode?
         _axes.dec()->setSpeed(stepsPerSec);
     }
-    else if (kHasAzStepper && which == AZIMUTH_STEPS)
+    else if (kHasAzStepper && which == oat::ports::AZIMUTH_STEPS)
     {
         float stepsPerSec = speedDegsPerSec * _axes.azStepsPerDegree();  // deg/sec * u-steps/deg = u-steps/sec
         OAT_LOG(_deps.logger,
@@ -211,7 +211,7 @@ void MountExecutor::setSpeed(StepperAxis which, float speedDegsPerSec)
                 stepsPerSec);
         _axes.az()->setSpeed(stepsPerSec);
     }
-    else if (kHasAltStepper && which == ALTITUDE_STEPS)
+    else if (kHasAltStepper && which == oat::ports::ALTITUDE_STEPS)
     {
         float stepsPerSec = speedDegsPerSec * _axes.altStepsPerDegree();  // deg/sec * u-steps/deg = u-steps/sec
         OAT_LOG(_deps.logger,
@@ -221,7 +221,7 @@ void MountExecutor::setSpeed(StepperAxis which, float speedDegsPerSec)
                 stepsPerSec);
         _axes.alt()->setSpeed(stepsPerSec);
     }
-    else if (kHasFocusStepper && which == FOCUS_STEPS)
+    else if (kHasFocusStepper && which == oat::ports::FOCUS_STEPS)
     {
         OAT_LOG(_deps.logger, DEBUG_MOUNT | DEBUG_FOCUS, "[FOCUS]: setSpeed() Focuser setSpeed %f", speedDegsPerSec);
         if (speedDegsPerSec != 0)
@@ -303,8 +303,8 @@ void MountExecutor::startSlewing(int direction)
     const oat::core::LimitConfig limits = buildLimitConfig();
 
     oat::core::ManualSlewFacts facts;
-    facts.raStepsPerDegree       = _settings.stepsPerDegree(RA_STEPS);
-    facts.decStepsPerDegree      = _settings.stepsPerDegree(DEC_STEPS);
+    facts.raStepsPerDegree       = _settings.stepsPerDegree(oat::ports::RA_STEPS);
+    facts.decStepsPerDegree      = _settings.stepsPerDegree(oat::ports::DEC_STEPS);
     facts.raPhysicalLimitDegrees = limits.raPhysicalLimitDegrees;
     facts.raTrackingLimitDegrees = limits.raTrackingLimitHours;
     facts.decLimitUpDegrees      = limits.decLimitUpDegrees;
@@ -370,31 +370,31 @@ void MountExecutor::stopSlewing(int direction)
     }
 }
 
-void MountExecutor::stopSlewing(StepperAxis axis)
+void MountExecutor::stopSlewing(oat::ports::StepperAxis axis)
 {
-    if (axis == RA_STEPS)
+    if (axis == oat::ports::RA_STEPS)
     {
         _axes.ra()->stop();
     }
-    else if (axis == DEC_STEPS)
+    else if (axis == oat::ports::DEC_STEPS)
     {
         _axes.dec()->stop();
     }
-    else if (axis == AZIMUTH_STEPS)
+    else if (axis == oat::ports::AZIMUTH_STEPS)
     {
         if (kHasAzStepper)
         {
             _axes.az()->stop();
         }
     }
-    else if (axis == ALTITUDE_STEPS)
+    else if (axis == oat::ports::ALTITUDE_STEPS)
     {
         if (kHasAltStepper)
         {
             _axes.alt()->stop();
         }
     }
-    else if (axis == FOCUS_STEPS)
+    else if (axis == oat::ports::FOCUS_STEPS)
     {
         if (kHasFocusStepper)
         {
@@ -464,7 +464,7 @@ void MountExecutor::setHome(bool clearZeroPos)
 }
 
 /////////////////////////////////
-void MountExecutor::moveSteppersTo(float targetRASteps, float targetDECSteps, StepperAxis direction)
+void MountExecutor::moveSteppersTo(float targetRASteps, float targetDECSteps, oat::ports::StepperAxis direction)
 {  // Units are u-steps (in slew mode)
     // Show time: tell the steppers where to go!
     _coordinator.slew().clearBacklashCorrection();
@@ -473,7 +473,7 @@ void MountExecutor::moveSteppersTo(float targetRASteps, float targetDECSteps, St
     OAT_LOG(
         _deps.logger, DEBUG_STEPPERS, "[STEPPERS]: MoveSteppersTo: DEC From: %ld  To: %f", _axes.dec()->currentPosition(), targetDECSteps);
 
-    if ((direction == RA_AND_DEC_STEPS) || (direction == RA_STEPS))
+    if ((direction == oat::ports::RA_AND_DEC_STEPS) || (direction == oat::ports::RA_STEPS))
     {
         if ((_settings.backlashCorrectionSteps() != 0) && ((_axes.ra()->currentPosition() - targetRASteps) > 0))
         {
@@ -488,7 +488,7 @@ void MountExecutor::moveSteppersTo(float targetRASteps, float targetDECSteps, St
         _axes.ra()->moveTo(targetRASteps);
     }
 
-    if ((direction == RA_AND_DEC_STEPS) || (direction == DEC_STEPS))
+    if ((direction == oat::ports::RA_AND_DEC_STEPS) || (direction == oat::ports::DEC_STEPS))
     {
         const oat::core::DecLimitResult limited
             = oat::core::clampDecStepsToLimits(targetDECSteps, _settings.decLowerLimitSteps(), _settings.decUpperLimitSteps());
@@ -512,7 +512,7 @@ void MountExecutor::moveSteppersTo(float targetRASteps, float targetDECSteps, St
 }
 
 /////////////////////////////////
-void MountExecutor::moveStepperBy(StepperAxis direction, long steps)
+void MountExecutor::moveStepperBy(oat::ports::StepperAxis direction, long steps)
 {
     OAT_LOG(_deps.logger, DEBUG_STEPPERS, "[STEPPERS]: moveStepperBy: %ld", steps);
 
@@ -534,7 +534,7 @@ void MountExecutor::moveStepperBy(StepperAxis direction, long steps)
 
     switch (direction)
     {
-        case RA_STEPS:
+        case oat::ports::RA_STEPS:
             // Slew microsteps once the TRK stepper has stopped, before the status bit says a
             // slew is in flight: the step generator reads that bit.
             setRaMicrosteps(_config.raSlewMicrosteps);
@@ -545,7 +545,7 @@ void MountExecutor::moveStepperBy(StepperAxis direction, long steps)
             _coordinator.slew().setTotalMove(1.0f * _axes.ra()->distanceToGo(), _coordinator.slew().totalDecSteps());
             break;
 
-        case DEC_STEPS:
+        case oat::ports::DEC_STEPS:
             setStatusFlag(STATUS_SLEWING | STATUS_SLEWING_TO_TARGET);
             publishEvent(oat::types::MountEventType::SlewStarted);
             // Normal state for DEC is guide microstepping, so switch to slew microstepping here.
@@ -555,14 +555,14 @@ void MountExecutor::moveStepperBy(StepperAxis direction, long steps)
             _coordinator.slew().setTotalMove(_coordinator.slew().totalRaSteps(), 1.0f * _axes.dec()->distanceToGo());
             break;
 
-        case FOCUS_STEPS:
+        case oat::ports::FOCUS_STEPS:
             if (kHasFocusStepper)
             {
                 focusMoveBy(steps);
             }
             break;
 
-        case AZIMUTH_STEPS:
+        case oat::ports::AZIMUTH_STEPS:
             if (kHasAzStepper)
             {
                 enableAzMotor();
@@ -575,7 +575,7 @@ void MountExecutor::moveStepperBy(StepperAxis direction, long steps)
             }
             break;
 
-        case ALTITUDE_STEPS:
+        case oat::ports::ALTITUDE_STEPS:
             if (kHasAltStepper)
             {
                 enableAltMotor();
@@ -583,13 +583,13 @@ void MountExecutor::moveStepperBy(StepperAxis direction, long steps)
             }
             break;
 
-        case RA_AND_DEC_STEPS:
+        case oat::ports::RA_AND_DEC_STEPS:
             break;  // rejected above
     }
 }
 
 /////////////////////////////////
-void MountExecutor::moveStepperTo(StepperAxis axis, long position)
+void MountExecutor::moveStepperTo(oat::ports::StepperAxis axis, long position)
 {
     long curPos = getCurrentStepperPosition(axis);
     long delta  = position - curPos;

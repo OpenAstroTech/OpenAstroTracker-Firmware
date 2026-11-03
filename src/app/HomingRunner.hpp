@@ -25,7 +25,7 @@ namespace app
 class HallSensorHoming
 {
   public:
-    HallSensorHoming(UiPorts &ports, oat::core::MountState &state, StepperAxis axis, oat::ports::IHomingSensor &sensor);
+    HallSensorHoming(UiPorts &ports, oat::core::MountState &state, oat::ports::StepperAxis axis, oat::ports::IHomingSensor &sensor);
 
     bool findHomeByHallSensor(int initialDirection, int searchDistanceDegrees);
 
@@ -56,7 +56,7 @@ class HallSensorHoming
     oat::core::HomingController _controller;
     UiPorts &_ui;
     oat::core::MountState &_state;
-    StepperAxis _axis;
+    oat::ports::StepperAxis _axis;
     oat::ports::IHomingSensor &_sensor;
     uint8_t _savedRate;
     bool _wasTracking;

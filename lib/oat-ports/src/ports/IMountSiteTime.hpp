@@ -42,7 +42,7 @@ class IMountSiteTime
     /// calendar date the local time belongs to.
     virtual oat::types::DayTime getLocalTime() = 0;
     virtual oat::types::DayTime getUtcTime()   = 0;
-    virtual LocalDate getLocalDate()      = 0;
+    virtual oat::ports::LocalDate getLocalDate()      = 0;
 
     /// The site's timezone offset from UTC (`local = UTC + offset`). The Meade wire carries its
     /// negative (`:GG#` is the hours added to local time to reach UTC), which the adapter flips in
