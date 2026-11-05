@@ -341,9 +341,17 @@ principles, plus the corrected `etl::` sentence. §3's layer table and the file 
 
 The §5 matrix was re-run as the final step: `native` 967 tests green, `ramps`, `mksgenlv21`,
 `rp2040_skr_pico` build under `-Werror`, `scripts/check_layering.py` clean. `esp32`/`oaeboardv1`
-fail locally on a `DRAM_ATTR`/`__COUNTER__` conflict in `BoardWiring.cpp` that is present at
-`develop` too (the local espressif32 platform is newer than CI's) — untouched by this work, and
+failed locally on a `DRAM_ATTR`/`__COUNTER__` conflict in `BoardWiring.cpp` that was present at
+`develop` too (the local espressif32 platform is newer than CI's) — untouched by that work, and
 verified to fail identically in a pristine checkout of the base commit.
+
+That conflict is fixed: current espressif32 defines `DRAM_ATTR`/`IRAM_ATTR` as
+`section(".dram1." __COUNTER__)`, so applying them on both the `extern` declarations in
+[`BoardWiring.hpp`](src/app/BoardWiring.hpp) and the definitions in
+[`BoardWiring.cpp`](src/app/BoardWiring.cpp) made the two section names disagree and tripped
+`-Werror=attributes`. The attributes now sit on the definitions only, which is what decides the
+placement; `oaeboardv1` builds green and the ELF still puts the graph in `.dram0.data` and
+`stepperControlTask` in `.iram0.text`.
 
 ---
 

@@ -76,37 +76,25 @@ extern oat::adapters::EepromSettingsFormat eepromStore;
 
 // --- the mount and everything bound to it ---------------------------------------------
 
-#ifdef ESP32
-extern DRAM_ATTR oat::app::MountExecutor mount;
-#else
+// ESP32's DRAM_ATTR/IRAM_ATTR embed __COUNTER__ in the section name, so repeating them on both the
+// declaration and the definition makes the two disagree and breaks the build under -Werror. They
+// are applied in the definition only, which is what decides the placement.
+
 extern oat::app::MountExecutor mount;
-#endif
 
 /// The site/time port the menus and the command layer use. Reaching the mount only for its
 /// `SiteTime` and its settings store is what keeps those consumers off the facade.
-#ifdef ESP32
-extern DRAM_ATTR oat::core::SiteTimeService siteTimePort;
-#else
 extern oat::core::SiteTimeService siteTimePort;
-#endif
 
 /// The controllers the mount drives, owned here so the rest of the firmware can reach the
 /// controller half without going through `mount`.
-#ifdef ESP32
-extern DRAM_ATTR oat::app::MountExecutor::Coordinator mountCoordinator;
-#else
 extern oat::app::MountExecutor::Coordinator mountCoordinator;
-#endif
 
 #if defined(ESP32) || !defined(NEW_STEPPER_LIB)
-    /// The step pump the timer ISR (or the ESP32 task) runs. Only exists on boards without a
-    /// driver-side step generator. It reads the axes through `mount.axes()`, so it needs no copy of
-    /// them here.
-    #ifdef ESP32
-extern DRAM_ATTR oat::app::StepPump stepPump;
-    #else
+/// The step pump the timer ISR (or the ESP32 task) runs. Only exists on boards without a
+/// driver-side step generator. It reads the axes through `mount.axes()`, so it needs no copy of
+/// them here.
 extern oat::app::StepPump stepPump;
-    #endif
 #endif
 
 #if (WIFI_ENABLED == 1)
@@ -167,8 +155,9 @@ void initPersistentStore();
 #if defined(ESP32)
 extern TaskHandle_t StepperTask;
 
-/// FreeRTOS task on core 0 that runs `app::StepPump::pump()` in a tight loop.
-void IRAM_ATTR stepperControlTask(void *payload);
+/// FreeRTOS task on core 0 that runs `app::StepPump::pump()` in a tight loop. The IRAM_ATTR is on
+/// the definition only, for the reason given above the mount declarations.
+void stepperControlTask(void *payload);
 #else
     #ifndef NEW_STEPPER_LIB
 
