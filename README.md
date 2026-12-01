@@ -38,6 +38,58 @@ pio test -e native -v
 
 This executes the tests under `unit_tests/test_common` without requiring any target hardware.
 
+### ESP32 Wi-Fi OTA updates
+
+Upload `firmware.bin` to `POST http://<board-ip>:3232/ota`. Supports infrastructure and access point modes. HTTP is unencrypted; use a trusted local network.
+
+Requires OTA metadata, two application slots, and a rollback-enabled bootloader/framework (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE` and `CONFIG_APP_ROLLBACK_ENABLE`). The standard 4 MB ESP32 layout has two 1.25 MiB slots; each image must fit one slot.
+
+1. Set these options in `Configuration_local.hpp` or the board-specific configuration:
+
+   ```cpp
+   #define WIFI_ENABLED 1
+   #define WIFI_MODE WIFI_MODE_INFRASTRUCTURE
+   #define WIFI_INFRASTRUCTURE_MODE_SSID "your-network"
+   #define WIFI_INFRASTRUCTURE_MODE_WPAKEY "your-network-password"
+   #define WIFI_OTA_ENABLED 1
+   #define WIFI_OTA_PASSWORD "your-ota-password"
+   ```
+
+   For access point mode, use `WIFI_MODE_AP_ONLY` and set `WIFI_AP_MODE_WPAKEY`. The board address is `192.168.1.1`.
+
+2. Flash the application, bootloader, and partition table once over USB. Use your board's environment (`esp32` or `oaeboardv1`):
+
+   ```sh
+   pio run -e oaeboardv1 -t upload
+   ```
+
+   If `:XGOTA#` reports `UNDEFINED`, send `:XSOTA#` to confirm the USB-installed baseline before updating.
+
+3. For subsequent updates, retain the hardware and OTA settings. Park the mount, stop all motors including tracking, and disconnect control clients. Build and upload:
+
+   ```sh
+   pio run -e oaeboardv1
+   curl --fail-with-body -H 'X-OTA-Password: your-ota-password' \
+     -H 'Content-Type: application/octet-stream' -H 'Expect:' \
+     --data-binary @.pio/build/oaeboardv1/firmware.bin \
+     http://<board-ip>:3232/ota
+   ```
+
+   Upload the application `firmware.bin`. After a successful upload, the board reboots into a trial image. `TRACK_ON_BOOT` still applies.
+
+4. Test the firmware, then confirm it through the serial or Wi-Fi LX200 connection:
+
+   | Command | Response |
+   | --- | --- |
+   | `:XGOTA#` | `<slot>,<state>#`, e.g. `app1,PENDING_VERIFY#`; `UNSUPPORTED#` on unsupported builds. |
+   | `:XSOTA#` | `1#` if confirmed or already valid; `0#` on failure. |
+
+   Confirmation changes `PENDING_VERIFY` to `VALID` and persists across power cycles. Without confirmation, the next reset or power cycle rolls back. There is no timeout while running. Further uploads are rejected until confirmation.
+
+States: `NEW`, `PENDING_VERIFY`, `VALID`, `INVALID`, `ABORTED`, `UNDEFINED`, `ERROR`. Confirmation accepts `PENDING_VERIFY` or `UNDEFINED`.
+
+Failed uploads retain the current firmware. Settings are retained; rollback does not revert settings changed during a trial. USB flashing remains available for recovery.
+
 ### Debugging
 
 #### ATmega2560-based

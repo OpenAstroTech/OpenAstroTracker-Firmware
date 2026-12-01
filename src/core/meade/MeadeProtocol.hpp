@@ -953,6 +953,25 @@
 //      Returns:
 //        "HHMMSS#"
 //
+// :XGOTA#
+//      Description:
+//        Get OTA state
+//      Information:
+//        Reports the running application slot and its ESP-IDF OTA state. Does not confirm the image.
+//      Returns:
+//        "<slot>,<state>#" where state is NEW, PENDING_VERIFY, VALID, INVALID, ABORTED, UNDEFINED or ERROR
+//        "UNSUPPORTED#" if app rollback is not supported on this build
+//
+// :XSOTA#
+//      Description:
+//        Confirm OTA firmware
+//      Information:
+//        Explicitly accepts the running trial firmware or USB baseline and cancels rollback. Without confirmation,
+//        the bootloader rolls back on the next reset, including power-on after power loss.
+//      Returns:
+//        "1#" if confirmed or already valid
+//        "0#" if unsupported, not confirmable or the confirmation could not be saved
+//
 // :XSBn#
 //      Description:
 //        Set Backlash correction steps
