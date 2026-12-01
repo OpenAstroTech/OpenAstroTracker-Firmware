@@ -137,6 +137,11 @@ void handleExtraGetLeaf(MeadeResponse &r, const char *leafInput, IMeadeExtraHand
         fillLiteralResponse(r, h.onGetLogBuffer());
         return;
     }
+    if (isExact(leafInput, "OTA"))
+    {
+        fillFramedTextResponse(r, h.onGetOtaState());
+        return;
+    }
     // H-family keys: order matters — exact matches ("HR", "HD", "HS", "H")
     // must precede startsWith("H") which acts as catch-all for unknown H- keys.
     if (isExact(leafInput, "HR"))
@@ -181,9 +186,14 @@ void handleExtraGetLeaf(MeadeResponse &r, const char *leafInput, IMeadeExtraHand
 
 void handleExtraSetLeaf(MeadeResponse &r, const char *leafInput, IMeadeExtraHandlers &h)
 {
-    (void) r;  // Set-leaves produce no response body
     if (leafInput == nullptr || leafInput[0] == '\0')
     {
+        return;
+    }
+
+    if (isExact(leafInput, "OTA"))
+    {
+        fillBooleanResponse(r, h.onConfirmOta());
         return;
     }
 

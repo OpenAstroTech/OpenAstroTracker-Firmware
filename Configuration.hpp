@@ -223,6 +223,19 @@
     #define WIFI_AP_MODE_WPAKEY ""
 #endif
 
+// Optional ESP-IDF OTA endpoint: POST a raw firmware.bin to http://<ip>:3232/ota.
+#ifndef WIFI_OTA_ENABLED
+    #define WIFI_OTA_ENABLED 0
+#endif
+#if (WIFI_OTA_ENABLED == 1)
+    #if !defined(ESP32) || (WIFI_ENABLED != 1) || (WIFI_MODE == WIFI_MODE_DISABLED)
+        #error WiFi OTA requires an ESP32 with WiFi enabled
+    #endif
+    #ifndef WIFI_OTA_PASSWORD
+        #error Define WIFI_OTA_PASSWORD in your local configuration to enable WiFi OTA
+    #endif
+#endif
+
 /**
  * @brief Gyro-based tilt/roll levelling configuration.
  * Set USE_GYRO_LEVEL to 1 to enable, 0 or #undef to exclude gyro from configuration.

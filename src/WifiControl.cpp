@@ -6,6 +6,106 @@
 
 #if (WIFI_ENABLED == 1)
 
+    #if defined(ESP32) && (WIFI_OTA_ENABLED == 1)
+        #include <esp_http_server.h>
+        #include <esp_ota_ops.h>
+        #include <esp_system.h>
+        #include <cstring>
+
+namespace
+{
+static_assert(sizeof(WIFI_OTA_PASSWORD) > 1, "WIFI_OTA_PASSWORD must not be empty");
+
+esp_err_t rejectOta(httpd_req_t *request, httpd_err_code_t code, const char *message)
+{
+    httpd_resp_send_err(request, code, message);
+    return ESP_FAIL;  // Close the connection, including any unread upload data.
+}
+
+esp_err_t receiveOta(httpd_req_t *request)
+{
+    char password[sizeof(WIFI_OTA_PASSWORD)];
+    if (httpd_req_get_hdr_value_len(request, "X-OTA-Password") != sizeof(password) - 1
+        || httpd_req_get_hdr_value_str(request, "X-OTA-Password", password, sizeof(password)) != ESP_OK
+        || strcmp(password, WIFI_OTA_PASSWORD) != 0)
+    {
+        return rejectOta(request, HTTPD_401_UNAUTHORIZED, "Invalid OTA password");
+    }
+
+    const esp_partition_t *partition = esp_ota_get_next_update_partition(nullptr);
+    if (!partition || request->content_len == 0 || request->content_len > partition->size)
+    {
+        return rejectOta(request, HTTPD_400_BAD_REQUEST, "Missing OTA slot, empty image or image too large");
+    }
+
+    esp_ota_handle_t handle;
+    const esp_err_t result = esp_ota_begin(partition, request->content_len, &handle);
+    if (result != ESP_OK)
+    {
+        if (result == ESP_ERR_OTA_ROLLBACK_INVALID_STATE)
+        {
+            return rejectOta(request, HTTPD_400_BAD_REQUEST, "Confirm running firmware with :XSOTA# before another update");
+        }
+        return rejectOta(request, HTTPD_500_INTERNAL_SERVER_ERROR, "Could not begin OTA");
+    }
+
+    char buffer[1024];
+    size_t remaining = request->content_len;
+    while (remaining > 0)
+    {
+        const int received = httpd_req_recv(request, buffer, remaining < sizeof(buffer) ? remaining : sizeof(buffer));
+        if (received <= 0)
+        {
+            esp_ota_abort(handle);
+            return rejectOta(request, HTTPD_400_BAD_REQUEST, "Upload interrupted or timed out");
+        }
+        if (esp_ota_write(handle, buffer, received) != ESP_OK)
+        {
+            esp_ota_abort(handle);
+            return rejectOta(request, HTTPD_500_INTERNAL_SERVER_ERROR, "Could not write OTA image");
+        }
+        remaining -= received;
+    }
+
+    // esp_ota_end validates the image and frees the handle, even on failure.
+    if (esp_ota_end(handle) != ESP_OK)
+    {
+        return rejectOta(request, HTTPD_400_BAD_REQUEST, "Invalid firmware image");
+    }
+    if (esp_ota_set_boot_partition(partition) != ESP_OK)
+    {
+        return rejectOta(request, HTTPD_500_INTERNAL_SERVER_ERROR, "Could not select OTA image");
+    }
+
+    httpd_resp_sendstr(request, "Firmware installed. Rebooting.\n");
+    delay(250);
+    esp_restart();
+    return ESP_OK;
+}
+
+void startWifiOta()
+{
+    httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+    config.server_port    = 3232;
+    httpd_handle_t server = nullptr;
+    esp_err_t result      = httpd_start(&server, &config);
+    if (result == ESP_OK)
+    {
+        httpd_uri_t endpoint = {};
+        endpoint.uri         = "/ota";
+        endpoint.method      = HTTP_POST;
+        endpoint.handler     = receiveOta;
+        result               = httpd_register_uri_handler(server, &endpoint);
+        if (result != ESP_OK)
+        {
+            httpd_stop(server);
+        }
+    }
+    LOG(DEBUG_WIFI, "[WIFI]: OTA server: %s", esp_err_to_name(result));
+}
+}  // namespace
+    #endif
+
 WifiControl::WifiControl(Mount *mount, LcdMenu *lcdMenu)
 {
     _mount   = mount;
@@ -36,6 +136,10 @@ void WifiControl::setup()
             btStop();
             break;
     }
+
+    #if defined(ESP32) && (WIFI_OTA_ENABLED == 1)
+    startWifiOta();
+    #endif
 }
 
 void WifiControl::startInfrastructureMode()
