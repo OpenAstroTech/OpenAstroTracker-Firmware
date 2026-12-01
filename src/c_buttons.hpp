@@ -80,6 +80,11 @@ void loop()
     // Give the mount a time slice to do its thing...
     mount.loop();
 
+    #if (WIFI_ENABLED == 1) && defined(ESP32) && (WIFI_OTA_ENABLED == 1)
+    // wifiControl.loop() runs only in serial control here, so check the OTA self-test in menu mode too.
+    checkOtaAutoConfirm();
+    #endif
+
     // Update the LCD display
     unsigned long now = millis();
     if (!inSerialControl && okToUpdateMenu && !inStartup && !mount.isSlewingRAorDEC())

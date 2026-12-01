@@ -18,7 +18,7 @@
         #error WiFi OTA requires an ESP32 framework and bootloader built with app rollback enabled
     #endif
 
-// Override Arduino's weak C hook: only :XSOTA# may confirm a trial image.
+// Override Arduino's weak C hook: do not confirm a trial image at boot. :XSOTA# or the Wi-Fi OTA self-test confirms it.
 extern "C" bool verifyRollbackLater()
 {
     return true;
@@ -601,7 +601,11 @@ const char *MeadeCommandProcessor::onGetOtaState()
                 break;
         }
     }
-    _mountStatusScratch = String(running ? running->label : "unknown") + "," + name;
+    bool otaRunning = false;
+    #if (WIFI_ENABLED == 1) && (WIFI_OTA_ENABLED == 1)
+    otaRunning = isWifiOtaRunning();
+    #endif
+    _mountStatusScratch = String(running ? running->label : "unknown") + "," + name + "," + (otaRunning ? "1" : "0");
     return _mountStatusScratch.c_str();
 #else
     return "UNSUPPORTED";

@@ -77,16 +77,16 @@ Requires OTA metadata, two application slots, and a rollback-enabled bootloader/
 
    Upload the application `firmware.bin`. After a successful upload, the board reboots into a trial image. `TRACK_ON_BOOT` still applies.
 
-4. Test the firmware, then confirm it through the serial or Wi-Fi LX200 connection:
+4. The board confirms the trial image automatically after it has run for 60 s with Wi-Fi up and the OTA server running. To confirm it earlier, or to check the state, use the serial or Wi-Fi LX200 connection:
 
    | Command | Response |
    | --- | --- |
-   | `:XGOTA#` | `<slot>,<state>#`, e.g. `app1,PENDING_VERIFY#`; `UNSUPPORTED#` on unsupported builds. |
+   | `:XGOTA#` | `<slot>,<state>,<ota>#`, e.g. `app1,PENDING_VERIFY,1#`; `<ota>` is `1` if the OTA endpoint runs, otherwise `0`; `UNSUPPORTED#` on unsupported builds. |
    | `:XSOTA#` | `1#` if confirmed or already valid; `0#` on failure. |
 
-   Confirmation changes `PENDING_VERIFY` to `VALID` and persists across power cycles. Without confirmation, the next reset or power cycle rolls back. There is no timeout while running. Further uploads are rejected until confirmation.
+   Confirmation changes `PENDING_VERIFY` to `VALID` and persists across power cycles. A reset or power cycle before confirmation (for example a crash in the first 60 s, or no Wi-Fi) rolls back. Further uploads are rejected until confirmation.
 
-States: `NEW`, `PENDING_VERIFY`, `VALID`, `INVALID`, `ABORTED`, `UNDEFINED`, `ERROR`. Confirmation accepts `PENDING_VERIFY` or `UNDEFINED`.
+States: `NEW`, `PENDING_VERIFY`, `VALID`, `INVALID`, `ABORTED`, `UNDEFINED`, `ERROR`. `:XSOTA#` accepts `PENDING_VERIFY` or `UNDEFINED`; the automatic confirmation only confirms `PENDING_VERIFY`, not a USB-installed `UNDEFINED` image.
 
 Failed uploads retain the current firmware. Settings are retained; rollback does not revert settings changed during a trial. USB flashing remains available for recovery.
 
