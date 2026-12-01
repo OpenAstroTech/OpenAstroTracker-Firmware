@@ -53,4 +53,11 @@ class WifiControl
 
 extern WifiControl wifiControl;
 
+    #if defined(ESP32) && (WIFI_OTA_ENABLED == 1)
+// True when the Wi-Fi OTA endpoint (port 3232, /ota) started.
+bool isWifiOtaRunning();
+// Confirms a trial OTA image after 60 s with Wi-Fi up and the OTA server running. Call from the main loop.
+void checkOtaAutoConfirm();
+    #endif
+
 #endif  // WIFI_ENABLED

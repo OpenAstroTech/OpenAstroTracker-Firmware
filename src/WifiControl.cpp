@@ -59,9 +59,14 @@ esp_err_t receiveOta(httpd_req_t *request)
             esp_ota_abort(handle);
             return rejectOta(request, HTTPD_400_BAD_REQUEST, "Upload interrupted or timed out");
         }
-        if (esp_ota_write(handle, buffer, received) != ESP_OK)
+        const esp_err_t writeResult = esp_ota_write(handle, buffer, received);
+        if (writeResult != ESP_OK)
         {
             esp_ota_abort(handle);
+            if (writeResult == ESP_ERR_OTA_VALIDATE_FAILED)
+            {
+                return rejectOta(request, HTTPD_400_BAD_REQUEST, "Not an ESP32 firmware image");
+            }
             return rejectOta(request, HTTPD_500_INTERNAL_SERVER_ERROR, "Could not write OTA image");
         }
         remaining -= received;
@@ -83,6 +88,9 @@ esp_err_t receiveOta(httpd_req_t *request)
     return ESP_OK;
 }
 
+bool otaServerRunning = false;
+bool accessPointStarted = false;  // Set only when WiFi.softAP() succeeded
+
 void startWifiOta()
 {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
@@ -101,9 +109,42 @@ void startWifiOta()
             httpd_stop(server);
         }
     }
+    otaServerRunning = (result == ESP_OK);
     LOG(DEBUG_WIFI, "[WIFI]: OTA server: %s", esp_err_to_name(result));
 }
+
+constexpr unsigned long otaAutoConfirmMs = 60000UL;
 }  // namespace
+
+bool isWifiOtaRunning()
+{
+    return otaServerRunning;
+}
+
+// Self-test for a trial image: confirm it once it has run for a minute with Wi-Fi up and the OTA server running,
+// so that the board can still receive the next update. A crash or reset before that rolls back.
+void checkOtaAutoConfirm()
+{
+    static bool done = false;
+    if (done || millis() < otaAutoConfirmMs || !otaServerRunning)
+    {
+        return;
+    }
+    if (WiFi.status() != WL_CONNECTED && !accessPointStarted)
+    {
+        return;
+    }
+
+    esp_ota_img_states_t state;
+    if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &state) != ESP_OK || state != ESP_OTA_IMG_PENDING_VERIFY)
+    {
+        done = true;  // Nothing to confirm; :XSOTA# remains available
+        return;
+    }
+    const esp_err_t result = esp_ota_mark_app_valid_cancel_rollback();
+    done                   = (result == ESP_OK);  // Retry on the next loop if the write failed
+    LOG(DEBUG_WIFI, "[WIFI]: OTA image confirmed by self-test: %s", esp_err_to_name(result));
+}
     #endif
 
 WifiControl::WifiControl(Mount *mount, LcdMenu *lcdMenu)
@@ -173,6 +214,9 @@ bool WifiControl::startAccessPointMode()
         LOG(DEBUG_WIFI, "[WIFI]: AP mode could not be started!");
         return false;
     }
+    #if defined(ESP32) && (WIFI_OTA_ENABLED == 1)
+    accessPointStarted = true;
+    #endif
 
     establishServers();
     return true;
@@ -277,6 +321,10 @@ void WifiControl::loop()
     {
         return;
     }
+
+    #if defined(ESP32) && (WIFI_OTA_ENABLED == 1)
+    checkOtaAutoConfirm();
+    #endif
 
     // Monitor the station interface until we operate as an access point
     if (WIFI_MODE != WIFI_MODE_AP_ONLY && !_failedOver)

@@ -416,8 +416,8 @@ TEST(MeadeExtra, get_network_status_text)
 TEST(MeadeExtra, get_ota_state_does_not_confirm_trial)
 {
     FakeExtra h;
-    h.otaState = "app1,PENDING_VERIFY";
-    EXPECT_STREQ("app1,PENDING_VERIFY#", dispatch("GOTA", h));
+    h.otaState = "app1,PENDING_VERIFY,1";
+    EXPECT_STREQ("app1,PENDING_VERIFY,1#", dispatch("GOTA", h));
     EXPECT_EQ(0, h.otaConfirmCalls);
 }
 
