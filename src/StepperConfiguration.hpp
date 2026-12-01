@@ -13,6 +13,32 @@ PUSH_NO_WARNINGS
         #include "Stepper.h"
         #include "InterruptAccelStepper.h"
 POP_NO_WARNINGS
+
+        #define STEPPER_TIMER_RA    Timer::TIMER_3
+        #define STEPPER_TIMER_DEC   Timer::TIMER_4
+        #define STEPPER_TIMER_AZ    Timer::TIMER_1
+        #define STEPPER_TIMER_ALT   Timer::TIMER_5
+        #define STEPPER_TIMER_FOCUS Timer::TIMER_5
+    #elif defined(ESP32)
+        #include "Pin_ESP32.h"
+        #include "IntervalInterrupt_ESP32.h"
+        #include "Driver.h"
+
+        // The xtensa special register header defines INTERRUPT (register number), which clashes with
+        // the template parameter of the same name in Stepper.h. Only assembler code uses the macro.
+        #undef INTERRUPT
+
+PUSH_NO_WARNINGS
+        #include "Stepper.h"
+        #include "InterruptAccelStepper.h"
+POP_NO_WARNINGS
+
+        // The ESP32 has four hardware timers. Like on the Mega, ALT and focus share one timer.
+        #define STEPPER_TIMER_RA    Timer::TIMER_0
+        #define STEPPER_TIMER_DEC   Timer::TIMER_1
+        #define STEPPER_TIMER_AZ    Timer::TIMER_2
+        #define STEPPER_TIMER_ALT   Timer::TIMER_3
+        #define STEPPER_TIMER_FOCUS Timer::TIMER_3
     #endif
 
     #define UINT32(x) static_cast<uint32_t>(x)
@@ -30,11 +56,11 @@ struct Ra {
     constexpr static float SPEED_SLEW = SPR_SLEW / 360.0f * RA_SLEWING_SPEED_DEG;
     constexpr static float ACCEL_SLEW = SPR_SLEW / 360.0f * RA_SLEWING_ACCELERATION_DEG;
 
-    #ifdef ARDUINO_AVR_ATmega2560
+    #if defined(ARDUINO_AVR_ATmega2560) || defined(ESP32)
     using pin_step = Pin<RA_STEP_PIN>;
     using pin_dir  = Pin<RA_DIR_PIN>;
 
-    using interrupt = IntervalInterrupt<Timer::TIMER_3>;
+    using interrupt = IntervalInterrupt<STEPPER_TIMER_RA>;
     using driver    = Driver<pin_step, pin_dir>;
 
     using ramp_slew = AccelerationRamp<256, interrupt::FREQ, UINT32(SPEED_SLEW), UINT32(ACCEL_SLEW)>;
@@ -61,11 +87,11 @@ struct Dec {
     constexpr static float SPEED_SLEW     = SPR_SLEW / 360.0f * DEC_SLEWING_SPEED_DEG;
     constexpr static float ACCEL_SLEW     = SPR_SLEW / 360.0f * DEC_SLEWING_ACCELERATION_DEG;
 
-    #ifdef ARDUINO_AVR_ATmega2560
+    #if defined(ARDUINO_AVR_ATmega2560) || defined(ESP32)
     using pin_step = Pin<DEC_STEP_PIN>;
     using pin_dir  = Pin<DEC_DIR_PIN>;
 
-    using interrupt = IntervalInterrupt<Timer::TIMER_4>;
+    using interrupt = IntervalInterrupt<STEPPER_TIMER_DEC>;
     using driver    = Driver<pin_step, pin_dir>;
 
     using ramp_slew = AccelerationRamp<256, interrupt::FREQ, UINT32(SPEED_SLEW), UINT32(ACCEL_SLEW)>;
@@ -81,11 +107,11 @@ struct Az {
     constexpr static float SPEED_SLEW = static_cast<float>(AZ_STEPPER_SPEED);
     constexpr static float ACCEL_SLEW = static_cast<float>(AZ_STEPPER_ACCELERATION);
 
-        #ifdef ARDUINO_AVR_ATmega2560
+        #if defined(ARDUINO_AVR_ATmega2560) || defined(ESP32)
     using pin_step = Pin<AZ_STEP_PIN>;
     using pin_dir  = Pin<AZ_DIR_PIN>;
 
-    using interrupt = IntervalInterrupt<Timer::TIMER_1>;
+    using interrupt = IntervalInterrupt<STEPPER_TIMER_AZ>;
     using driver    = Driver<pin_step, pin_dir>;
 
     using ramp_slew = AccelerationRamp<64, interrupt::FREQ, UINT32(SPEED_SLEW), UINT32(ACCEL_SLEW)>;
@@ -100,11 +126,11 @@ struct Alt {
     constexpr static float SPEED_SLEW = static_cast<float>(ALT_STEPPER_SPEED);
     constexpr static float ACCEL_SLEW = static_cast<float>(ALT_STEPPER_ACCELERATION);
 
-        #ifdef ARDUINO_AVR_ATmega2560
+        #if defined(ARDUINO_AVR_ATmega2560) || defined(ESP32)
     using pin_step = Pin<ALT_STEP_PIN>;
     using pin_dir  = Pin<ALT_DIR_PIN>;
 
-    using interrupt = IntervalInterrupt<Timer::TIMER_5>;
+    using interrupt = IntervalInterrupt<STEPPER_TIMER_ALT>;
     using driver    = Driver<pin_step, pin_dir>;
 
     using ramp_slew = AccelerationRamp<64, interrupt::FREQ, UINT32(SPEED_SLEW), UINT32(ACCEL_SLEW)>;
@@ -119,11 +145,11 @@ struct Focus {
     constexpr static float SPEED_SLEW = static_cast<float>(FOCUS_STEPPER_SPEED);
     constexpr static float ACCEL_SLEW = static_cast<float>(FOCUS_STEPPER_ACCELERATION);
 
-        #ifdef ARDUINO_AVR_ATmega2560
+        #if defined(ARDUINO_AVR_ATmega2560) || defined(ESP32)
     using pin_step = Pin<FOCUS_STEP_PIN>;
     using pin_dir  = Pin<FOCUS_DIR_PIN>;
 
-    using interrupt = IntervalInterrupt<Timer::TIMER_5>;
+    using interrupt = IntervalInterrupt<STEPPER_TIMER_FOCUS>;
     using driver    = Driver<pin_step, pin_dir>;
 
     using ramp_slew = AccelerationRamp<64, interrupt::FREQ, UINT32(SPEED_SLEW), UINT32(ACCEL_SLEW)>;

@@ -63,7 +63,7 @@ WifiControl wifiControl(&mount, &lcdMenu);
  *    This timr generates interrupts which are handled by stepperControlCallback(). The stepper 
  *    servicing therefore suspends loop() to generate motion, ensuring smooth tracking.
  */
-#if defined(ESP32)
+#if defined(ESP32) && !defined(NEW_STEPPER_LIB)
 
 TaskHandle_t StepperTask;
 
@@ -642,7 +642,7 @@ void setup()
     mount.targetRA() = mount.currentRA();
 
 // Setup service to periodically service the steppers.
-#if defined(ESP32)
+#if defined(ESP32) && !defined(NEW_STEPPER_LIB)
     LOG(DEBUG_ANY, "[SYSTEM]: Setup StepperControlTask on Core 0...");
     disableCore0WDT();
     xTaskCreatePinnedToCore(stepperControlTask,  // Function to run on this core

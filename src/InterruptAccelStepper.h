@@ -12,8 +12,13 @@
 
     #define SIGN(x) ((x >= 0) ? 1 : -1)
 
-    // minimal stepping frequency (steps/s) based on cpu frequency, timer counter overflow and max amount of overflows
-    #define MIN_STEPS_PER_SEC (static_cast<float>(F_CPU) / (static_cast<long>(UINT16_MAX) * static_cast<long>(UINT8_MAX)))
+    #if defined(ESP32)
+        // minimal stepping frequency (steps/s) based on the timer frequency and the 32 bit interval
+        #define MIN_STEPS_PER_SEC (static_cast<float>(ESP32_STEPPER_TIMER_FREQ) / static_cast<float>(UINT32_MAX))
+    #else
+        // minimal stepping frequency (steps/s) based on cpu frequency, timer counter overflow and max amount of overflows
+        #define MIN_STEPS_PER_SEC (static_cast<float>(F_CPU) / (static_cast<long>(UINT16_MAX) * static_cast<long>(UINT8_MAX)))
+    #endif
 
 template <typename STEPPER> class InterruptAccelStepper
 {
