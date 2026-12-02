@@ -11,6 +11,20 @@
 #include <stdarg.h>
 #include <string.h>
 
+#if defined(ESP32)
+    #include <esp_ota_ops.h>
+
+    #if (WIFI_OTA_ENABLED == 1) && (!defined(CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE) || !defined(CONFIG_APP_ROLLBACK_ENABLE))
+        #error WiFi OTA requires an ESP32 framework and bootloader built with app rollback enabled
+    #endif
+
+// Override Arduino's weak C hook: do not confirm a trial image at boot. :XSOTA# or the Wi-Fi OTA self-test confirms it.
+extern "C" bool verifyRollbackLater()
+{
+    return true;
+}
+#endif
+
 #if USE_GPS == 1
 bool gpsAqcuisitionComplete(int &indicator);  // defined in c72_menuHA_GPS.hpp
 #endif
@@ -555,6 +569,67 @@ const char *MeadeCommandProcessor::onGetNetworkStatus()
 #else
     return "0,";
 #endif
+}
+
+const char *MeadeCommandProcessor::onGetOtaState()
+{
+#if defined(ESP32) && defined(CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE) && defined(CONFIG_APP_ROLLBACK_ENABLE)
+    const esp_partition_t *running = esp_ota_get_running_partition();
+    esp_ota_img_states_t state;
+    const char *name = "ERROR";
+    if (esp_ota_get_state_partition(running, &state) == ESP_OK)
+    {
+        switch (state)
+        {
+            case ESP_OTA_IMG_NEW:
+                name = "NEW";
+                break;
+            case ESP_OTA_IMG_PENDING_VERIFY:
+                name = "PENDING_VERIFY";
+                break;
+            case ESP_OTA_IMG_VALID:
+                name = "VALID";
+                break;
+            case ESP_OTA_IMG_INVALID:
+                name = "INVALID";
+                break;
+            case ESP_OTA_IMG_ABORTED:
+                name = "ABORTED";
+                break;
+            case ESP_OTA_IMG_UNDEFINED:
+                name = "UNDEFINED";
+                break;
+        }
+    }
+    bool otaRunning = false;
+    #if (WIFI_ENABLED == 1) && (WIFI_OTA_ENABLED == 1)
+    otaRunning = isWifiOtaRunning();
+    #endif
+    _mountStatusScratch = String(running ? running->label : "unknown") + "," + name + "," + (otaRunning ? "1" : "0");
+    return _mountStatusScratch.c_str();
+#else
+    return "UNSUPPORTED";
+#endif
+}
+
+bool MeadeCommandProcessor::onConfirmOta()
+{
+#if defined(ESP32) && defined(CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE) && defined(CONFIG_APP_ROLLBACK_ENABLE)
+    esp_ota_img_states_t state;
+    if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &state) != ESP_OK)
+    {
+        return false;
+    }
+    if (state == ESP_OTA_IMG_VALID)
+    {
+        return true;
+    }
+    if ((state == ESP_OTA_IMG_PENDING_VERIFY || state == ESP_OTA_IMG_UNDEFINED) && esp_ota_mark_app_valid_cancel_rollback() == ESP_OK)
+    {
+        return true;
+    }
+#endif
+    return false;
 }
 
 void MeadeCommandProcessor::onSetRaStepsPerDegree(float v)
