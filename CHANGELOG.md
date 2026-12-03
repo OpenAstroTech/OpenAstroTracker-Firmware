@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.3](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware/compare/v1.14.2...v1.14.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **wifi:** keep FAIL_TO_AP mode reachable and truthful after failover ([#315](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware/issues/315)) ([e6c14a1](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware/commit/e6c14a1c9cf6aa4d2a9257ea98b5025c2df52785))
+
 ## [1.14.2](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware/compare/v1.14.1...v1.14.2) (2026-11-25)
 
 
