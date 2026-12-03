@@ -12,7 +12,7 @@
 
 PUSH_NO_WARNINGS
 #ifdef NEW_STEPPER_LIB
-    #ifdef __AVR_ATmega2560__
+    #if defined(__AVR_ATmega2560__) || defined(ESP32)
         #include "InterruptAccelStepper.h"
         #include "StepperConfiguration.hpp"
     #endif
@@ -3150,7 +3150,7 @@ void Mount::delay(int ms)
 //
 // This function is only called on run in an ISR. It needs to be fast and do little work.
 /////////////////////////////////
-#if defined(ESP32) || !defined(NEW_STEPPER_LIB)
+#ifndef NEW_STEPPER_LIB
 void Mount::interruptLoop()
 {
     // Only process guide pulses if we are tracking.

@@ -149,6 +149,10 @@
     #endif
     #if (WIFI_MODE == WIFI_MODE_DISABLED)
     // Baseline configuration with disabled WiFi is valid
+    #elif !defined(NEW_STEPPER_LIB)
+        // Without NEW_STEPPER_LIB the steppers are stepped by a task on core 0, which the WiFi driver interrupts for
+        // up to several ms many times per second. The steps then come late and the motors stutter.
+        #error WiFi requires the interrupt driven stepper library. Add #define NEW_STEPPER_LIB to your local configuration.
     #endif
     #if (WIFI_MODE == WIFI_MODE_INFRASTRUCTURE) || (WIFI_MODE == WIFI_MODE_ATTEMPT_INFRASTRUCTURE_FAIL_TO_AP)
         #if !defined(WIFI_INFRASTRUCTURE_MODE_SSID) || !defined(WIFI_INFRASTRUCTURE_MODE_WPAKEY)
