@@ -22,6 +22,32 @@ esp_err_t rejectOta(httpd_req_t *request, httpd_err_code_t code, const char *mes
     return ESP_FAIL;  // Close the connection, including any unread upload data.
 }
 
+// Read-only status checks from the HTTP server task. The handler does not stop motors itself, because Mount is not
+// thread-safe.
+bool isMountMoving(const Mount *mount)
+{
+    // Check the RA/DEC steppers too: some moves (for example drift alignment) set no status flag.
+    bool moving = mount->isSlewingRAorDEC() || mount->isSlewingTRK() || mount->isFindingHome() || mount->isGuiding()
+                  || mount->isAxisRunning(RA_STEPS) || mount->isAxisRunning(DEC_STEPS) || mount->isTrackerOrGuideRunning();
+        #if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE)
+    moving = moving || mount->isRunningAZ();
+        #endif
+        #if (ALT_STEPPER_TYPE != STEPPER_TYPE_NONE)
+    moving = moving || mount->isRunningALT();
+        #endif
+        #if (FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE)
+    moving = moving || mount->isRunningFocus();
+        #endif
+    return moving;
+}
+
+esp_err_t rejectMountMoving(httpd_req_t *request)
+{
+    httpd_resp_set_status(request, "409 Conflict");
+    httpd_resp_sendstr(request, "Stop all motors, including tracking, before an OTA update\n");
+    return ESP_FAIL;
+}
+
 esp_err_t receiveOta(httpd_req_t *request)
 {
     char password[sizeof(WIFI_OTA_PASSWORD)];
@@ -30,6 +56,14 @@ esp_err_t receiveOta(httpd_req_t *request)
         || strcmp(password, WIFI_OTA_PASSWORD) != 0)
     {
         return rejectOta(request, HTTPD_401_UNAUTHORIZED, "Invalid OTA password");
+    }
+
+    // The flash erase and the reboot interrupt stepping, so accept an update only while all motors are stopped.
+    // Checked again for each chunk, because a client can start a move during the upload.
+    const Mount *mount = static_cast<const Mount *>(request->user_ctx);
+    if (isMountMoving(mount))
+    {
+        return rejectMountMoving(request);
     }
 
     const esp_partition_t *partition = esp_ota_get_next_update_partition(nullptr);
@@ -70,12 +104,22 @@ esp_err_t receiveOta(httpd_req_t *request)
             return rejectOta(request, HTTPD_500_INTERNAL_SERVER_ERROR, "Could not write OTA image");
         }
         remaining -= received;
+        if (isMountMoving(mount))
+        {
+            esp_ota_abort(handle);
+            return rejectMountMoving(request);
+        }
     }
 
     // esp_ota_end validates the image and frees the handle, even on failure.
     if (esp_ota_end(handle) != ESP_OK)
     {
         return rejectOta(request, HTTPD_400_BAD_REQUEST, "Invalid firmware image");
+    }
+    // Image verification takes time, so check again before the flash write and the reboot.
+    if (isMountMoving(mount))
+    {
+        return rejectMountMoving(request);
     }
     if (esp_ota_set_boot_partition(partition) != ESP_OK)
     {
@@ -88,13 +132,14 @@ esp_err_t receiveOta(httpd_req_t *request)
     return ESP_OK;
 }
 
-bool otaServerRunning = false;
+bool otaServerRunning   = false;
 bool accessPointStarted = false;  // Set only when WiFi.softAP() succeeded
 
-void startWifiOta()
+void startWifiOta(Mount *mount)
 {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.server_port    = 3232;
+    config.stack_size     = 8192;  // receiveOta() buffer plus esp_ota_* flash writes and image verification
     httpd_handle_t server = nullptr;
     esp_err_t result      = httpd_start(&server, &config);
     if (result == ESP_OK)
@@ -103,6 +148,7 @@ void startWifiOta()
         endpoint.uri         = "/ota";
         endpoint.method      = HTTP_POST;
         endpoint.handler     = receiveOta;
+        endpoint.user_ctx    = mount;
         result               = httpd_register_uri_handler(server, &endpoint);
         if (result != ESP_OK)
         {
@@ -141,9 +187,16 @@ void checkOtaAutoConfirm()
         done = true;  // Nothing to confirm; :XSOTA# remains available
         return;
     }
-    const esp_err_t result = esp_ota_mark_app_valid_cancel_rollback();
-    done                   = (result == ESP_OK);  // Retry on the next loop if the write failed
-    LOG(DEBUG_WIFI, "[WIFI]: OTA image confirmed by self-test: %s", esp_err_to_name(result));
+    // Try once only: repeated flash writes would stall the stepper task. :XSOTA# remains available.
+    done = true;
+    if (esp_ota_mark_app_valid_cancel_rollback() == ESP_OK)
+    {
+        LOG(DEBUG_WIFI, "[WIFI]: OTA image confirmed by self-test");
+    }
+    else
+    {
+        LOG(DEBUG_WIFI, "[WIFI]: OTA self-test could not confirm the image; use :XSOTA#");
+    }
 }
     #endif
 
@@ -179,7 +232,7 @@ void WifiControl::setup()
     }
 
     #if defined(ESP32) && (WIFI_OTA_ENABLED == 1)
-    startWifiOta();
+    startWifiOta(_mount);
     #endif
 }
 

@@ -65,7 +65,7 @@ Requires OTA metadata, two application slots, and a rollback-enabled bootloader/
 
    If `:XGOTA#` reports `UNDEFINED`, send `:XSOTA#` to confirm the USB-installed baseline before updating.
 
-3. For subsequent updates, retain the hardware and OTA settings. Park the mount, stop all motors including tracking, and disconnect control clients. Build and upload:
+3. For subsequent updates, retain the hardware and OTA settings. Park the mount, stop all motors including tracking, and disconnect control clients. The board rejects an upload with 409 while a motor runs. This check cannot block a move that a client starts during the upload, so stop the clients first. Build and upload:
 
    ```sh
    pio run -e oaeboardv1

@@ -18,11 +18,14 @@
         #error WiFi OTA requires an ESP32 framework and bootloader built with app rollback enabled
     #endif
 
+    #if (WIFI_OTA_ENABLED == 1)
 // Override Arduino's weak C hook: do not confirm a trial image at boot. :XSOTA# or the Wi-Fi OTA self-test confirms it.
+// Builds without Wi-Fi OTA keep Arduino's default, which confirms the image at boot.
 extern "C" bool verifyRollbackLater()
 {
     return true;
 }
+    #endif
 #endif
 
 #if USE_GPS == 1

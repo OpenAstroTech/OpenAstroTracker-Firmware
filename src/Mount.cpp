@@ -2074,7 +2074,7 @@ void Mount::park()
     setStatusFlag(STATUS_PARKING);
 }
 
-bool Mount::isAxisRunning(StepperAxis axis)
+bool Mount::isAxisRunning(StepperAxis axis) const
 {
     switch (axis)
     {
@@ -2098,6 +2098,12 @@ bool Mount::isAxisRunning(StepperAxis axis)
             break;
     }
     return false;
+}
+
+// TRK and GUIDE can still decelerate after their status flags are cleared (tracking or a DEC guide pulse stopped).
+bool Mount::isTrackerOrGuideRunning() const
+{
+    return _stepperTRK->isRunning() || _stepperGUIDE->isRunning();
 }
 
 #if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE)
