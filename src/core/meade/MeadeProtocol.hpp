@@ -953,6 +953,27 @@
 //      Returns:
 //        "HHMMSS#"
 //
+// :XGOTA#
+//      Description:
+//        Get OTA state
+//      Information:
+//        Reports the running application slot, its ESP-IDF OTA state and whether the Wi-Fi OTA endpoint runs.
+//        Does not confirm the image.
+//      Returns:
+//        "<slot>,<state>,<ota>#" where state is NEW, PENDING_VERIFY, VALID, INVALID, ABORTED, UNDEFINED or ERROR, and ota is 1 if the OTA endpoint (port 3232, /ota) runs, otherwise 0
+//        "UNSUPPORTED#" if app rollback is not supported on this build
+//
+// :XSOTA#
+//      Description:
+//        Confirm OTA firmware
+//      Information:
+//        Explicitly accepts the running trial firmware or USB baseline and cancels rollback. A trial image is also
+//        confirmed automatically after 60 s with Wi-Fi up and the OTA server running. Without confirmation, the
+//        bootloader rolls back on the next reset, including power-on after power loss.
+//      Returns:
+//        "1#" if confirmed or already valid
+//        "0#" if unsupported, not confirmable or the confirmation could not be saved
+//
 // :XSBn#
 //      Description:
 //        Set Backlash correction steps

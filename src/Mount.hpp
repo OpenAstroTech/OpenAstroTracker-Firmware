@@ -316,7 +316,8 @@ class Mount
     bool isParking() const;
     bool isGuiding() const;
     bool isFindingHome() const;
-    bool isAxisRunning(StepperAxis axis);
+    bool isAxisRunning(StepperAxis axis) const;
+    bool isTrackerOrGuideRunning() const;
 #if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE)
     bool isRunningAZ() const;
 #endif

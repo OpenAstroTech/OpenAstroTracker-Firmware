@@ -124,6 +124,10 @@ void loop()
     else
     #endif
     {
+    #if (WIFI_ENABLED == 1) && defined(ESP32) && (WIFI_OTA_ENABLED == 1)
+        // wifiControl.loop() runs only in serial control (above), so check the OTA self-test in menu mode here.
+        checkOtaAutoConfirm();
+    #endif
         bool waitForButtonRelease = false;
 
     // Handle the keys

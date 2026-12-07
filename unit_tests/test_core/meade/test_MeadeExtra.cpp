@@ -54,6 +54,9 @@ class FakeExtra : public meade::IMeadeExtraHandlers
     meade::ExtraHms hourAngle {3, 4, 5};
     meade::ExtraHms lst {6, 7, 8};
     const char *networkStatus = "WL,OAT,192.168.1.10";
+    const char *otaState      = "UNSUPPORTED";
+    bool otaConfirmResult     = false;
+    int otaConfirmCalls       = 0;
     meade::ExtraPitchRoll refAngles {1.1f, 2.2f};
     meade::ExtraPitchRoll curAngles {3.3f, 4.4f};
     float gyroTemperature = 22.5f;
@@ -163,6 +166,15 @@ class FakeExtra : public meade::IMeadeExtraHandlers
     const char *onGetNetworkStatus() override
     {
         return networkStatus;
+    }
+    const char *onGetOtaState() override
+    {
+        return otaState;
+    }
+    bool onConfirmOta() override
+    {
+        ++otaConfirmCalls;
+        return otaConfirmResult;
     }
 
     void onSetRaStepsPerDegree(float v) override
@@ -399,6 +411,40 @@ TEST(MeadeExtra, get_network_status_text)
 {
     FakeExtra h;
     EXPECT_STREQ("WL,OAT,192.168.1.10#", dispatch("GN", h));
+}
+
+TEST(MeadeExtra, get_ota_state_does_not_confirm_trial)
+{
+    FakeExtra h;
+    h.otaState = "app1,PENDING_VERIFY,1";
+    EXPECT_STREQ("app1,PENDING_VERIFY,1#", dispatch("GOTA", h));
+    EXPECT_EQ(0, h.otaConfirmCalls);
+}
+
+TEST(MeadeExtra, ota_unsupported_responses)
+{
+    FakeExtra h;
+    EXPECT_STREQ("UNSUPPORTED#", dispatch("GOTA", h));
+    EXPECT_STREQ("0#", dispatch("SOTA", h));
+    EXPECT_EQ(1, h.otaConfirmCalls);
+}
+
+TEST(MeadeExtra, confirm_ota_reports_success)
+{
+    FakeExtra h;
+    h.otaConfirmResult = true;
+    EXPECT_STREQ("1#", dispatch("SOTA", h));
+    EXPECT_EQ(1, h.otaConfirmCalls);
+}
+
+TEST(MeadeExtra, malformed_ota_commands_do_not_confirm)
+{
+    FakeExtra h;
+    h.otaConfirmResult = true;
+    EXPECT_STREQ("", dispatch("SOTA1", h));
+    EXPECT_STREQ("", dispatch("SOTAx", h));
+    EXPECT_STREQ("", dispatch("GOTAx", h));
+    EXPECT_EQ(0, h.otaConfirmCalls);
 }
 
 // ---- :XGM# (mount hardware info) — response capacity regression -------------

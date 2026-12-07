@@ -137,6 +137,8 @@ class MeadeCommandProcessor : private oat::core::meade::IMeadeHandlers
     oat::core::meade::ExtraHms onGetHourAngle() override;
     oat::core::meade::ExtraHms onGetLocalSiderealTime() override;
     const char *onGetNetworkStatus() override;
+    const char *onGetOtaState() override;
+    bool onConfirmOta() override;
     void onSetRaStepsPerDegree(float v) override;
     void onSetDecStepsPerDegree(float v) override;
     void onSetAzStepsPerDegree(float v) override;

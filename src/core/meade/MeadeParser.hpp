@@ -749,6 +749,10 @@ class IMeadeExtraHandlers
     virtual ExtraHms onGetHourAngle()                                                        = 0;
     virtual ExtraHms onGetLocalSiderealTime()                                                = 0;
     virtual const char *onGetNetworkStatus()                                                 = 0;
+    /** @brief `:XGOTA#` — running slot and OTA state, without a terminator. */
+    virtual const char *onGetOtaState() = 0;
+    /** @brief `:XSOTA#` — explicitly confirm the running OTA image. */
+    virtual bool onConfirmOta() = 0;
 
     // ---- Set-leaves -----------------------------------------------------
     virtual void onSetRaStepsPerDegree(float v)  = 0;
