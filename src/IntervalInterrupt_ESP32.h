@@ -5,9 +5,10 @@
 // timer interrupt, so FreeRTOS tasks (Wi-Fi, lwIP, serial) can not delay them.
 //
 // The interrupts are allocated on the core that calls init(). Mount creates the steppers in setup(),
-// which runs on core 1 (the Arduino loop core). Mount also calls the stepper API only from core 1, so
-// the library's noInterrupts()/interrupts() (which only mask interrupts on the calling core) protect
-// the shared state. The Wi-Fi interrupts and tasks stay on core 0.
+// which runs on core 1 (the Arduino loop core), and calls the stepper API only from core 1. The library
+// calls stop() before it changes the state of a move and setInterval() or terminate() after it, so the
+// paused timer keeps the interrupt away while the main loop changes that state. The Wi-Fi interrupts
+// and tasks stay on core 0.
 //
 // The interrupt is not placed in IRAM, because the library's step handlers are in flash. While flash
 // is written (EEPROM save, OTA), the interrupt is held off and the steps pause for some ms.
@@ -95,6 +96,12 @@ template <Timer T> struct IntervalInterrupt_ESP32 {
 
     static void setInterval(uint32_t value)
     {
+        // An interval shorter than the alarm lead would make isr() reload the counter past the alarm at
+        // every interrupt, so the interrupt would never stop firing.
+        if (value <= ESP32_STEPPER_MIN_ALARM_LEAD)
+        {
+            value = ESP32_STEPPER_MIN_ALARM_LEAD + 1;
+        }
         if (xPortInIsrContext())
         {
             // Called from a step handler: the counter restarted from 0 when the alarm fired, so the
@@ -155,6 +162,11 @@ template <Timer T> struct IntervalInterrupt_ESP32 {
         if (fn != nullptr)
         {
             fn();
+        }
+        // fn() can end the move and stop the timer. Then there is no next alarm to recover.
+        if (!running)
+        {
+            return false;
         }
         // If the counter is already at or past the alarm (this interrupt came late, or the new interval
         // is shorter than the time already counted), move it just before the alarm. Otherwise the alarm
