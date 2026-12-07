@@ -960,8 +960,7 @@
 //        Reports the running application slot, its ESP-IDF OTA state and whether the Wi-Fi OTA endpoint runs.
 //        Does not confirm the image.
 //      Returns:
-//        "<slot>,<state>,<ota>#" where state is NEW, PENDING_VERIFY, VALID, INVALID, ABORTED, UNDEFINED or ERROR,
-//        and ota is 1 if the OTA endpoint (port 3232, /ota) runs, otherwise 0
+//        "<slot>,<state>,<ota>#" where state is NEW, PENDING_VERIFY, VALID, INVALID, ABORTED, UNDEFINED or ERROR, and ota is 1 if the OTA endpoint (port 3232, /ota) runs, otherwise 0
 //        "UNSUPPORTED#" if app rollback is not supported on this build
 //
 // :XSOTA#
