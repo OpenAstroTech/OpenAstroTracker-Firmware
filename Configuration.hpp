@@ -215,6 +215,11 @@
 #ifndef WIFI_MODE
     #define WIFI_MODE WIFI_MODE_DISABLED
 #endif
+// With Wi-Fi on, the ESP32 always uses the interrupt driven stepper library. The old stepper code runs in a task on
+// core 0, which the Wi-Fi driver delays by up to several ms many times per second, so the motors stutter.
+#if defined(ESP32) && (WIFI_ENABLED == 1) && (WIFI_MODE != WIFI_MODE_DISABLED) && !defined(NEW_STEPPER_LIB)
+    #define NEW_STEPPER_LIB
+#endif
 #if !defined(WIFI_HOSTNAME)
     #define WIFI_HOSTNAME "OAT"
 #endif

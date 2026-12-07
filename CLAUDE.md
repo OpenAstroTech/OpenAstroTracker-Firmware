@@ -81,7 +81,7 @@ python scripts/MeadeCommandParser.py
 
 Two modes depending on platform:
 
-- **NEW_STEPPER_LIB (AVR ATmega2560 and ESP32)**: Interrupt-driven, one hardware timer per axis, via the InterruptStepper library and `InterruptAccelStepper`. Configured via `StepperConfiguration.hpp`. The ESP32 timer and pin backends are `src/IntervalInterrupt_ESP32.h` and `src/Pin_ESP32.h`; their interrupts run on core 1, so Wi-Fi on core 0 does not delay steps. Required on ESP32 when Wi-Fi is enabled.
+- **NEW_STEPPER_LIB (AVR ATmega2560 and ESP32)**: Interrupt-driven, one hardware timer per axis, via the InterruptStepper library and `InterruptAccelStepper`. Configured via `StepperConfiguration.hpp`. The ESP32 timer and pin backends are `src/IntervalInterrupt_ESP32.h` and `src/Pin_ESP32.h`; their interrupts run on core 1, so Wi-Fi on core 0 does not delay steps. `Configuration.hpp` turns it on automatically for ESP32 with Wi-Fi.
 - **Without NEW_STEPPER_LIB**: AccelStepper, driven by `Mount::interruptLoop()`. On ESP32 from a FreeRTOS task on core 0 (`stepperControlTask`), otherwise from a periodic timer callback (`InterruptCallback`).
 
 ### Board Pin Definitions
