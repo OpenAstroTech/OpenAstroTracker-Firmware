@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.15.0](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware/compare/v1.14.2...v1.15.0) (2026-12-07)
+
+
+### Features
+
+* **esp32:** add Wi-Fi OTA with self-test auto-confirm and LX200 confirm ([#336](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware/issues/336)) ([4a994aa](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware/commit/4a994aa348a151796c68603f4ee7ec33c3b08a22))
+* **esp32:** interrupt-driven stepping with NEW_STEPPER_LIB, fixes stutter with Wi-Fi ([#337](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware/issues/337)) ([097eab6](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware/commit/097eab6c6c6cc6e3bf8d39dc47d9784a66089552))
+
+
+### Bug Fixes
+
+* **wifi:** keep FAIL_TO_AP mode reachable and truthful after failover ([#315](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware/issues/315)) ([e6c14a1](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware/commit/e6c14a1c9cf6aa4d2a9257ea98b5025c2df52785))
+
 ## [1.14.2](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware/compare/v1.14.1...v1.14.2) (2026-11-25)
 
 
