@@ -15,7 +15,7 @@ class InfoDisplayRender;
     #include "StepperConfiguration.hpp"
 
     // Forward declarations
-    #ifdef ARDUINO_AVR_ATmega2560
+    #if defined(ARDUINO_AVR_ATmega2560) || defined(ESP32)
 using StepperRaSlew  = InterruptAccelStepper<config::Ra::stepper_slew>;
 using StepperRaTrk   = InterruptAccelStepper<config::Ra::stepper_trk>;
 using StepperDecSlew = InterruptAccelStepper<config::Dec::stepper_slew>;
@@ -356,7 +356,7 @@ class Mount
     void loop();
 
 // Low-level process any stepper movement on interrupt callback.
-#if defined(ESP32) || !defined(NEW_STEPPER_LIB)
+#ifndef NEW_STEPPER_LIB
     void interruptLoop();
 #endif
 
