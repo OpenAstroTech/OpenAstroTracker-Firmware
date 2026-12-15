@@ -128,6 +128,10 @@ void loop()
         // wifiControl.loop() runs only in serial control (above), so check the OTA self-test in menu mode here.
         checkOtaAutoConfirm();
     #endif
+    #if (WIFI_ENABLED == 1)
+        // Same for a restart requested by :XSWA# or :XSWC# just before the mount left serial control.
+        wifiSettings.restartIfRequested(mount.isSlewingRAorDEC() || mount.isFindingHome());
+    #endif
         bool waitForButtonRelease = false;
 
     // Handle the keys

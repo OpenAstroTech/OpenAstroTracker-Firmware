@@ -47,6 +47,7 @@ Mount mount(&lcdMenu);
 
 #if (WIFI_ENABLED == 1)
     #include "WifiControl.hpp"
+    #include "WifiSettings.hpp"
 WifiControl wifiControl(&mount, &lcdMenu);
 #endif
 

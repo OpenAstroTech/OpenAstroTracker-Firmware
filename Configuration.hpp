@@ -205,8 +205,11 @@
  *      WIFI_AP_MODE_WPAKEY must be set.
  *  WIFI_MODE_ATTEMPT_INFRASTRUCTURE_FAIL_TO_AP (i.e. try WIFI_MODE_INFRASTRUCTURE, fall back to WIFI_MODE_AP_ONLY):
  *      Requirements for both WIFI_MODE_INFRASTRUCTURE and WIFI_MODE_AP_ONLY must be satisfied.
- * WIFI_INFRASTRUCTURE_MODE_WPAKEY & WIFI_AP_MODE_WPAKEY must not be shorter than 8 characters and not 
- * longer than 32 characters. Do not use special characters or white spaces in the password (esp32 limitation).
+ * WIFI_INFRASTRUCTURE_MODE_WPAKEY: empty (open network) or 8-63 characters. WIFI_AP_MODE_WPAKEY: 8-63 characters,
+ * open access points are not supported. The build checks both.
+ * On ESP32 these values are only defaults: the :XSW...# commands (for example from OATControl) change them at runtime
+ * and save them in flash. Leave the keys empty here if you share your build or configuration: they stay readable in the
+ * firmware binary.
  * Note that enabling Wifi increases flash usage by about 420 kB.
  */
 #ifndef WIFI_ENABLED

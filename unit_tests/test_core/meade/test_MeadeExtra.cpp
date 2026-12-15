@@ -57,6 +57,22 @@ class FakeExtra : public meade::IMeadeExtraHandlers
     const char *otaState      = "UNSUPPORTED";
     bool otaConfirmResult     = false;
     int otaConfirmCalls       = 0;
+    bool wifiHandlerResult    = true;
+    int wifiStageCalls        = 0;
+    int stagedWifiMode        = -1;
+    oat::core::wifi::WifiField stagedWifiField {oat::core::wifi::WifiField::Hostname};
+    std::string stagedWifiValue;
+    int wifiApplyCalls            = 0;
+    int wifiClearCalls            = 0;
+    int stagedWifiSlot            = -1;
+    int deletedWifiSlot           = -1;
+    int wifiDiscardCalls          = 0;
+    int readWifiSlot              = -1;
+    const char *wifiSettingsReply = "2,STA_CONNECTED,NVS,OAT,192.168.1.10,4030,0,1";
+    const char *wifiNetworkReply  = "4F4154,1";
+    int wifiScanStarts            = 0;
+    int readScanIndex             = -1;
+    const char *wifiScanState     = "RUNNING";
     meade::ExtraPitchRoll refAngles {1.1f, 2.2f};
     meade::ExtraPitchRoll curAngles {3.3f, 4.4f};
     float gyroTemperature = 22.5f;
@@ -175,6 +191,72 @@ class FakeExtra : public meade::IMeadeExtraHandlers
     {
         ++otaConfirmCalls;
         return otaConfirmResult;
+    }
+    bool onStageWifiMode(int mode) override
+    {
+        ++wifiStageCalls;
+        stagedWifiMode = mode;
+        return wifiHandlerResult;
+    }
+    bool onStageWifiValue(oat::core::wifi::WifiField field, const char *value) override
+    {
+        ++wifiStageCalls;
+        stagedWifiSlot  = -1;
+        stagedWifiField = field;
+        stagedWifiValue = value;
+        return wifiHandlerResult;
+    }
+    bool onStageWifiNetwork(int slot, oat::core::wifi::WifiField field, const char *value) override
+    {
+        ++wifiStageCalls;
+        stagedWifiSlot  = slot;
+        stagedWifiField = field;
+        stagedWifiValue = value;
+        return wifiHandlerResult;
+    }
+    bool onDeleteWifiNetwork(int slot) override
+    {
+        ++wifiStageCalls;
+        deletedWifiSlot = slot;
+        return wifiHandlerResult;
+    }
+    bool onDiscardWifiSettings() override
+    {
+        ++wifiDiscardCalls;
+        return true;
+    }
+    const char *onGetWifiSettings() override
+    {
+        return wifiSettingsReply;
+    }
+    const char *onGetWifiNetwork(int slot) override
+    {
+        readWifiSlot = slot;
+        return wifiNetworkReply;
+    }
+    bool onStartWifiScan() override
+    {
+        ++wifiScanStarts;
+        return wifiHandlerResult;
+    }
+    const char *onGetWifiScanState() override
+    {
+        return wifiScanState;
+    }
+    const char *onGetWifiScanEntry(int index) override
+    {
+        readScanIndex = index;
+        return index < 3 ? "4F4154,-61,0" : nullptr;
+    }
+    bool onApplyWifiSettings() override
+    {
+        ++wifiApplyCalls;
+        return wifiHandlerResult;
+    }
+    bool onClearWifiSettings() override
+    {
+        ++wifiClearCalls;
+        return wifiHandlerResult;
     }
 
     void onSetRaStepsPerDegree(float v) override
@@ -487,7 +569,10 @@ TEST(MeadeExtra, get_mount_hardware_info_oversized_payload_truncates_safely)
     EXPECT_LT(r.length(), meade::MeadeResponse::Capacity);
     EXPECT_EQ('\0', r.buffer()[r.length()]);
     EXPECT_EQ('\0', r.buffer()[meade::MeadeResponse::Capacity - 1]);
-    for (size_t i = 0; i < r.length(); ++i)
+    // A full response still ends with the terminator, so the client does not wait for it.
+    ASSERT_GT(r.length(), 0u);
+    EXPECT_EQ('#', r.buffer()[r.length() - 1]);
+    for (size_t i = 0; i + 1 < r.length(); ++i)
     {
         EXPECT_EQ('X', r.buffer()[i]);
     }
@@ -593,4 +678,273 @@ TEST(MeadeExtra, level_get_temperature_numeric_float_when_available)
     h.levelAvailable  = true;
     h.gyroTemperature = 23.5f;
     EXPECT_STREQ("23.5#", dispatch("LGT", h));
+}
+
+// ---- :XSW...# (Wi-Fi settings) ------------------------------------------------
+//
+// Expected hex strings are written by hand from the ASCII table, not produced by the code under test.
+
+namespace
+{
+std::string repeat(const char *text, int count)
+{
+    std::string result;
+    for (int i = 0; i < count; ++i)
+    {
+        result += text;
+    }
+    return result;
+}
+
+// Full path from the wire: parse the command, then dispatch its payload.
+const char *dispatchWire(const std::string &command, FakeExtra &h)
+{
+    static meade::MeadeResponse last;
+    last.clear();
+    meade::MeadeParseResult parsed;
+    if (meade::parseMeadeCommand(command.c_str(), parsed))
+    {
+        meade::handleMeadeExtra(last, parsed.payload.c_str(), h);
+    }
+    return last.c_str();
+}
+}  // namespace
+
+TEST(MeadeExtra, wifi_mode_valid_digits_are_staged)
+{
+    FakeExtra h;
+    EXPECT_STREQ("1#", dispatch("SWM2", h));
+    EXPECT_EQ(2, h.stagedWifiMode);
+    EXPECT_STREQ("1#", dispatch("SWM3", h));
+    EXPECT_EQ(3, h.stagedWifiMode);
+}
+
+TEST(MeadeExtra, wifi_mode_invalid_is_refused_without_staging)
+{
+    FakeExtra h;
+    EXPECT_STREQ("0#", dispatch("SWM4", h));
+    EXPECT_STREQ("0#", dispatch("SWM", h));
+    EXPECT_STREQ("0#", dispatch("SWM12", h));
+    EXPECT_STREQ("0#", dispatch("SWMx", h));
+    EXPECT_EQ(0, h.wifiStageCalls);
+}
+
+TEST(MeadeExtra, wifi_ssid_with_special_characters_is_decoded)
+{
+    FakeExtra h;
+    // "My Net#1"
+    EXPECT_STREQ("1#", dispatch("SWS3,4D79204E65742331", h));
+    EXPECT_EQ(3, h.stagedWifiSlot);
+    EXPECT_EQ(oat::core::wifi::WifiField::StationSsid, h.stagedWifiField);
+    EXPECT_EQ("My Net#1", h.stagedWifiValue);
+}
+
+TEST(MeadeExtra, wifi_lowercase_hex_is_accepted)
+{
+    FakeExtra h;
+    // "OAT"
+    EXPECT_STREQ("1#", dispatch("SWH4f4154", h));
+    EXPECT_EQ(oat::core::wifi::WifiField::Hostname, h.stagedWifiField);
+    EXPECT_EQ("OAT", h.stagedWifiValue);
+}
+
+TEST(MeadeExtra, wifi_station_key_with_colon_is_decoded)
+{
+    FakeExtra h;
+    // "pass:word"
+    EXPECT_STREQ("1#", dispatch("SWK0,706173733A776F7264", h));
+    EXPECT_EQ(0, h.stagedWifiSlot);
+    EXPECT_EQ(oat::core::wifi::WifiField::StationKey, h.stagedWifiField);
+    EXPECT_EQ("pass:word", h.stagedWifiValue);
+}
+
+TEST(MeadeExtra, wifi_empty_station_key_means_open_network)
+{
+    FakeExtra h;
+    h.stagedWifiValue = "unchanged";
+    EXPECT_STREQ("1#", dispatch("SWK4,", h));
+    EXPECT_EQ(4, h.stagedWifiSlot);
+    EXPECT_EQ(oat::core::wifi::WifiField::StationKey, h.stagedWifiField);
+    EXPECT_EQ("", h.stagedWifiValue);
+}
+
+TEST(MeadeExtra, wifi_access_point_key_must_be_8_to_63_characters)
+{
+    FakeExtra h;
+    EXPECT_STREQ("0#", dispatch("SWP", h));                // empty: open AP not allowed
+    EXPECT_STREQ("0#", dispatch("SWP61626364656667", h));  // "abcdefg", 7 characters
+    EXPECT_EQ(0, h.wifiStageCalls);
+    EXPECT_STREQ("1#", dispatch("SWP6162636465666768", h));  // "abcdefgh", 8 characters
+    EXPECT_EQ(oat::core::wifi::WifiField::AccessPointKey, h.stagedWifiField);
+    EXPECT_EQ("abcdefgh", h.stagedWifiValue);
+    EXPECT_STREQ("1#", dispatch(("SWP" + repeat("61", 63)).c_str(), h));
+    EXPECT_EQ(std::string(63, 'a'), h.stagedWifiValue);
+    EXPECT_STREQ("0#", dispatch(("SWP" + repeat("61", 64)).c_str(), h));
+    EXPECT_EQ(2, h.wifiStageCalls);
+}
+
+TEST(MeadeExtra, wifi_station_key_of_1_to_7_characters_is_refused)
+{
+    FakeExtra h;
+    EXPECT_STREQ("0#", dispatch("SWK0,61", h));
+    EXPECT_STREQ("0#", dispatch("SWK0,61626364656667", h));
+    EXPECT_EQ(0, h.wifiStageCalls);
+}
+
+TEST(MeadeExtra, wifi_malformed_hex_is_refused)
+{
+    FakeExtra h;
+    EXPECT_STREQ("0#", dispatch("SWS0,616", h));                            // odd number of digits
+    EXPECT_STREQ("0#", dispatch("SWS0,6G", h));                             // not a hex digit
+    EXPECT_STREQ("0#", dispatch("SWS0,410042", h));                         // NUL byte
+    EXPECT_STREQ("0#", dispatch("SWS0,", h));                               // empty SSID
+    EXPECT_STREQ("0#", dispatch(("SWS0," + repeat("41", 33)).c_str(), h));  // 33 bytes
+    EXPECT_STREQ("0#", dispatch("SWZ41", h));                               // unknown field
+    EXPECT_EQ(0, h.wifiStageCalls);
+}
+
+TEST(MeadeExtra, wifi_hostname_rules)
+{
+    FakeExtra h;
+    EXPECT_STREQ("1#", dispatch("SWH4F41542D31", h));  // "OAT-1"
+    EXPECT_EQ("OAT-1", h.stagedWifiValue);
+    EXPECT_STREQ("0#", dispatch("SWH2D4F4154", h));  // "-OAT"
+    EXPECT_STREQ("0#", dispatch("SWH4F41542D", h));  // "OAT-"
+    EXPECT_STREQ("0#", dispatch("SWH4F2054", h));    // "O T"
+    EXPECT_EQ(1, h.wifiStageCalls);
+}
+
+TEST(MeadeExtra, wifi_apply_and_clear_pass_the_handler_result)
+{
+    FakeExtra h;
+    EXPECT_STREQ("1#", dispatch("SWA", h));
+    EXPECT_STREQ("1#", dispatch("SWC", h));
+    h.wifiHandlerResult = false;
+    EXPECT_STREQ("0#", dispatch("SWA", h));
+    EXPECT_STREQ("0#", dispatch("SWC", h));
+    EXPECT_EQ(2, h.wifiApplyCalls);
+    EXPECT_EQ(2, h.wifiClearCalls);
+}
+
+TEST(MeadeExtra, wifi_malformed_apply_and_clear_do_nothing)
+{
+    FakeExtra h;
+    EXPECT_STREQ("0#", dispatch("SWA1", h));
+    EXPECT_STREQ("0#", dispatch("SWCx", h));
+    EXPECT_STREQ("0#", dispatch("SW", h));
+    EXPECT_EQ(0, h.wifiApplyCalls);
+    EXPECT_EQ(0, h.wifiClearCalls);
+}
+
+TEST(MeadeExtra, wifi_longest_key_fits_through_the_parser)
+{
+    // ":XSWK4," + 126 hex digits + "#" = 134 characters, the longest valid command.
+    FakeExtra h;
+    EXPECT_STREQ("1#", dispatchWire(":XSWK4," + repeat("62", 63) + "#", h));
+    EXPECT_EQ(4, h.stagedWifiSlot);
+    EXPECT_EQ(std::string(63, 'b'), h.stagedWifiValue);
+}
+
+TEST(MeadeExtra, wifi_overlong_value_cut_by_the_parser_is_refused)
+{
+    // The parser cuts long commands; a cut value must not be stored as a shorter key or SSID.
+    FakeExtra h;
+    EXPECT_STREQ("0#", dispatchWire(":XSWK0," + repeat("62", 64) + "#", h));
+    EXPECT_STREQ("0#", dispatchWire(":XSWK0," + repeat("62", 70) + "#", h));
+    EXPECT_STREQ("0#", dispatchWire(":XSWK0," + repeat("62", 200) + "#", h));
+    EXPECT_STREQ("0#", dispatchWire(":XSWS0," + repeat("41", 200) + "#", h));
+    EXPECT_EQ(0, h.wifiStageCalls);
+}
+
+TEST(MeadeExtra, wifi_network_commands_need_a_slot_0_to_4_and_a_comma)
+{
+    FakeExtra h;
+    EXPECT_STREQ("0#", dispatch("SWS5,41", h));   // slot 5
+    EXPECT_STREQ("0#", dispatch("SWS41", h));     // no slot
+    EXPECT_STREQ("0#", dispatch("SWS0", h));      // no comma
+    EXPECT_STREQ("0#", dispatch("SWS,41", h));    // no slot digit
+    EXPECT_STREQ("0#", dispatch("SWS10,41", h));  // two digits
+    EXPECT_STREQ("0#", dispatch("SWK5,", h));
+    EXPECT_STREQ("0#", dispatch("SWKx,", h));
+    EXPECT_EQ(0, h.wifiStageCalls);
+}
+
+TEST(MeadeExtra, wifi_access_point_key_and_hostname_take_no_slot)
+{
+    FakeExtra h;
+    EXPECT_STREQ("1#", dispatch("SWP6162636465666768", h));
+    EXPECT_EQ(-1, h.stagedWifiSlot);
+    EXPECT_STREQ("0#", dispatch("SWH0,4F4154", h));  // ',' is not a hex digit
+}
+
+TEST(MeadeExtra, wifi_delete_takes_one_slot_digit)
+{
+    FakeExtra h;
+    EXPECT_STREQ("1#", dispatch("SWD4", h));
+    EXPECT_EQ(4, h.deletedWifiSlot);
+    EXPECT_STREQ("0#", dispatch("SWD5", h));
+    EXPECT_STREQ("0#", dispatch("SWD", h));
+    EXPECT_STREQ("0#", dispatch("SWD01", h));
+    EXPECT_EQ(1, h.wifiStageCalls);
+}
+
+TEST(MeadeExtra, wifi_discard_replies_1)
+{
+    FakeExtra h;
+    EXPECT_STREQ("1#", dispatch("SWX", h));
+    EXPECT_EQ(1, h.wifiDiscardCalls);
+    EXPECT_STREQ("0#", dispatch("SWX1", h));
+    EXPECT_EQ(1, h.wifiDiscardCalls);
+}
+
+TEST(MeadeExtra, wifi_settings_reply_is_framed)
+{
+    FakeExtra h;
+    EXPECT_STREQ("2,STA_CONNECTED,NVS,OAT,192.168.1.10,4030,0,1#", dispatchWire(":XGWS#", h));
+}
+
+TEST(MeadeExtra, wifi_network_read_takes_a_slot_0_to_4)
+{
+    FakeExtra h;
+    EXPECT_STREQ("4F4154,1#", dispatchWire(":XGWN2#", h));
+    EXPECT_EQ(2, h.readWifiSlot);
+    h.readWifiSlot = -1;
+    EXPECT_STREQ("0#", dispatchWire(":XGWN5#", h));
+    EXPECT_STREQ("0#", dispatchWire(":XGWN#", h));
+    EXPECT_STREQ("0#", dispatchWire(":XGWN12#", h));
+    EXPECT_EQ(-1, h.readWifiSlot);
+}
+
+TEST(MeadeExtra, wifi_scan_start_passes_the_handler_result)
+{
+    FakeExtra h;
+    EXPECT_STREQ("1#", dispatch("SWL", h));
+    h.wifiHandlerResult = false;
+    EXPECT_STREQ("0#", dispatch("SWL", h));
+    EXPECT_STREQ("0#", dispatch("SWL1", h));
+    EXPECT_EQ(2, h.wifiScanStarts);
+}
+
+TEST(MeadeExtra, wifi_scan_state_is_framed)
+{
+    FakeExtra h;
+    EXPECT_STREQ("RUNNING#", dispatchWire(":XGWL#", h));
+    h.wifiScanState = "12";
+    EXPECT_STREQ("12#", dispatchWire(":XGWL#", h));
+}
+
+TEST(MeadeExtra, wifi_scan_entry_takes_one_or_two_digits)
+{
+    FakeExtra h;
+    EXPECT_STREQ("4F4154,-61,0#", dispatchWire(":XGWL2#", h));
+    EXPECT_EQ(2, h.readScanIndex);
+    EXPECT_STREQ("4F4154,-61,0#", dispatchWire(":XGWL01#", h));
+    EXPECT_EQ(1, h.readScanIndex);
+    EXPECT_STREQ("0#", dispatchWire(":XGWL19#", h));  // the handler has no entry 19
+    EXPECT_EQ(19, h.readScanIndex);
+    h.readScanIndex = -1;
+    EXPECT_STREQ("0#", dispatchWire(":XGWL123#", h));
+    EXPECT_STREQ("0#", dispatchWire(":XGWLx#", h));
+    EXPECT_STREQ("0#", dispatchWire(":XGWL1x#", h));
+    EXPECT_EQ(-1, h.readScanIndex);
 }

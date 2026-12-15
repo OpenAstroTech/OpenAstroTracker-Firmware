@@ -139,6 +139,18 @@ class MeadeCommandProcessor : private oat::core::meade::IMeadeHandlers
     const char *onGetNetworkStatus() override;
     const char *onGetOtaState() override;
     bool onConfirmOta() override;
+    const char *onGetWifiSettings() override;
+    const char *onGetWifiNetwork(int slot) override;
+    bool onStageWifiMode(int mode) override;
+    bool onStageWifiValue(oat::core::wifi::WifiField field, const char *value) override;
+    bool onStageWifiNetwork(int slot, oat::core::wifi::WifiField field, const char *value) override;
+    bool onDeleteWifiNetwork(int slot) override;
+    bool onDiscardWifiSettings() override;
+    bool onStartWifiScan() override;
+    const char *onGetWifiScanState() override;
+    const char *onGetWifiScanEntry(int index) override;
+    bool onApplyWifiSettings() override;
+    bool onClearWifiSettings() override;
     void onSetRaStepsPerDegree(float v) override;
     void onSetDecStepsPerDegree(float v) override;
     void onSetAzStepsPerDegree(float v) override;

@@ -156,6 +156,13 @@ void writeText(MeadeResponse &r, const char *s)
 
 void writeTerminator(MeadeResponse &r)
 {
+    // A full buffer must still end with '#': overwrite the last character, or the client waits for a terminator.
+    const size_t n = r.length();
+    if ((n > 0) && (n + 1 >= r.capacity()))
+    {
+        r.buffer()[n - 1] = '#';
+        return;
+    }
     writeChar(r, '#');
 }
 

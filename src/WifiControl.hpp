@@ -10,6 +10,8 @@
         #include <WiFiSTA.h>
     #endif
 
+    #include "core/WifiSettingsRules.hpp"
+
     #define WIFI_UDP_DISCOVERY_PORT 4031
 
 // Forward declarations
@@ -24,11 +26,21 @@ class WifiControl
     void setup();
     void loop();
     String getStatus();
+    String getSettingsReply();
+    // :XSWL#, :XGWL#, :XGWL<n>#
+    bool startNetworkScan();
+    String getScanState();
+    bool getScanEntry(int index, String &reply);
 
   private:
     void startInfrastructureMode();
     bool startAccessPointMode();
     void infraToAPFailover();
+    void joinNetwork(int slot);
+    void stationLoop();
+    void scanLoop();
+    bool beginScan();
+    int connectedSlot() const;
     void tcpLoop();
     void udpLoop();
     void establishServers();
@@ -43,12 +55,32 @@ class WifiControl
     WiFiUDP *_udp          = nullptr;
     WiFiClient client;
     String _currCmd;
+    bool _discardToTerminator = false;  // True after an overflow until the next '#'
 
-    unsigned long _infraStart                = 0;
-    unsigned long _infraWait                 = 30000;  // 30 second timeout for
-    bool _failedOver                         = false;  // true once failover mode has switched to the access point
+    unsigned long _infraStart = 0;
+    unsigned long _infraWait  = 30000;  // Failover after this time without a connection after start
+    bool _failedOver          = false;  // true once failover mode has switched to the access point
+    int _joinSlot             = -1;     // Network slot being joined or joined
+    bool _joinProgress        = false;  // A non-failure status was seen since the join
+    enum class ScanState
+    {
+        None,
+        Running,
+        Done,
+        Failed
+    };
+    ScanState _scanState        = ScanState::None;
+    int _scanTries              = 0;
+    unsigned long _scanStart    = 0;
+    unsigned long _scanRetryAt  = 0;  // Start the next try after a short wait; 0 = a try runs
+    unsigned long _scanBegan    = 0;
+    wifi_mode_t _scanModeBefore = WIFI_MODE_NULL;
+    oat::core::wifi::ScanList _scanList;
+    unsigned long _joinStart                 = 0;
+    unsigned long _joinWait                  = 15000;  // Try the next network when a join takes longer
+    unsigned long _failWait                  = 2000;   // "No SSID" moves on after this time (a wrong key: _joinWait)
     static constexpr size_t _defaultCapacity = 32;
-    static constexpr size_t _maxCapacity     = 128;
+    static constexpr size_t _maxCapacity     = 160;  // :XSWK<n>,# with a hex-encoded 63-character key needs 134
 };
 
 extern WifiControl wifiControl;
