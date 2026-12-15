@@ -114,7 +114,7 @@ void processSerialData()
         #else
     static char buffer[20];
         #endif
-    static unsigned int index = 0;
+    static unsigned int index       = 0;
     static bool discardToTerminator = false;  // True after an overflow until the next '#'
     while (Serial.available() > 0)
     {
