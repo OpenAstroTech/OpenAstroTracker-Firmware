@@ -750,8 +750,8 @@ const char *MeadeCommandProcessor::onGetWifiScanEntry(int index)
 bool MeadeCommandProcessor::onApplyWifiSettings()
 {
 #if (WIFI_ENABLED == 1)
-    // Applying restarts the board, so refuse during a slew or homing.
-    if (_mount->isSlewingRAorDEC() || _mount->isFindingHome())
+    // Applying restarts the board, so refuse while any motor runs.
+    if (_mount->isMoving())
     {
         return false;
     }
@@ -764,7 +764,7 @@ bool MeadeCommandProcessor::onApplyWifiSettings()
 bool MeadeCommandProcessor::onClearWifiSettings()
 {
 #if (WIFI_ENABLED == 1)
-    if (_mount->isSlewingRAorDEC() || _mount->isFindingHome())
+    if (_mount->isMoving())
     {
         return false;
     }

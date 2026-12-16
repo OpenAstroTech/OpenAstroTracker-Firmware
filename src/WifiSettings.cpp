@@ -4,6 +4,7 @@
 
 #if (WIFI_ENABLED == 1)
     #include <Preferences.h>
+    #include <esp_ota_ops.h>
     #include <esp_wifi.h>
     #include <string.h>
 
@@ -48,12 +49,6 @@ struct SavedSettings {
     WifiConfig values;
 };
 
-void copyText(char *target, const char *value, size_t maxLength)
-{
-    strncpy(target, value, maxLength);
-    target[maxLength] = '\0';
-}
-
 bool readSaved(Preferences &preferences, SavedSettings &saved)
 {
     // isKey() first: getBytesLength() logs an error on a missing key, which would land in the LX200 reply on Serial.
@@ -66,14 +61,14 @@ void setBuildDefaults(WifiConfig &config)
 {
     memset(&config, 0, sizeof(config));
     config.mode = WIFI_MODE;
-    copyText(config.networks[0].ssid, WIFI_INFRASTRUCTURE_MODE_SSID, rules::MaxSsidLength);
-    copyText(config.networks[0].key, WIFI_INFRASTRUCTURE_MODE_WPAKEY, rules::MaxKeyLength);
+    rules::copyText(config.networks[0].ssid, WIFI_INFRASTRUCTURE_MODE_SSID, rules::MaxSsidLength);
+    rules::copyText(config.networks[0].key, WIFI_INFRASTRUCTURE_MODE_WPAKEY, rules::MaxKeyLength);
     // A build in a station mode may have a short AP key; it can never start an AP, so leave it out.
     if (rules::isValidAccessPointKey(WIFI_AP_MODE_WPAKEY))
     {
-        copyText(config.accessPointKey, WIFI_AP_MODE_WPAKEY, rules::MaxKeyLength);
+        rules::copyText(config.accessPointKey, WIFI_AP_MODE_WPAKEY, rules::MaxKeyLength);
     }
-    copyText(config.hostname, WIFI_HOSTNAME, rules::MaxHostnameLength);
+    rules::copyText(config.hostname, WIFI_HOSTNAME, rules::MaxHostnameLength);
 }
 }  // namespace
 
@@ -161,7 +156,7 @@ void WifiSettings::requestRestart()
 
 void WifiSettings::restartIfRequested(bool mountMoving)
 {
-    // A slew or homing started after :XSWA# delays the restart until the motion stops.
+    // A motion started after :XSWA# (tracking too) delays the restart until it stops.
     if (_restartRequested && !mountMoving && millis() - _restartStart >= restartDelayMs)
     {
         Serial.flush();
@@ -170,6 +165,13 @@ void WifiSettings::restartIfRequested(bool mountMoving)
             // Older builds let the Wi-Fi driver save the SSID and key in its own NVS namespace; erase that copy too.
             // Done here, not in clear(), so the reply to :XSWC# is sent first.
             esp_wifi_restore();
+        }
+        // A restart rolls back a trial OTA image. This one runs well enough to handle commands, so keep it.
+        esp_ota_img_states_t state;
+        if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &state) == ESP_OK && state == ESP_OTA_IMG_PENDING_VERIFY
+            && esp_ota_mark_app_valid_cancel_rollback() != ESP_OK)
+        {
+            LOG(DEBUG_WIFI, "[WIFI]: OTA image NOT confirmed, the restart rolls it back");
         }
         ESP.restart();
     }

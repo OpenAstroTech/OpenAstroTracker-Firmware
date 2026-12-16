@@ -53,6 +53,9 @@ struct Settings {
 
 size_t maxLength(WifiField field);
 
+/** Copies at most maxLength bytes and adds the NUL; target needs maxLength + 1 bytes. */
+void copyText(char *target, const char *value, size_t maxLength);
+
 /**
  * Decodes an even number of hex digits into a NUL-terminated string.
  * Fails on an odd length, a non-hex digit, a NUL byte or a result longer than outSize - 1.

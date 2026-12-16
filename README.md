@@ -84,7 +84,7 @@ Requires OTA metadata, two application slots, and a rollback-enabled bootloader/
    | `:XGOTA#` | `<slot>,<state>,<ota>#`, e.g. `app1,PENDING_VERIFY,1#`; `<ota>` is `1` if the OTA endpoint runs, otherwise `0`; `UNSUPPORTED#` on unsupported builds. |
    | `:XSOTA#` | `1#` if confirmed or already valid; `0#` on failure. |
 
-   Confirmation changes `PENDING_VERIFY` to `VALID` and persists across power cycles. A reset or power cycle before confirmation (for example a crash in the first 60 s, or no Wi-Fi) rolls back. Further uploads are rejected until confirmation.
+   Confirmation changes `PENDING_VERIFY` to `VALID` and persists across power cycles. A reset or power cycle before confirmation (for example a crash in the first 60 s, or no Wi-Fi) rolls back. `:XSWA#` and `:XSWC#` confirm the image before they restart the board. Further uploads are rejected until confirmation.
 
 States: `NEW`, `PENDING_VERIFY`, `VALID`, `INVALID`, `ABORTED`, `UNDEFINED`, `ERROR`. `:XSOTA#` accepts `PENDING_VERIFY` or `UNDEFINED`; the automatic confirmation only confirms `PENDING_VERIFY`, not a USB-installed `UNDEFINED` image.
 
@@ -92,7 +92,7 @@ Failed uploads retain the current firmware. Settings are retained; rollback does
 
 ### ESP32 Wi-Fi settings at runtime
 
-The `WIFI_*` values are only defaults. The `:XSW...#` LX200 commands (for example from OATControl) save up to five networks, the mode, the access point key and the host name in flash; the mount tries the saved networks in slot order. `:XSWC#` returns to the build defaults. Use mode `2` (failover to the access point) so that a new location or a wrong key does not lock you out. Commands and rules: `src/core/meade/MeadeProtocol.hpp`.
+The `WIFI_*` values are only defaults. The `:XSW...#` LX200 commands (for example from OATControl) save up to five networks, the mode, the access point key and the host name in flash; the mount tries the saved networks in slot order. `:XSWC#` returns to the build defaults. Stop all motors, including tracking, before `:XSWA#` and `:XSWC#`. Use mode `2` (failover to the access point) so that a new location or a wrong key does not lock you out. Commands and rules: `src/core/meade/MeadeProtocol.hpp`.
 
 ### Debugging
 

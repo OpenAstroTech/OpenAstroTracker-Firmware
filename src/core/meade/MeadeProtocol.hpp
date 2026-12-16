@@ -1017,8 +1017,8 @@
 //        Confirm OTA firmware
 //      Information:
 //        Explicitly accepts the running trial firmware or USB baseline and cancels rollback. A trial image is also
-//        confirmed automatically after 60 s with Wi-Fi up and the OTA server running. Without confirmation, the
-//        bootloader rolls back on the next reset, including power-on after power loss.
+//        confirmed automatically after 60 s with Wi-Fi up and the OTA server running, and by :XSWA# and :XSWC#.
+//        Without confirmation, the bootloader rolls back on the next reset, including power-on after power loss.
 //      Returns:
 //        "1#" if confirmed or already valid
 //        "0#" if unsupported, not confirmable or the confirmation could not be saved
@@ -1119,16 +1119,16 @@
 //        Apply Wi-Fi settings
 //      Information:
 //        Adds the staged values to the active settings, saves the result in flash (NVS) as one set and restarts the mount
-//        about 0.5 s after the reply. From then on the saved set is used and the build's WIFI_* values are ignored until
+//        about 0.5 s after the reply, or when all motors have stopped if a motion starts before that. From then on the saved set is used and the build's WIFI_* values are ignored until
 //        :XSWC#. Refused when the result is not valid:
 //        - mode 0 or 2 needs at least one network, mode 1 or 2 needs an access point key,
 //        - a slot with a new SSID needs a staged key (an empty key for an open network),
 //        - a key needs an SSID in the same slot,
 //        - the same SSID (compared byte for byte) in two slots,
 //        - a host name with ',' or '#' (a build host name that breaks the :XSWH# rule is otherwise kept).
-//        Also refused during a slew or homing, and while a restart from :XSWA# or :XSWC# is pending.
+//        Also refused while a motor runs (stop tracking first), and while a restart from :XSWA# or :XSWC# is pending.
 //        A refused :XSWA# keeps the staged values: correct them and send :XSWA# again, or send :XSWX#.
-//        Note: a restart before an OTA image is confirmed rolls it back.
+//        The restart also confirms a trial OTA image, as :XSOTA# does, so that it is not rolled back.
 //      Returns:
 //        "1#" if saved; the mount then restarts
 //        "0#" if refused, not saved or Wi-Fi is not supported
@@ -1138,8 +1138,9 @@
 //        Clear Wi-Fi settings
 //      Information:
 //        Erases the saved Wi-Fi settings, so the build defaults apply again, and restarts the mount about 0.5 s after the
-//        reply. Also erases the copy of the SSID and keys that older firmware let the Wi-Fi driver save. Refused during
-//        a slew or homing, and while a restart from :XSWA# or :XSWC# is pending.
+//        reply, or when all motors have stopped if a motion starts before that. Also erases the copy of the SSID and keys that older firmware let the Wi-Fi driver save. Refused while
+//        a motor runs (stop tracking first), and while a restart from :XSWA# or :XSWC# is pending. The restart also
+//        confirms a trial OTA image.
 //      Returns:
 //        "1#" if erased; the mount then restarts
 //        "0#" if refused, not erased or Wi-Fi is not supported

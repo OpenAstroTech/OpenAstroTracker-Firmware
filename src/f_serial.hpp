@@ -120,13 +120,10 @@ void processSerialData()
     {
         if (Serial.readBytes((buffer + index), 1) == 1)
         {
-            if (discardToTerminator)
+            if (buffer[index] == 0x06)
             {
-                // The rest of an over-long command (maybe a key) is dropped, never handled or logged as a new command.
-                discardToTerminator = (buffer[index] != '#');
-            }
-            else if (buffer[index] == 0x06)
-            {
+                // Never part of a command, so it also ends an incomplete or over-long one.
+                discardToTerminator = false;
                 LOG(DEBUG_SERIAL, "[SERIAL]: Received: ACK request, replying P");
                     // When not debugging, print the result to the serial port .
                     // When debugging, only print the result to Serial if we're on seperate ports.
@@ -134,6 +131,11 @@ void processSerialData()
                 Serial.print('P');
         #endif
                 index = 0;
+            }
+            else if (discardToTerminator)
+            {
+                // The rest of an over-long command (maybe a key) is dropped, never handled or logged as a new command.
+                discardToTerminator = (buffer[index] != '#');
             }
             else if (buffer[index] == '#')
             {

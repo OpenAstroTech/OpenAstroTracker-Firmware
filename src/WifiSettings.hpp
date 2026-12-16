@@ -30,7 +30,7 @@ class WifiSettings
     bool apply();
     bool clear();
     // Call from the loop: restarts the board a moment after apply() or clear(), so the reply is sent first,
-    // and not while the mount slews or homes.
+    // and not while a motor runs. Confirms a trial OTA image first, so that the restart does not roll it back.
     void restartIfRequested(bool mountMoving);
 
   private:

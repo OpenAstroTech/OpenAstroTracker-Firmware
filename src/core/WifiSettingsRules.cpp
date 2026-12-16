@@ -45,12 +45,6 @@ bool isPassphrase(const char *key)
     return length >= MinKeyLength && length <= MaxKeyLength && isPrintableAscii(key);
 }
 
-void copyText(char *target, const char *value, size_t maxLength)
-{
-    strncpy(target, value, maxLength);
-    target[maxLength] = '\0';
-}
-
 bool usesStation(int mode)
 {
     return mode == static_cast<int>(WifiMode::Infrastructure) || mode == static_cast<int>(WifiMode::InfrastructureFailToAccessPoint);
@@ -62,6 +56,12 @@ bool usesAccessPoint(int mode)
 }
 
 }  // namespace
+
+void copyText(char *target, const char *value, size_t maxLength)
+{
+    strncpy(target, value, maxLength);
+    target[maxLength] = '\0';
+}
 
 size_t maxLength(WifiField field)
 {

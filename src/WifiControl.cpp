@@ -24,25 +24,6 @@ esp_err_t rejectOta(httpd_req_t *request, httpd_err_code_t code, const char *mes
     return ESP_FAIL;  // Close the connection, including any unread upload data.
 }
 
-// Read-only status checks from the HTTP server task. The handler does not stop motors itself, because Mount is not
-// thread-safe.
-bool isMountMoving(const Mount *mount)
-{
-    // Check the RA/DEC steppers too: some moves (for example drift alignment) set no status flag.
-    bool moving = mount->isSlewingRAorDEC() || mount->isSlewingTRK() || mount->isFindingHome() || mount->isGuiding()
-                  || mount->isAxisRunning(RA_STEPS) || mount->isAxisRunning(DEC_STEPS) || mount->isTrackerOrGuideRunning();
-        #if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE)
-    moving = moving || mount->isRunningAZ();
-        #endif
-        #if (ALT_STEPPER_TYPE != STEPPER_TYPE_NONE)
-    moving = moving || mount->isRunningALT();
-        #endif
-        #if (FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE)
-    moving = moving || mount->isRunningFocus();
-        #endif
-    return moving;
-}
-
 esp_err_t rejectMountMoving(httpd_req_t *request)
 {
     httpd_resp_set_status(request, "409 Conflict");
@@ -61,10 +42,11 @@ esp_err_t receiveOta(httpd_req_t *request)
         return rejectOta(request, HTTPD_401_UNAUTHORIZED, "Invalid OTA password");
     }
 
+    // Read-only status checks: this is the HTTP server task, and Mount is not thread-safe, so do not stop motors here.
     // The flash erase and the reboot interrupt stepping, so accept an update only while all motors are stopped.
     // Checked again for each chunk, because a client can start a move during the upload.
     const Mount *mount = static_cast<const Mount *>(request->user_ctx);
-    if (isMountMoving(mount))
+    if (mount->isMoving())
     {
         return rejectMountMoving(request);
     }
@@ -107,7 +89,7 @@ esp_err_t receiveOta(httpd_req_t *request)
             return rejectOta(request, HTTPD_500_INTERNAL_SERVER_ERROR, "Could not write OTA image");
         }
         remaining -= received;
-        if (isMountMoving(mount))
+        if (mount->isMoving())
         {
             esp_ota_abort(handle);
             return rejectMountMoving(request);
@@ -120,7 +102,7 @@ esp_err_t receiveOta(httpd_req_t *request)
         return rejectOta(request, HTTPD_400_BAD_REQUEST, "Invalid firmware image");
     }
     // Image verification takes time, so check again before the flash write and the reboot.
-    if (isMountMoving(mount))
+    if (mount->isMoving())
     {
         return rejectMountMoving(request);
     }
@@ -246,7 +228,6 @@ void WifiControl::setup()
             break;
         case WIFI_MODE_DISABLED:  // Disabled
             WiFi.mode(WIFI_OFF);
-            btStop();
             break;
     }
 
@@ -336,6 +317,10 @@ bool WifiControl::startNetworkScan()
     if (_scanModeBefore != WIFI_MODE_AP && WiFi.status() != WL_CONNECTED)
     {
         WiFi.disconnect();  // A join in progress stops a scan from starting (ESP_ERR_WIFI_STATE)
+        if (_joinSlot >= 0)
+        {
+            _scanBegan = _joinStart;  // That join starts again after the scan: give the failover its time back too
+        }
     }
     _scanTries = 0;
     _scanList.clear();
@@ -366,6 +351,7 @@ void WifiControl::scanLoop()
     {
         return;
     }
+    int found;
     if (_scanRetryAt != 0)
     {
         // Waiting before the next try, so that a stopped scan has ended in the driver.
@@ -377,7 +363,7 @@ void WifiControl::scanLoop()
         {
             return;
         }
-        // Did not start: count it as a failed try.
+        found = WIFI_SCAN_FAILED;  // Did not start: count it as a failed try
     }
     else
     {
@@ -387,9 +373,9 @@ void WifiControl::scanLoop()
         {
             return;
         }
+        // After the 15 s, scanComplete() also clears the library's "scanning" bit, which would block the next scan.
+        found = WiFi.scanComplete();
     }
-    // After the 15 s, scanComplete() also clears the library's "scanning" bit, which would block the next scan.
-    const int found = (_scanRetryAt != 0) ? WIFI_SCAN_FAILED : WiFi.scanComplete();
     if (found <= 0)
     {
         // Failed, did not start, or nothing found (also seen when a scan was cut short): try again.
@@ -416,12 +402,18 @@ void WifiControl::scanLoop()
     {
         WiFi.mode(_scanModeBefore);  // The scan turned the station interface on in AP mode
     }
-    // Joins and the failover waited during the scan: give the failover that time back, and join again at once.
+    // Joins and the failover waited during the scan: give the failover that time back.
     if (_infraStart != 0)
     {
         _infraStart += millis() - _scanBegan;
     }
-    _joinStart = millis() - _joinWait - 1;
+    // Join again at once when the scan stopped a join or the link dropped: the same network first, not the next slot.
+    const bool stationMode = (wifiSettings.active().mode != WIFI_MODE_AP_ONLY) && !_failedOver;
+    if (stationMode && _joinSlot >= 0 && WiFi.status() != WL_CONNECTED)
+    {
+        WiFi.disconnect();
+        joinNetwork(_joinSlot);
+    }
 }
 
 String WifiControl::getScanState()
@@ -637,7 +629,7 @@ void WifiControl::clearCmd()
 
 void WifiControl::loop()
 {
-    wifiSettings.restartIfRequested(_mount->isSlewingRAorDEC() || _mount->isFindingHome());
+    wifiSettings.restartIfRequested(_mount->isMoving());
 
     const int mode = wifiSettings.active().mode;
     if (mode == WIFI_MODE_DISABLED)
@@ -733,22 +725,7 @@ void WifiControl::tcpLoop()
     int avail;
     while ((avail = client.available()) != 0)
     {
-        LOG(DEBUG_WIFI, "[WIFITCP]: Available bytes %d. Peeking.", avail);
-
-        // Peek first byte and check for ACK (0x06) handshake
-        if (_currCmd.length() == 0)
-        {
-            int peek = client.peek();
-            LOG(DEBUG_WIFI, "[WIFITCP]: First byte is %x", peek);
-            if (peek == 0x06)
-            {
-                client.read();
-                LOG(DEBUG_WIFI, "[WIFITCP]: Query <-- Handshake request");
-                client.write("P");
-                LOG(DEBUG_WIFI, "[WIFITCP]: Reply --> P (polar mode)");
-                _mount->loop();
-            }
-        }
+        LOG(DEBUG_WIFI, "[WIFITCP]: Available bytes %d.", avail);
 
         int recv;
         while ((recv = client.read()) != -1)
@@ -756,6 +733,17 @@ void WifiControl::tcpLoop()
             // Prevent newlines from polluting the command string
             if (recv == '\n' || recv == '\r')
             {
+                _mount->loop();
+                continue;
+            }
+            // ACK (0x06) handshake. It is never part of a command, so it also ends an incomplete or over-long one.
+            if (recv == 0x06)
+            {
+                LOG(DEBUG_WIFI, "[WIFITCP]: Query <-- Handshake request");
+                clearCmd();
+                _discardToTerminator = false;
+                client.write("P");
+                LOG(DEBUG_WIFI, "[WIFITCP]: Reply --> P (polar mode)");
                 _mount->loop();
                 continue;
             }

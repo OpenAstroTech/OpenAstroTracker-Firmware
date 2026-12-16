@@ -2106,6 +2106,28 @@ bool Mount::isTrackerOrGuideRunning() const
     return _stepperTRK->isRunning() || _stepperGUIDE->isRunning();
 }
 
+/////////////////////////////////
+//
+// isMoving
+//
+/////////////////////////////////
+bool Mount::isMoving() const
+{
+    // Check the RA/DEC steppers too: some moves (for example drift alignment) set no status flag.
+    bool moving = isSlewingRAorDEC() || isSlewingTRK() || isFindingHome() || isGuiding() || isAxisRunning(RA_STEPS)
+                  || isAxisRunning(DEC_STEPS) || isTrackerOrGuideRunning();
+#if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE)
+    moving = moving || isRunningAZ();
+#endif
+#if (ALT_STEPPER_TYPE != STEPPER_TYPE_NONE)
+    moving = moving || isRunningALT();
+#endif
+#if (FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE)
+    moving = moving || isRunningFocus();
+#endif
+    return moving;
+}
+
 #if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE)
 /////////////////////////////////
 //
