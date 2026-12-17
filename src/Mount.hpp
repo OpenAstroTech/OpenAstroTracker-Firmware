@@ -318,6 +318,8 @@ class Mount
     bool isFindingHome() const;
     bool isAxisRunning(StepperAxis axis) const;
     bool isTrackerOrGuideRunning() const;
+    // True while any motor runs, tracking included. A restart or an OTA update must wait for false.
+    bool isMoving() const;
 #if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE)
     bool isRunningAZ() const;
 #endif

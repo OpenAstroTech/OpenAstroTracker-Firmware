@@ -24,6 +24,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "../WifiSettingsRules.hpp"
+
 namespace oat
 {
 namespace core
@@ -39,7 +41,9 @@ namespace meade
 class MeadeResponse
 {
   public:
-    static constexpr size_t Capacity = 128;
+    // Also limits a command: `:XSWK<n>,<126 hex digits>#` (a 63-character key) is the longest one: 134 characters.
+    // A longer command is cut, and a cut Wi-Fi value then decodes too long and is refused.
+    static constexpr size_t Capacity = 136;
 
     MeadeResponse() : _length(0)
     {
@@ -753,6 +757,30 @@ class IMeadeExtraHandlers
     virtual const char *onGetOtaState() = 0;
     /** @brief `:XSOTA#` — explicitly confirm the running OTA image. */
     virtual bool onConfirmOta() = 0;
+    /** @brief `:XGWS#` — Wi-Fi settings and state, without the `#`. */
+    virtual const char *onGetWifiSettings() = 0;
+    /** @brief `:XGWN<n>#` — saved network of slot n (already checked), without the `#`. */
+    virtual const char *onGetWifiNetwork(int slot) = 0;
+    /** @brief `:XSWM<n>#` — stage the Wi-Fi mode (already checked by the parser). */
+    virtual bool onStageWifiMode(int mode) = 0;
+    /** @brief `:XSWP/H<hex>#` — stage the decoded AP key or host name (already checked by the parser). */
+    virtual bool onStageWifiValue(wifi::WifiField field, const char *value) = 0;
+    /** @brief `:XSWS/K<n>,<hex>#` — stage the decoded SSID or key of network slot n (already checked by the parser). */
+    virtual bool onStageWifiNetwork(int slot, wifi::WifiField field, const char *value) = 0;
+    /** @brief `:XSWD<n>#` — stage deleting network slot n. */
+    virtual bool onDeleteWifiNetwork(int slot) = 0;
+    /** @brief `:XSWX#` — discard all staged Wi-Fi values. */
+    virtual bool onDiscardWifiSettings() = 0;
+    /** @brief `:XSWL#` — start a Wi-Fi scan in the background. */
+    virtual bool onStartWifiScan() = 0;
+    /** @brief `:XGWL#` — scan state, without the `#`. */
+    virtual const char *onGetWifiScanState() = 0;
+    /** @brief `:XGWL<n>#` — scan entry n, without the `#`, or nullptr when there is none. */
+    virtual const char *onGetWifiScanEntry(int index) = 0;
+    /** @brief `:XSWA#` — save the staged Wi-Fi settings and restart. */
+    virtual bool onApplyWifiSettings() = 0;
+    /** @brief `:XSWC#` — erase the saved Wi-Fi settings (build defaults apply) and restart. */
+    virtual bool onClearWifiSettings() = 0;
 
     // ---- Set-leaves -----------------------------------------------------
     virtual void onSetRaStepsPerDegree(float v)  = 0;

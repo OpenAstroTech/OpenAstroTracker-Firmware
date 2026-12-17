@@ -87,6 +87,8 @@ BUILD_FLAGS = {
         "WIFI_MODE_AP_ONLY",
         "WIFI_MODE_ATTEMPT_INFRASTRUCTURE_FAIL_TO_AP",
     ],
+    # AP modes need a key: open access points are refused at compile time
+    "WIFI_AP_MODE_WPAKEY": ['"matrixkey"'],
     "RA_MOTOR_CURRENT_RATING": "1",
     "RA_OPERATING_CURRENT_SETTING": "1",
     "DEC_MOTOR_CURRENT_RATING": "1",

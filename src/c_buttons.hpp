@@ -124,9 +124,22 @@ void loop()
     else
     #endif
     {
-    #if (WIFI_ENABLED == 1) && defined(ESP32) && (WIFI_OTA_ENABLED == 1)
-        // wifiControl.loop() runs only in serial control (above), so check the OTA self-test in menu mode here.
-        checkOtaAutoConfirm();
+    #if (WIFI_ENABLED == 1)
+        // Keep Wi-Fi running in menu mode too: join, failover, scan, OTA self-test, restart and LX200 clients.
+        wifiControl.loop();
+        #if SUPPORT_SERIAL_CONTROL == 1
+        if (inSerialControl)
+        {
+            // A Wi-Fi client took control (:I#). The menu no longer sees a key release, so stop a manual slew here.
+            #if SUPPORT_MANUAL_CONTROL == 1
+            if (lcdMenu.getActive() == Control_Menu && ctrlState == MANUAL_CONTROL_MODE)
+            {
+                mount.stopSlewing(ALL_DIRECTIONS);
+            }
+            #endif
+            return;
+        }
+        #endif
     #endif
         bool waitForButtonRelease = false;
 

@@ -941,9 +941,58 @@
 //        Get network settings
 //      Information:
 //        Gets the current status of the Wifi connection. Reply only available when running on ESP boards.
+//        <SSID> is the joined network, empty when not joined. '#' and ',' in it are replaced with '_'. Keys are never
+//        returned. With long names the reply can be cut at 135 characters. For a fixed format use :XGWS#.
 //      Returns:
 //        "1,<mode>,<status>,<hostname>,<ip>:<port>,<SSID>,<OATHostname>#" if Wifi is enabled
 //        "0,#" if Wifi is not enabled
+//
+// :XGWS#
+//      Description:
+//        Get Wi-Fi settings
+//      Information:
+//        Gets the active Wi-Fi settings and state, always with 8 fields. Keys are never returned.
+//        <mode> is 0-3 as in :XSWMn#. <state> is STA_CONNECTED, STA_CONNECTING, AP (mode 1), AP_FAILOVER (mode 2 after
+//        the failover) or OFF (mode 3). <source> is NVS (saved with :XSWA#) or BUILD (the build's WIFI_* values).
+//        <hostname> can come from the build and then break the :XSWH# rule (for example "OAT_1"), but it never
+//        contains ',' or '#'.
+//        <ip> is empty in STA_CONNECTING and OFF. <slot> is the joined network slot (0-4), empty when not joined.
+//        <apKeySet> is 1 if a valid access point key is set, otherwise 0. The SSID of the joined network: :XGWN<slot>#.
+//      Returns:
+//        "<mode>,<state>,<source>,<hostname>,<ip>,<port>,<slot>,<apKeySet>#"
+//        "UNSUPPORTED#" if Wi-Fi is not supported on this build
+//
+// :XGWNn#
+//      Description:
+//        Get Wi-Fi network slot
+//      Information:
+//        Gets the active network of slot n (one digit, 0-4). The SSID is hex-encoded (upper case), empty for an empty
+//        slot. <keySet> is 1 if a key is set, 0 for an open network or an empty slot. The key is never returned.
+//      Returns:
+//        "<ssidHex>,<keySet>#"
+//        "0#" if n is not 0-4 or Wi-Fi is not supported
+//
+// :XGWL#
+//      Description:
+//        Get Wi-Fi scan state
+//      Information:
+//        The state of the scan started with :XSWL#. A scan takes about 5-10 s, at most about 45 s (3 tries of 15 s).
+//      Returns:
+//        "RUNNING#" while the scan runs
+//        "<count>#" when it is done: the number of networks found (0-20)
+//        "FAILED#" if the scan failed; start it again
+//        "NONE#" if no scan ran since the start, or Wi-Fi is not supported
+//
+// :XGWLn#
+//      Description:
+//        Get Wi-Fi scan entry
+//      Information:
+//        Entry n (one or two digits, 0 to count-1) of the last scan. One entry per SSID (the strongest access point),
+//        hidden networks left out, sorted by signal, strongest first, at most 20 entries. <rssi> is the signal in dBm
+//        (negative). <open> is 1 for an open network, otherwise 0.
+//      Returns:
+//        "<ssidHex>,<rssi>,<open>#"
+//        "0#" if there is no entry n
 //
 // :XGL#
 //      Description:
@@ -968,11 +1017,133 @@
 //        Confirm OTA firmware
 //      Information:
 //        Explicitly accepts the running trial firmware or USB baseline and cancels rollback. A trial image is also
-//        confirmed automatically after 60 s with Wi-Fi up and the OTA server running. Without confirmation, the
-//        bootloader rolls back on the next reset, including power-on after power loss.
+//        confirmed automatically after 60 s with Wi-Fi up and the OTA server running, and by :XSWA# and :XSWC#.
+//        Without confirmation, the bootloader rolls back on the next reset, including power-on after power loss.
 //      Returns:
 //        "1#" if confirmed or already valid
 //        "0#" if unsupported, not confirmable or the confirmation could not be saved
+//
+// :XSWMn#
+//      Description:
+//        Set Wi-Fi mode
+//      Information:
+//        Stages the Wi-Fi mode: 0 = infrastructure (station), 1 = access point only, 2 = try infrastructure and fail over
+//        to the access point, 3 = disabled. Takes effect with :XSWA#. ESP32 with Wi-Fi only.
+//        Mode 2 fails over only after a start, when no saved network was joined in 20 s per saved network (at least
+//        30 s). After a network was joined, a lost connection makes the mount try the saved networks again.
+//        All :XSW...# values are staged in RAM until :XSWA#. Serial and all Wi-Fi clients share one staged set: send
+//        :XSWX# before a sequence. Values are hex-encoded: two hex digits per byte, upper or lower case, an even number of
+//        digits (for example "OAT" = 4F4154). A command, from ':' to '#', can have at most 135 characters; the longest
+//        valid one is :XSWKn,# with a 63-character key (134 characters).
+//      Returns:
+//        "1#" if staged
+//        "0#" if invalid or Wi-Fi is not supported
+//
+// :XSWSn,hhhh#
+//      Description:
+//        Set Wi-Fi network name (SSID) of a network slot
+//      Information:
+//        Stages the SSID of network slot n (one digit, 0-4), hex-encoded, 1-32 bytes, any byte except 0x00. The mount
+//        saves up to five networks and tries them by name in slot order (hidden networks work too); a network that
+//        is not in range or refuses the join moves on to the next. Put the network used most in slot 0.
+//        A new SSID in a slot needs a staged key for that slot (:XSWKn,...#),
+//        otherwise :XSWA# refuses: a saved key never moves to another network. Takes effect with :XSWA#.
+//      Returns:
+//        "1#" if staged
+//        "0#" if invalid or Wi-Fi is not supported
+//
+// :XSWKn,hhhh#
+//      Description:
+//        Set Wi-Fi network key of a network slot
+//      Information:
+//        Stages the WPA key of network slot n (0-4), hex-encoded. Empty (:XSWKn,#) for an open network, otherwise 8-63
+//        printable ASCII characters (0x20-0x7E). The key is never returned or logged. Takes effect with :XSWA#.
+//      Returns:
+//        "1#" if staged
+//        "0#" if invalid or Wi-Fi is not supported
+//
+// :XSWDn#
+//      Description:
+//        Delete a Wi-Fi network slot
+//      Information:
+//        Stages deleting the SSID and key of network slot n (0-4). For one slot the last staged command wins: :XSWDn#
+//        drops a staged SSID and key of that slot, a later :XSWSn or :XSWKn drops the delete. Takes effect with :XSWA#.
+//      Returns:
+//        "1#" if staged
+//        "0#" if invalid or Wi-Fi is not supported
+//
+// :XSWPhhhh#
+//      Description:
+//        Set Wi-Fi access point key
+//      Information:
+//        Stages the WPA key of the mount's own access point, hex-encoded, 8-63 printable ASCII characters (0x20-0x7E).
+//        An open access point is not supported. The key is never returned or logged. Takes effect with :XSWA#.
+//      Returns:
+//        "1#" if staged
+//        "0#" if invalid or Wi-Fi is not supported
+//
+// :XSWHhhhh#
+//      Description:
+//        Set Wi-Fi host name
+//      Information:
+//        Stages the host name, hex-encoded, 1-32 letters, digits or '-', not starting or ending with '-'. It is also the
+//        SSID of the access point. Takes effect with :XSWA#.
+//      Returns:
+//        "1#" if staged
+//        "0#" if invalid or Wi-Fi is not supported
+//
+// :XSWX#
+//      Description:
+//        Discard staged Wi-Fi settings
+//      Information:
+//        Drops all values staged with :XSW...# commands. The saved settings do not change.
+//      Returns:
+//        "1#"
+//        "0#" if Wi-Fi is not supported
+//
+// :XSWL#
+//      Description:
+//        Start a Wi-Fi scan
+//      Information:
+//        Starts a scan for networks in the background; read it with :XGWL# and :XGWLn#. Works in modes 0, 1 and 2
+//        During a scan the radio leaves its channel: over the station link, replies can come more than 5 s late;
+//        clients of the mount's access point stay connected but lose about 1-2 s of traffic. Use USB, or wait before
+//        polling.
+//        While a scan runs, the mount starts no join and no failover. If a scan already runs, it continues.
+//      Returns:
+//        "1#" if the scan runs
+//        "0#" in mode 3 or if Wi-Fi is not supported
+//
+// :XSWA#
+//      Description:
+//        Apply Wi-Fi settings
+//      Information:
+//        Adds the staged values to the active settings, saves the result in flash (NVS) as one set and restarts the mount
+//        about 0.5 s after the reply, or when all motors have stopped if a motion starts before that. From then on the saved set is used and the build's WIFI_* values are ignored until
+//        :XSWC#. Refused when the result is not valid:
+//        - mode 0 or 2 needs at least one network, mode 1 or 2 needs an access point key,
+//        - a slot with a new SSID needs a staged key (an empty key for an open network),
+//        - a key needs an SSID in the same slot,
+//        - the same SSID (compared byte for byte) in two slots,
+//        - a host name with ',' or '#' (a build host name that breaks the :XSWH# rule is otherwise kept).
+//        Also refused while a motor runs (stop tracking first), and while a restart from :XSWA# or :XSWC# is pending.
+//        A refused :XSWA# keeps the staged values: correct them and send :XSWA# again, or send :XSWX#.
+//        The restart also confirms a trial OTA image, as :XSOTA# does, so that it is not rolled back.
+//      Returns:
+//        "1#" if saved; the mount then restarts
+//        "0#" if refused, not saved or Wi-Fi is not supported
+//
+// :XSWC#
+//      Description:
+//        Clear Wi-Fi settings
+//      Information:
+//        Erases the saved Wi-Fi settings, so the build defaults apply again, and restarts the mount about 0.5 s after the
+//        reply, or when all motors have stopped if a motion starts before that. Also erases the copy of the SSID and keys that older firmware let the Wi-Fi driver save. Refused while
+//        a motor runs (stop tracking first), and while a restart from :XSWA# or :XSWC# is pending. The restart also
+//        confirms a trial OTA image.
+//      Returns:
+//        "1#" if erased; the mount then restarts
+//        "0#" if refused, not erased or Wi-Fi is not supported
 //
 // :XSBn#
 //      Description:

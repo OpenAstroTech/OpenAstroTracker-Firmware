@@ -5,6 +5,7 @@
 #include "Mount.hpp"
 #include "MeadeCommandProcessor.hpp"
 #include "WifiControl.hpp"
+#include "WifiSettings.hpp"
 #include "Gyro.hpp"
 #include "core/meade/MeadeParser.hpp"
 
@@ -635,6 +636,144 @@ bool MeadeCommandProcessor::onConfirmOta()
     return false;
 }
 
+const char *MeadeCommandProcessor::onGetWifiSettings()
+{
+#if (WIFI_ENABLED == 1)
+    _mountStatusScratch = wifiControl.getSettingsReply();
+    return _mountStatusScratch.c_str();
+#else
+    return "UNSUPPORTED";
+#endif
+}
+
+const char *MeadeCommandProcessor::onGetWifiNetwork(int slot)
+{
+#if (WIFI_ENABLED == 1)
+    // "<ssidHex>,<keySet>"; the key itself is never returned.
+    const oat::core::wifi::Network &network = wifiSettings.active().networks[slot];
+    char ssidHex[2 * oat::core::wifi::MaxSsidLength + 1];
+    oat::core::wifi::encodeHex(network.ssid, ssidHex, sizeof(ssidHex));
+    _mountStatusScratch = String(ssidHex) + "," + (network.key[0] != '\0' ? "1" : "0");
+    return _mountStatusScratch.c_str();
+#else
+    (void) slot;
+    return "0";
+#endif
+}
+
+bool MeadeCommandProcessor::onStageWifiMode(int mode)
+{
+#if (WIFI_ENABLED == 1)
+    return wifiSettings.staging().stageMode(mode);
+#else
+    (void) mode;
+    return false;
+#endif
+}
+
+bool MeadeCommandProcessor::onStageWifiValue(oat::core::wifi::WifiField field, const char *value)
+{
+#if (WIFI_ENABLED == 1)
+    return wifiSettings.staging().stageValue(field, value);
+#else
+    (void) field;
+    (void) value;
+    return false;
+#endif
+}
+
+bool MeadeCommandProcessor::onStageWifiNetwork(int slot, oat::core::wifi::WifiField field, const char *value)
+{
+#if (WIFI_ENABLED == 1)
+    return wifiSettings.staging().stageNetwork(slot, field, value);
+#else
+    (void) slot;
+    (void) field;
+    (void) value;
+    return false;
+#endif
+}
+
+bool MeadeCommandProcessor::onDeleteWifiNetwork(int slot)
+{
+#if (WIFI_ENABLED == 1)
+    return wifiSettings.staging().stageDelete(slot);
+#else
+    (void) slot;
+    return false;
+#endif
+}
+
+bool MeadeCommandProcessor::onDiscardWifiSettings()
+{
+#if (WIFI_ENABLED == 1)
+    wifiSettings.staging().reset();
+    return true;
+#else
+    return false;
+#endif
+}
+
+bool MeadeCommandProcessor::onStartWifiScan()
+{
+#if (WIFI_ENABLED == 1)
+    return wifiControl.startNetworkScan();
+#else
+    return false;
+#endif
+}
+
+const char *MeadeCommandProcessor::onGetWifiScanState()
+{
+#if (WIFI_ENABLED == 1)
+    _mountStatusScratch = wifiControl.getScanState();
+    return _mountStatusScratch.c_str();
+#else
+    return "NONE";
+#endif
+}
+
+const char *MeadeCommandProcessor::onGetWifiScanEntry(int index)
+{
+#if (WIFI_ENABLED == 1)
+    if (!wifiControl.getScanEntry(index, _mountStatusScratch))
+    {
+        return nullptr;
+    }
+    return _mountStatusScratch.c_str();
+#else
+    (void) index;
+    return nullptr;
+#endif
+}
+
+bool MeadeCommandProcessor::onApplyWifiSettings()
+{
+#if (WIFI_ENABLED == 1)
+    // Applying restarts the board, so refuse while any motor runs.
+    if (_mount->isMoving())
+    {
+        return false;
+    }
+    return wifiSettings.apply();
+#else
+    return false;
+#endif
+}
+
+bool MeadeCommandProcessor::onClearWifiSettings()
+{
+#if (WIFI_ENABLED == 1)
+    if (_mount->isMoving())
+    {
+        return false;
+    }
+    return wifiSettings.clear();
+#else
+    return false;
+#endif
+}
+
 void MeadeCommandProcessor::onSetRaStepsPerDegree(float v)
 {
     _mount->setStepsPerDegree(RA_STEPS, v);
@@ -1068,7 +1207,9 @@ bool MeadeCommandProcessor::onHomeDec(int direction, const char *distancePayload
 
 const char *MeadeCommandProcessor::processCommand(String inCmd)
 {
-    LOG(DEBUG_MEADE, "[MEADE]: Received command   '%s'", inCmd.c_str());
+    LOG(DEBUG_MEADE,
+        "[MEADE]: Received command   '%s'",
+        oat::core::wifi::isSecretCommand(inCmd.c_str()) ? "<Wi-Fi key command>" : inCmd.c_str());
     _mount->commandReceived();
     meade::dispatchMeadeCommand(_response, inCmd.c_str(), *this);
     return _response.c_str();

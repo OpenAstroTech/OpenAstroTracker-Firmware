@@ -23,6 +23,16 @@ namespace meade
 namespace
 {
 
+// The slot digit 0-4 of :XSWS/K/D and :XGWN, or -1.
+int parseWifiSlot(char digit)
+{
+    if (digit < '0' || digit > '9' || !wifi::isValidSlot(digit - '0'))
+    {
+        return -1;
+    }
+    return digit - '0';
+}
+
 void handleExtraGetLeaf(MeadeResponse &r, const char *leafInput, IMeadeExtraHandlers &h)
 {
     if (leafInput == nullptr || leafInput[0] == '\0')
@@ -181,7 +191,124 @@ void handleExtraGetLeaf(MeadeResponse &r, const char *leafInput, IMeadeExtraHand
         fillFramedTextResponse(r, h.onGetNetworkStatus());
         return;
     }
+    if (isExact(leafInput, "WS"))
+    {
+        fillFramedTextResponse(r, h.onGetWifiSettings());
+        return;
+    }
+    if (isExact(leafInput, "WL"))
+    {
+        fillFramedTextResponse(r, h.onGetWifiScanState());
+        return;
+    }
+    if (startsWith(leafInput, "WL"))
+    {
+        // One or two digits
+        const char *digits = leafInput + 2;
+        const char *entry  = nullptr;
+        if (digits[0] >= '0' && digits[0] <= '9' && (digits[1] == '\0' || (digits[1] >= '0' && digits[1] <= '9' && digits[2] == '\0')))
+        {
+            const int index = (digits[1] == '\0') ? (digits[0] - '0') : ((digits[0] - '0') * 10 + (digits[1] - '0'));
+            entry           = h.onGetWifiScanEntry(index);
+        }
+        if (entry == nullptr)
+        {
+            fillBooleanResponse(r, false);
+            return;
+        }
+        fillFramedTextResponse(r, entry);
+        return;
+    }
+    if (startsWith(leafInput, "WN"))
+    {
+        const int slot = parseWifiSlot(leafInput[2]);
+        if (slot < 0 || leafInput[3] != '\0')
+        {
+            fillBooleanResponse(r, false);
+            return;
+        }
+        fillFramedTextResponse(r, h.onGetWifiNetwork(slot));
+        return;
+    }
     return;
+}
+
+// :XSW<leaf># — Wi-Fi settings. Every value is checked here, so the handlers only stage or apply it.
+bool handleWifiSetLeaf(const char *leafInput, IMeadeExtraHandlers &h)
+{
+    if (isExact(leafInput, "A"))
+    {
+        return h.onApplyWifiSettings();
+    }
+    if (isExact(leafInput, "C"))
+    {
+        return h.onClearWifiSettings();
+    }
+    if (isExact(leafInput, "X"))
+    {
+        return h.onDiscardWifiSettings();
+    }
+    if (isExact(leafInput, "L"))
+    {
+        return h.onStartWifiScan();
+    }
+    if (leafInput[0] == 'M')
+    {
+        const char digit = leafInput[1];
+        if (digit < '0' || digit > '9' || leafInput[2] != '\0' || !wifi::isValidMode(digit - '0'))
+        {
+            return false;
+        }
+        return h.onStageWifiMode(digit - '0');
+    }
+    if (leafInput[0] == 'D')
+    {
+        const int slot = parseWifiSlot(leafInput[1]);
+        if (slot < 0 || leafInput[2] != '\0')
+        {
+            return false;
+        }
+        return h.onDeleteWifiNetwork(slot);
+    }
+
+    wifi::WifiField field;
+    const char *hex = leafInput + 1;
+    int slot        = -1;
+    switch (leafInput[0])
+    {
+        case 'S':
+            field = wifi::WifiField::StationSsid;
+            break;
+        case 'K':
+            field = wifi::WifiField::StationKey;
+            break;
+        case 'P':
+            field = wifi::WifiField::AccessPointKey;
+            break;
+        case 'H':
+            field = wifi::WifiField::Hostname;
+            break;
+        default:
+            return false;
+    }
+    if (field == wifi::WifiField::StationSsid || field == wifi::WifiField::StationKey)
+    {
+        // <n>,<hex>
+        slot = parseWifiSlot(leafInput[1]);
+        if (slot < 0 || leafInput[2] != ',')
+        {
+            return false;
+        }
+        hex = leafInput + 3;
+    }
+    char value[wifi::MaxKeyLength + 1];
+    if (!wifi::decodeHex(hex, value, wifi::maxLength(field) + 1) || !wifi::isValidValue(field, value))
+    {
+        return false;
+    }
+    const bool staged = (slot >= 0) ? h.onStageWifiNetwork(slot, field, value) : h.onStageWifiValue(field, value);
+    memset(value, 0, sizeof(value));  // Do not leave a key on the stack
+    return staged;
 }
 
 void handleExtraSetLeaf(MeadeResponse &r, const char *leafInput, IMeadeExtraHandlers &h)
@@ -194,6 +321,11 @@ void handleExtraSetLeaf(MeadeResponse &r, const char *leafInput, IMeadeExtraHand
     if (isExact(leafInput, "OTA"))
     {
         fillBooleanResponse(r, h.onConfirmOta());
+        return;
+    }
+    if (startsWith(leafInput, "W"))
+    {
+        fillBooleanResponse(r, handleWifiSetLeaf(leafInput + 1, h));
         return;
     }
 
