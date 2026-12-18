@@ -1692,8 +1692,12 @@ void Mount::stopGuiding(bool ra, bool dec)
     if (ra && (_mountStatus & STATUS_GUIDE_PULSE_RA))
     {
         LOG(DEBUG_STEPPERS | DEBUG_GUIDE, "[GUIDE]: stopGuide:    TRK stop guide at  : %l", _stepperTRK->currentPosition());
-        _stepperTRK->setSpeed(_trackingSpeed);
-        LOG(DEBUG_STEPPERS | DEBUG_GUIDE, "[GUIDE]: stopGuide:    TRK speed set to   : %f", _trackingSpeed);
+        // If tracking was turned off during the pulse (:Q#, :MT0#), leave TRK stopped.
+        if (isTracking())
+        {
+            _stepperTRK->setSpeed(_trackingSpeed);
+            LOG(DEBUG_STEPPERS | DEBUG_GUIDE, "[GUIDE]: stopGuide:    TRK speed set to   : %f", _trackingSpeed);
+        }
         clearStatusFlag(STATUS_GUIDE_PULSE_RA);
     }
 
